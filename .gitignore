@@ -1,3 +1,5 @@
 .DS_Store
 __pycache__/
 .codegraph/
+# full-size phone photos: they hold the GPS location; the game uses the cropped copies
+story/photos/originals/

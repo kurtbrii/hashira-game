@@ -239,6 +239,7 @@ Order: Gardens by the Bay → Merlion → Marina Bay. One demon for each place. 
    - Shutter Demon: "What a sweet moment. Let me keep it."
    - J: "You won't take him again."
    - Shutter Demon: "I already have the photo. Smile!"
+   - **Cutscene:** before it can take the photo, J performs her latest Hinokami Kagura form (here: Fire Wheel, which she just learned from the Light Show Demon's stage). It plays by itself; the player does not pick a move.
 4. Short fight (2 hits).
    - After hit 1: Shutter Demon: "Careful! You'll ruin my collection!" / J: "That's the plan."
    - Hit 2: a photo falls off its cloak. Shutter Demon: "Keep that one. I have more." Memory photo: a real photo of Brii and J at Marina Bay.
@@ -294,6 +295,7 @@ Order: Gardens by the Bay → Merlion → Marina Bay. One demon for each place. 
 ## Open
 
 - Chapters 3–5: the story in each country.
+- Final chapter: after J defeats the Shutter Demon, a lot of pictures show, maybe 10, in random order. Not decided: which photos, how they show, and if they come before or after the "Untie Brii" button.
 - Thailand demons: draft only, not decided (Grand Palace: Yaksha Demon; Zoo: Beast Demon; Cruise: Naga Demon).
 - J's name on screen: "J" or another name. (Him: Brii.)
 - The final boss (12 hits): its lines during the fight. The POC's conversation covers only the talk before it.

@@ -434,7 +434,7 @@ function learn(ids, go) {
 
 /**
  * A photo falls at `at`, rocking like a leaf (1.4 s), then floats and glows; she may walk again, and the step waits
- * until she walks into it. Args: s: ex: { photo: "story/photos/clues/merlion.png", at: [2.6, -0.6], back: "Catch me, Hashira." }. go: next step.
+ * until she walks into it. Args: s: ex: { photo: "story/photos/clues/by_the_bay.jpg", at: [2.6, -0.6], back: "Catch me, Hashira." }. go: next step.
  */
 function dropPhoto(s, go) {
   const obj = polaroid(s.photo), [x, z] = s.at, y = W.heightAt(x, z);

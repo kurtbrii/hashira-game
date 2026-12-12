@@ -2,7 +2,7 @@
 
 The game reads JSON. People read `story/OUTLINE.md`. The JSON copies lines from the outline word for word and adds only the things a game needs: positions, triggers, order and ids.
 
-All file paths inside story JSON are **from the repo root** (`story/photos/clues/merlion.png`). The runtime turns them into URLs from its own location, the way `characters/hero.js` finds `school/game/hero.json`.
+All file paths inside story JSON are **from the repo root** (`story/photos/clues/by_the_bay.jpg`). The runtime turns them into URLs from its own location, the way `characters/hero.js` finds `school/game/hero.json`.
 
 ## Files
 
@@ -12,7 +12,7 @@ All file paths inside story JSON are **from the repo root** (`story/photos/clues
 | `story/chapters/<NN>-<slug>/chapter.json` | chapter | first world, forms at the start, next chapter |
 | `story/chapters/<NN>-<slug>/<world-folder>.json` | world with story | foes, circles, beats |
 | `story/photos/<country>-<place>.<ext>` | memory photo | real photos of Brii and J. The user adds them. |
-| `story/photos/clues/<place>.png` | clue photo | a real photo of Brii and J in that country (the user adds it; a placeholder until then) |
+| `story/photos/clues/<place>.jpg` | clue photo | a real photo of Brii and J in that country, cropped square, as a real JPEG (iPhone photos are HEIC, which Chrome cannot show). The full-size file goes in `story/photos/originals/`, which git ignores. |
 
 The script file name is the world's folder name in `worlds/`: `scihigh-canteen.json` plays in `worlds/scihigh-canteen/`. A world with no story has no script.
 
@@ -157,7 +157,7 @@ NEW (see `mechanics.md` for how each is built):
 | `{ "spawn": "<foe id>" }` | a hidden foe comes: the ground shakes, black smoke as big as the foe rises just behind its `at`, then it steps out of the smoke (2.4 s) |
 | `{ "brii": "follow" }`, `{ "brii": "gone" }`, `{ "brii": { "tied": [x, z] } }` | Brii follows her, is gone, or is tied at a spot |
 | `{ "unlock": ["water-wheel"] }` | adds forms and shows one card, "You learned new skills!", with one clickable card per new form (blue water, red fire, short name only). A click opens that form's detail (water or fire, what the move does; never the full title). The step ends when the player closes it. |
-| `{ "photo": "story/photos/clues/merlion.png", "at": [x, z], "back": "Catch me, Hashira." }` | a photo falls at `at`, a few metres from her (OUTLINE.md "Photos"), and glows like a heart. She can walk again; the beat waits until she walks into it. Then it shows full size; a tap turns it to `back` (if any), the next tap closes it. |
+| `{ "photo": "story/photos/clues/by_the_bay.jpg", "at": [x, z], "back": "Catch me, Hashira." }` | a photo falls at `at`, a few metres from her (OUTLINE.md "Photos"), and glows like a heart. She can walk again; the beat waits until she walks into it. Then it shows full size; a tap turns it to `back` (if any), the next tap closes it. |
 | `{ "jump": "<foe id>", "to": [x, z] }` | the foe leaps from where it stands to `to` (an arc, about 0.8 s), and the ground shakes when it lands (the POC `S.shake`). Its `at` becomes `to`. The Chalk Demon drops from the landing to the courtyard this way. |
 | `{ "flash": 2 }` | the screen goes white and stays white for that many seconds (and while a line is showing), then fades. The next step starts on the white, so its line shows before the fade. The flash takes every demon in the world: none is left when the white fades. Add `"from": "<foe id>"` to light that foe's `eye3` white for 0.5 s first (the Shutter Demon's third eye). |
 | `{ "dark": true }` / `{ "dark": false }` | the light goes down or comes back |
