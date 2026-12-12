@@ -52,7 +52,8 @@
 - Every demon talks with J **before** the fight. J always answers.
 - Every demon also talks **during** the fight, but only after the hits the outline names. The other hits have no line, so the fight does not feel too talky.
 - The lines are static: the same line after the same hit, every time. The game never picks a line at random (the POC does).
-- Every line is said by the time the demon dies. No line is left unsaid.
+- One exception: a line that names water or fire has two versions, and the game uses the one that matches J's last hit (so far only the Merfang Demon, hit 2).
+- Every line is said by the time the demon dies. No line is left unsaid, except the version that did not match.
 - Every demon has a fixed number of **hits**. The POC picks a random number from a range; the story does not. Dodges do not count as hits.
 
 | demon | hits |
@@ -272,7 +273,9 @@ Order: Gardens by the Bay → Merlion → Marina Bay. One demon for each place. 
   - Merfang: "The one with the camera took him. I just guard the water."
   - J: "Then you're in my way."
 - Fight (6 hits). No talk after hits 1, 3 and 4.
-  - After hit 2: Merfang: "Water against water? Cute." / J: "Mine has somewhere to be."
+  - After hit 2, it depends on the form J used for that hit:
+    - Water: Merfang: "Water against water? Cute." / J: "Mine has somewhere to be."
+    - Fire (proposal, Brii has not approved these lines yet): Merfang: "Fire? Against the sea? Cute." / J: "Then why are you steaming?"
   - After hit 5: Merfang: "He... went to the lights..." / J: "Thanks for the tip."
   - Hit 6: the Merfang falls.
 
