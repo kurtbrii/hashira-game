@@ -227,6 +227,18 @@ Order: Gardens by the Bay → Merlion → Marina Bay. One demon for each place. 
 - J holds the clue photo. J: "Gardens by the Bay... he's here."
 - J: "I can sniff Brii... and the demon."
 
+**Heart memories**
+
+Every place in every chapter has hearts. They work as in School: Brii talks to J, and J can skip them.
+
+| where | text |
+|-------|------|
+| Gardens by the Bay: in the open middle of the grove | "I remember watching the light show here with you. All the trees lit up at once, and we just kept looking up." |
+| Gardens by the Bay: under the tall Supertree | "We took our picture right here, under the big purple tree." |
+| Merlion: in front of the statue | "We said AHHH for the picture!" |
+| Marina Bay: high up, or at the entrance | "God, I thought we were lost! It was too high and too confusing." |
+| Marina Bay: at the escalator | "Remember that escalator? It was so, so high." |
+
 **End (Marina Bay, at night, after the Light Show Demon falls)**
 
 1. J finds Brii hanging from a palm tree by the water, with Marina Bay Sands behind him (see "Hanging Brii"). The bay's light show starts.
@@ -275,7 +287,7 @@ Order: Gardens by the Bay → Merlion → Marina Bay. One demon for each place. 
 - Fight (6 hits). No talk after hits 1, 3 and 4.
   - After hit 2, it depends on the form J used for that hit:
     - Water: Merfang: "Water against water? Cute." / J: "Mine has somewhere to be."
-    - Fire (proposal, Brii has not approved these lines yet): Merfang: "Fire? Against the sea? Cute." / J: "Then why are you steaming?"
+    - Fire: Merfang: "Fire? Against the sea? Cute." / J: "Then why are you steaming?"
   - After hit 5: Merfang: "He... went to the lights..." / J: "Thanks for the tip."
   - Hit 6: the Merfang falls.
 
