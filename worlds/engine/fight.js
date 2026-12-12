@@ -1,0 +1,419 @@
+/**
+ * The fight: the move menu, her techniques (slow motion, slash paths, the full title in the banner), the demons'
+ * blood arts, the final blow (head off, ash) and the boss climax. Also the timed cinematics and particles the story uses.
+ *
+ * Copied from the POC (school/game/index.html) so every world fights the same way. The POC's fixed sizes now come
+ * from each demon (view, radius, headR), and the moves are the forms she has learned so far.
+ *
+ * Called from: worlds/<world>/index.html → runWorld → startStory → initFight; story.js fight → startFight;
+ *              story.js steps → run, spawn; story.update → tickFight
+ */
+import * as THREE from "three";
+import demons from "../../characters/demons/index.js";
+
+const $ = (id) => document.getElementById(id);
+const CAM_DIR = new THREE.Vector3(0.522, 0.53, 0.668).normalize();  // play.js camera angle
+const FWD = new THREE.Vector3(-CAM_DIR.x, 0, -CAM_DIR.z).normalize();
+const RIGHT = new THREE.Vector3().crossVectors(FWD, new THREE.Vector3(0, 1, 0)).normalize();
+
+/** Shared cinematic state, read by story.js and the frame loop: slow motion, shake, her lift and kneel, close-up. */
+export const S = { ts: 1, shake: 0, lift: 0, kneel: false, cam: null };
+/** The fight now: its foe, hits so far and needed, her guard, Crimson Mist, a turn in progress, the final form. */
+export const F = { foe: null, round: 0, rounds: 0, guard: false, mist: false, busy: false, final: false, done: null };
+/** The technique cinematic now; heads: the flying heads of a final blow. ex: { on: true, t: 1.2, foe, focus: Vector3, heads: [{ h, v }] } */
+export const C = { on: false, t: -1, tubes: [], heads: [], focus: new THREE.Vector3() };
+
+const GEO = { ball: new THREE.SphereGeometry(1, 20, 14), cone: new THREE.ConeGeometry(1, 1, 12), cyl: new THREE.CylinderGeometry(1, 1, 1, 14) };
+const fxGeo = new THREE.SphereGeometry(0.12, 10, 8), sickleGeo = new THREE.TorusGeometry(0.35, 0.05, 6, 20, Math.PI);
+const temp = [], fx = [];
+let W = null, act = null, bubbleOn = null, bubbleT = 0, shown = -1;
+
+// the demons' attacks: the phrases the banner reveals, one at a time (POC CONFIG.bloodArts, plus every demon's newArts)
+const BLOOD = {
+  lunge: [["爪撃", "Clawing Lunge"]],
+  sickles: [["血鬼術", "Blood Demon Art"], ["血鎌", "Blood Sickles"]],
+  thorns: [["血鬼術", "Blood Demon Art"], ["血棘", "Blood Thorns"]],
+  mist: [["血鬼術", "Blood Demon Art"], ["紅霧", "Crimson Mist"]],
+};
+
+// her two styles and the final form's: the banner's first phrases, slash tube colours, particle colours
+const STYLE = {
+  water: { pre: [["全集中", "Total Concentration…"], ["水の呼吸", "Water Breathing"]], tube: ["#2f9fd8", "#8fdcff", "#ffffff"], fx: ["#7fd3f5", "#e9fbff"] },
+  fire: { pre: [["ヒノカミ神楽", "Hinokami Kagura"]], tube: ["#e8431c", "#ffa53a", "#fff1c2"], fx: ["#ff8a3c", "#ffd27a"] },
+  dual: { pre: [["全集中", "Total Concentration…"], ["紅潮の呼吸", "Crimson Tide Breathing"]],
+    tubes: [["#2f9fd8", "#8fdcff", "#ffffff"], ["#e8431c", "#ffa53a", "#fff1c2"]], fx: ["#7fd3f5", "#ff8a3c"] },
+};
+
+/**
+ * Give the fight its world and register every demon's new blood arts.
+ * Args: world: what the fight reads and calls. ex: { scene, camera, hero, pos, heightAt, walkable, foes, say, runSteps, blind,
+ *       forms: () => [form], finalForm, brii }
+ */
+export function initFight(world) {
+  W = world;
+  W.hero.model.rotation.order = "YXZ";  // a flip turns around her own right axis, not the world's
+  const g = { THREE, scene: W.scene, temp, GEO, F, S, pos: W.pos, spawn, hurt, bubble, say: W.say, ground, animLegs, blind: W.blind,
+    hero: W.hero.model, foes: W.foes, flash };
+  for (const d of Object.values(demons)) {
+    for (const [id, a] of Object.entries(d.newArts ?? {})) { BLOOD[id] = a.say; ARTS[id] = { dur: a.dur, tick: (t, k) => a.tick(t, k, g) }; }
+  }
+}
+
+/**
+ * Run the fight's timed parts every frame: the cinematic now, particles, the speech bubble.
+ * Args: rdt: real seconds. ex: 0.016. dt: slowed seconds. ex: 0.003
+ */
+export function tickFight(rdt, dt) {
+  if (act) { act.t += rdt; act.tick(act.t, rdt); if (act && act.t >= act.dur) { const done = act.done; stopAct(); done(); } }
+  tickFx(dt);
+  if (bubbleT > 0) { bubbleT -= dt; placeBubble(); if (bubbleT <= 0) $("bubble").classList.add("hidden"); }
+}
+
+/**
+ * Play one timed cinematic: tick(t, rdt) every frame for dur real seconds, then done(). One at a time.
+ * Args: dur: seconds. ex: 1.6. tick: ex: (t) => {}. done: ex: () => go()
+ */
+export function run(dur, tick, done) { act = { t: 0, dur, tick, done }; }
+
+function stopAct() {
+  act = null; C.on = false; temp.forEach((m) => W.scene.remove(m)); temp.length = 0;
+  document.body.classList.remove("cine"); S.ts = 1; S.lift = 0; W.hero.model.rotation.x = 0; bannerOff();
+}
+
+/**
+ * Open a fight: face each other, say the demon's hello (when the story has not said it already), then the move menu.
+ * Args: foe: from story.js makeFoe. ex: { id: "chalk", name: "Chalk Demon", rounds: [5, 5], talk: {...}, pos, obj, head }
+ *       done: runs after the win and the last words. ex: (foe) => {}
+ *       first: the opening tap already picks her first form (a choice's attack button, as the POC boss fight did). ex: false
+ */
+export function startFight(foe, done, first = false) {
+  Object.assign(F, { foe, done, round: 0, rounds: foe.rounds[1], guard: false, mist: false, busy: true, final: false });
+  W.hero.model.rotation.y = Math.atan2(foe.pos.x - W.pos.x, foe.pos.z - W.pos.z);
+  foe.obj.rotation.y = Math.atan2(W.pos.x - foe.pos.x, W.pos.z - foe.pos.z);
+  ["hud", "tools"].forEach((id) => $(id).classList.add("hidden"));
+  $("fight").classList.remove("hidden"); $("fname").textContent = foe.name;
+  const open = first ? () => { menu(); pick(W.forms()[0]); } : menu;
+  if (foe.hello) W.say(foe.id, foe.hello, open); else open();
+}
+
+const hits = () => { $("fround").textContent = `Hits ${F.round} / ${F.rounds}`; };
+
+/** Show one button per move she knows (short name only); after the boss cutscene only the final form. */
+function menu() {
+  F.busy = false; hits(); $("moves").innerHTML = "";
+  for (const t of F.final ? [W.finalForm] : W.forms()) {
+    const b = document.createElement("button");
+    b.className = "move " + t.el; b.textContent = t.name[1]; b.onclick = () => pick(t);
+    $("moves").append(b);
+  }
+  $("moves").classList.remove("hidden");
+}
+
+/**
+ * Play the picked move. Only a thrust (or the final form) pierces Crimson Mist; the hit that reaches the count kills,
+ * except for a foe that flees.
+ * Args: tech: a game.json form. ex: { id: "water-surface-slash", el: "water", form: [...], name: [...], shape: "arc" }
+ */
+function pick(tech) {
+  if (F.busy) return; F.busy = true; $("moves").classList.add("hidden");
+  const miss = F.mist && tech.shape !== "thrust" && !F.final;
+  F.mist = false; F.guard = !!tech.guard;
+  const final = !miss && F.round + 1 >= F.rounds && !F.foe.flees;
+  playTechnique(tech, F.foe, { final, miss }, () => afterHit(miss));
+}
+
+/**
+ * After her move: count the hit, win at the count, the boss climax at one left, else the fixed talk for this hit
+ * (never a random line) and the demon's turn.
+ * Args: miss: the mist hid the move. ex: false
+ */
+function afterHit(miss) {
+  if (!miss) F.round++;
+  hits();
+  if (F.round >= F.rounds) return winFight();
+  if (F.foe.boss && F.round === F.rounds - 1) return climax();
+  const next = () => demonTurn(menu), talk = !miss && F.foe.talk?.[F.round];
+  if (talk) W.runSteps(talk, next); else next();
+}
+
+/** The demon is dead (or fled): close the fight, then its last words, then the story goes on. */
+function winFight() {
+  const { foe, done } = F;
+  if (!foe.flees) { foe.alive = false; W.scene.remove(foe.obj, ...foe.views.map((v) => v.head)); }
+  stopAct(); ["fight", "moves"].forEach((id) => $(id).classList.add("hidden")); ["hud", "tools"].forEach((id) => $(id).classList.remove("hidden"));
+  document.body.classList.remove("scene", "memory"); S.kneel = false; S.cam = null;
+  Object.assign(F, { foe: null, busy: false, final: false });
+  if (foe.bye) W.say(foe.id, foe.bye, () => done(foe)); else done(foe);
+}
+
+/** One hit left on the boss: it knocks her down, its cutscene plays, then only the final form can be picked. */
+function climax() {
+  F.busy = true; $("moves").classList.add("hidden");
+  bloodArt("thorns", F.foe, () => { document.body.classList.add("scene"); W.runSteps(F.foe.cutscene ?? [], () => { F.final = true; menu(); }); });
+}
+
+function demonTurn(done) {
+  const arts = F.foe.arts;
+  bloodArt(arts[Math.floor(Math.random() * arts.length)], F.foe, done);
+}
+
+/**
+ * One blood art: the banner names it, its tick draws it and hurts her once.
+ * Args: id: ex: "needles". foe: the fighting foe. done: ex: () => menu()
+ */
+function bloodArt(id, foe, done) {
+  const dir = W.pos.clone().sub(foe.pos).setY(0).normalize();
+  const k = { foe, dir, reach: Math.max(0, W.pos.distanceTo(foe.pos) - foe.radius), hit: false, made: false };
+  foe.obj.rotation.y = Math.atan2(dir.x, dir.z); W.hero.model.rotation.y = Math.atan2(-dir.x, -dir.z);
+  run(ARTS[id].dur, (t) => { bannerAt(t, BLOOD[id], 0.35, "blood"); ARTS[id].tick(t, k); }, () => { foe.off.set(0, 0, 0); F.guard = false; done(); });
+}
+
+function hurt(k) {
+  const at = W.pos.clone().setY(W.pos.y + 0.9);
+  if (F.guard) {
+    step(W.pos, new THREE.Vector3(-k.dir.z, 0, k.dir.x), 0.9);
+    for (let i = 0; i < 10; i++) spawn(at, "#bff0ff", 0.5, 1.5, rnd(2));
+    return bubble("Dodged!", W.hero.model);
+  }
+  step(W.pos, k.dir, 0.7); S.shake = 0.3;
+  for (let i = 0; i < 12; i++) spawn(at, i % 2 ? "#e0213a" : "#ffffff", 0.6, 1.5, rnd(3));
+}
+
+// each attack: dur in real seconds, tick(t, k) draws it and calls hurt() once when it lands (POC ARTS)
+const ARTS = {
+  lunge: { dur: 1.3, tick: (t, k) => {
+    const g = t < 0.35 ? t / 0.35 : t < 0.6 ? 1 : Math.max(0, 1 - (t - 0.6) / 0.5);  // rush in, hold, walk back
+    k.foe.off.copy(k.dir).multiplyScalar(g * k.reach); animLegs(k.foe.legs, t * 25, g > 0 && g < 1 ? 0.6 : 0);
+    if (t >= 0.35 && !k.hit) { k.hit = true; hurt(k); }
+  } },
+  sickles: { dur: 1.3, tick: (t, k) => {
+    if (!k.made) {
+      k.made = true;
+      k.objs = [-0.6, 0, 0.6].map((s) => { const m = new THREE.Mesh(sickleGeo, new THREE.MeshBasicMaterial({ color: "#e0213a" })); m.rotation.x = Math.PI / 2; W.scene.add(m); temp.push(m); return { m, s }; });
+    }
+    const u = Math.min(1, Math.max(0, (t - 0.15) / 0.6)), side = new THREE.Vector3(-k.dir.z, 0, k.dir.x);
+    k.objs.forEach(({ m, s }) => { m.position.copy(k.foe.pos).lerp(W.pos, u).addScaledVector(side, s * Math.sin(Math.PI * u)).setY(W.pos.y + 1.2); m.rotation.z += 0.5; m.visible = u > 0 && u < 1; });
+    if (u >= 1 && !k.hit) { k.hit = true; hurt(k); }
+  } },
+  thorns: { dur: 1.6, tick: (t, k) => {
+    if (!k.made) {
+      k.made = true; k.gy = W.pos.y;
+      k.disc = new THREE.Mesh(new THREE.CircleGeometry(0.9, 28), new THREE.MeshBasicMaterial({ color: "#e0213a", transparent: true, depthWrite: false }));
+      k.disc.rotation.x = -Math.PI / 2; k.disc.position.set(W.pos.x, k.gy + 0.03, W.pos.z); W.scene.add(k.disc); temp.push(k.disc);
+      k.objs = [...Array(8)].map((_, i) => {
+        const a = i / 8 * Math.PI * 2, r = i % 2 ? 0.55 : 0.3;
+        const m = new THREE.Mesh(GEO.cone, new THREE.MeshStandardMaterial({ color: "#a3142a", emissive: "#e0213a", emissiveIntensity: 0.6 }));
+        m.scale.set(0.12, 0.9 + (i % 3) * 0.2, 0.12); m.position.set(W.pos.x + Math.cos(a) * r, 0, W.pos.z + Math.sin(a) * r);
+        m.rotation.set(Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3); W.scene.add(m); temp.push(m); return m;  // tips lean outward
+      });
+    }
+    k.disc.material.opacity = t < 0.5 ? 0.25 + Math.sin(t * 40) * 0.15 : 0.15;
+    const r = t < 0.5 ? 0 : t < 0.65 ? (t - 0.5) / 0.15 : t < 1.1 ? 1 : Math.max(0, 1 - (t - 1.1) / 0.4);  // hidden, burst, hold, sink
+    k.objs.forEach((m) => { m.position.y = k.gy - 0.8 + r * 1.1; });
+    if (t >= 0.55 && !k.hit) { k.hit = true; hurt(k); }
+  } },
+  mist: { dur: 1.4, tick: (t, k) => {
+    if (Math.random() < 0.6) spawn(W.pos.clone().add(new THREE.Vector3((Math.random() - .5) * 2.4, Math.random() * 1.6, (Math.random() - .5) * 2.4)), Math.random() < .5 ? "#b8324a" : "#7a2238", 1.2, 4, new THREE.Vector3((Math.random() - .5) * 0.4, 0.2, (Math.random() - .5) * 0.4));
+    if (t >= 1.0 && !k.hit) { k.hit = true; F.mist = true; bubble("I can't see… only a thrust can cut through this.", W.hero.model); }
+  } },
+};
+
+// slash paths per shape: { curves: [[points…], …], end? }; k = { tech, p0 her, d demon, e landing, dir, side, gy floor, neck }
+const at = (p, y) => p.clone().setY(y);
+const toward = (k) => k.d.clone().sub(k.p0).setY(0).normalize();
+const SHAPES = {
+  arc: (k) => ({ curves: [[at(k.p0, k.gy + 0.9), at(k.p0.clone().lerp(k.d, 0.5).addScaledVector(k.side, 0.9), k.neck + 0.3), at(k.d, k.neck),
+    at(k.d.clone().lerp(k.e, 0.5).addScaledVector(k.side, -0.9), k.neck + 0.2), at(k.e, k.gy + 1.0)]] }),
+  weave: (k) => along(k, (u, c) => c.addScaledVector(k.side, Math.sin(u * Math.PI * 3) * 0.8).setY(c.y - 0.3)),
+  spiral: (k) => along(k, (u, c) => { const a = u * Math.PI * 6; return c.addScaledVector(k.side, Math.cos(a) * 0.6).setY(c.y + Math.sin(a) * 0.6); }),
+  afterimage: (k) => SHAPES.arc(k),
+  wheel: (k) => {
+    const to = toward(k), c = at(k.d, k.neck);
+    const pts = [...Array(13)].map((_, i) => { const a = Math.PI - i / 12 * Math.PI * 2; return c.clone().addScaledVector(to, Math.cos(a)).setY(k.neck + Math.sin(a)); });
+    return { curves: [pts], end: k.tech.flip ? k.d.clone().addScaledVector(to, 1.4) : undefined };
+  },
+  multi: (k) => ({ curves: [...Array(k.tech.n)].map((_, i) => {
+    const s = i % 2 ? -1 : 1, h = 0.35 - i * 0.3;
+    return [at(k.d.clone().addScaledVector(k.side, 1.2 * s), k.neck + h + 0.5), at(k.d, k.neck + h), at(k.d.clone().addScaledVector(k.side, -1.2 * s), k.neck + h - 0.5)];
+  }) }),
+  thrust: (k) => {
+    const to = toward(k);
+    return { curves: [[at(k.p0, k.gy + 1.0), at(k.d, k.neck - 0.15), at(k.d.clone().addScaledVector(to, 1.3), k.neck - 0.2)]], end: k.d.clone().addScaledVector(to, -0.9) };
+  },
+  ring: (k) => ({ end: k.p0.clone(), curves: [
+    [...Array(25)].map((_, i) => at(k.p0.clone().add(new THREE.Vector3(Math.cos(i / 24 * Math.PI * 2) * 1.6, 0, Math.sin(i / 24 * Math.PI * 2) * 1.6)), k.gy + 0.15)),
+    [at(k.p0, k.gy + 0.9), at(k.d, k.neck), at(k.d.clone().addScaledVector(toward(k), 0.6), k.neck + 0.2)],
+  ] }),
+  dragon: (k) => ({ curves: [coil(k, 0)] }),
+  twin: (k) => ({ curves: [coil(k, 0), coil(k, Math.PI)], together: true }),  // water and fire dragons, half a turn apart
+};
+
+// a dragon: from her, two turns up around the demon (starting at angle ph), down through the neck, out to the landing
+function coil(k, ph) {
+  const pts = [at(k.p0, k.gy + 0.9)];
+  for (let i = 0; i <= 16; i++) { const a = ph + i / 16 * Math.PI * 4, r = 1.3 - i * 0.04; pts.push(at(k.d.clone().add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)), k.gy + 0.3 + i * 0.1)); }
+  return [...pts, at(k.d, k.neck), at(k.e, k.gy + 1.0)];
+}
+
+// 41 points along the arc's path, each one moved by fn(u, point)
+function along(k, fn) {
+  const c = new THREE.CatmullRomCurve3(SHAPES.arc(k).curves[0]);
+  return { curves: [[...Array(41)].map((_, i) => fn(i / 40, c.getPoint(i / 40)))] };
+}
+
+/**
+ * Reveal a list of [kanji, English] phrases one every `span` seconds: a new kanji column, and the English line swaps.
+ * This is the only place a move's full title shows. Args: t: seconds. list: ex: [["水の呼吸", "Water Breathing"]]. span: ex: 0.85. cls: ex: "water"
+ */
+function bannerAt(t, list, span, cls) {
+  const i = Math.min(list.length - 1, Math.floor(t / span)), en = $("bannerEn");
+  if (shown < 0) { $("banner").innerHTML = ""; $("banner").className = en.className = cls + " on"; }
+  if (i === shown) return;
+  while (shown < i) { const col = document.createElement("div"); col.textContent = list[++shown][0]; $("banner").append(col); }
+  en.textContent = list[i][1] + (i === list.length - 1 ? "!" : "");
+  en.classList.remove("pop"); void en.offsetWidth; en.classList.add("pop");  // reflow restarts the ink-in
+}
+function bannerOff() { shown = -1; $("banner").classList.remove("on"); $("bannerEn").classList.remove("on"); }
+
+// she lands past the demon, crossing the screen sideways so the camera sees the whole cut
+function across(p0, d) {
+  const sgn = Math.sign(p0.clone().sub(d).dot(RIGHT)) || 1;
+  const e = d.clone().addScaledVector(RIGHT, -sgn * 2.4).addScaledVector(FWD, -0.6);
+  return ground(e.x, e.z) === null ? d.clone().addScaledVector(RIGHT, -sgn * 1.2) : e;
+}
+
+/**
+ * Her technique: breathe in slow motion while the full title is revealed, strike along the shape's paths, impact;
+ * a final blow adds head-off and ash.
+ * Args: tech: a form. foe: the fighting foe. opts: ex: { final: true, miss: false }. done: ex: () => afterHit(false)
+ */
+function playTechnique(tech, foe, { final = false, miss = false }, done) {
+  const p0 = W.pos.clone(), d = foe.pos.clone(), e = across(p0, d);
+  const dir = e.clone().sub(p0).setY(0).normalize();
+  const k = { tech, p0, d, e, dir, side: new THREE.Vector3(-dir.z, 0, dir.x), gy: ground(d.x, d.z) ?? d.y, neck: foe.head.getWorldPosition(new THREE.Vector3()).y };
+  const shape = SHAPES[tech.shape](k);
+  const end = shape.end && ground(shape.end.x, shape.end.z) !== null ? shape.end : shape.end ? p0 : e;
+  const face = end.distanceTo(p0) > 0.3 ? end.clone().sub(p0) : d.clone().sub(p0);
+  const st = STYLE[tech.el], fat = { dragon: 1.8, twin: 1.5 }[tech.shape] ?? 1;
+  const curves = shape.curves.map((pts) => new THREE.CatmullRomCurve3(pts));
+  C.tubes = curves.flatMap((curve, i) => [[0.22, 0.6], [0.1, 0.85], [0.035, 1]].map(([r, op], j) => {
+    const g = new THREE.TubeGeometry(curve, 90, r * fat, 10); g.setDrawRange(0, 0);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: (st.tubes ? st.tubes[i % 2] : st.tube)[j], transparent: true, opacity: op, depthWrite: false }));
+    m.renderOrder = i; W.scene.add(m); temp.push(m); return { m, i };  // later paths draw on top (twin: fire over water)
+  }));
+  const say = [...st.pre, ...(tech.form ? [tech.form] : []), tech.name];  // the full title, phrase by phrase
+  const B = say.length * (final ? 1.1 : 0.85);  // 0.85 s a phrase (1.1 s on the final blow) so each can be read
+  Object.assign(C, { on: true, t: 0, B, say, tech, st, foe, final, miss, p0, d, e: end, curves, together: !!shape.together, face: Math.atan2(face.x, face.z), dir, hit: false, ash: false, heads: [] });
+  document.body.classList.add("cine");
+  run(B + (final ? 3.5 : 1.4), tickTech, done);
+}
+
+function impact() {
+  const { foe, st, curves } = C; S.lift = 0; W.hero.model.rotation.x = 0;
+  flash();
+  if (C.miss) { S.ts = 0.4; return bubble("Missed! The mist hid it…", W.hero.model); }
+  S.ts = C.final ? 0.06 : 0.15;
+  for (let i = 0; i < 14; i++) spawn(curves[i % curves.length].getPoint(Math.random()), i % 3 ? st.fx[0] : "#ffffff", 1.4, 3, rnd(3));
+  if (C.final) C.heads = foe.views.map(({ head }) => {  // every body of a group: one splash beheads them all
+    W.scene.attach(head);
+    return { h: head, v: new THREE.Vector3(C.dir.x * 2.2 + rnd(1.6).x, 5.0 + Math.random(), C.dir.z * 2.2 + rnd(1.6).z) };
+  });
+  else foe.shake = 0.6;
+}
+
+// the final blow, t from the start of the strike: each head arcs and bounces, the body (every body of a group) turns to ash
+function tickFinal(t, rdt) {
+  const { foe } = C, heads = C.heads.map(({ h }) => h);
+  if (C.hit && !C.miss) {
+    const dt = rdt * S.ts;
+    for (const { h, v } of C.heads) {
+      const fl = (ground(h.position.x, h.position.z) ?? C.d.y) + foe.headR;
+      v.y -= 9.8 * dt; h.position.addScaledVector(v, dt); h.rotation.x += 6 * dt; h.rotation.z += 3 * dt;
+      if (h.position.y < fl) { h.position.y = fl; v.y *= -0.35; v.x *= 0.6; v.z *= 0.6; }
+    }
+  }
+  if (t > 1.8 && !C.ash) {
+    C.ash = true;
+    [foe.obj, ...heads].forEach((o) => o.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; } }));
+  }
+  if (C.ash) {
+    const k = Math.min(1, (t - 1.8) / 1.5);
+    [foe.obj, ...heads].forEach((o) => o.traverse((m) => { if (m.isMesh) m.material.opacity = 1 - k; }));
+    if (k < 1 && Math.random() < 0.5) {
+      const src = Math.random() < 0.7 ? foe.obj.position : heads[Math.floor(Math.random() * heads.length)].position;
+      spawn(src.clone().add(new THREE.Vector3((Math.random() - .5) * 1.2, Math.random() * 1.8, (Math.random() - .5) * 1.2)), foe.boss ? (Math.random() < .5 ? "#ffb7c5" : "#fff0f4") : Math.random() < .3 ? "#ff8a4c" : "#3a3040", 1.6, 0.5, new THREE.Vector3((Math.random() - .5) * 0.8, 1 + Math.random(), (Math.random() - .5) * 0.8));
+    }
+  }
+}
+
+function ghost() {
+  const g = W.hero.model.clone(), glow = new THREE.Color().setHSL(Math.random(), 1, 0.4);
+  g.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); Object.assign(o.material, { transparent: true, opacity: 0.35, depthWrite: false }); o.material.emissive = glow; } });
+  W.scene.add(g); fx.push({ m: g, life: 0.12, max: 0.12, grow: 0, base: W.hero.model.scale.x, vel: new THREE.Vector3() });
+}
+
+function tickTech(t, rdt) {
+  const { B, tech, st, curves } = C, n = curves.length; C.t = t;
+  C.focus.copy(C.d).lerp(C.e, t > B + 0.2 ? 0.5 : 0);
+  if (t < B + 0.9) bannerAt(t, C.say, B / C.say.length, tech.el); else bannerOff();
+  if (t < B) {  // breathing: time slows, her element gathers around her
+    S.ts = 0.2;
+    if (Math.random() < 0.22) { const a = Math.random() * 6.28; spawn(W.pos.clone().add(new THREE.Vector3(Math.cos(a) * 0.9, 0.3 + Math.random(), Math.sin(a) * 0.9)), st.fx[Math.random() < .5 ? 0 : 1], 0.5, 0.6, new THREE.Vector3(-Math.sin(a) * 2, 1.2, Math.cos(a) * 2)); }
+    animLegs(W.hero.legs, 0, 0.5);
+  } else if (t < B + 0.35) {  // the strike: she moves, each path draws in turn
+    const k = (t - B) / 0.35, e = k * k * (3 - 2 * k);
+    W.pos.lerpVectors(C.p0, C.e, e); W.hero.model.rotation.y = C.face;
+    if (tech.shape === "wheel") { S.lift = Math.sin(Math.PI * e) * 1.2; if (tech.flip) W.hero.model.rotation.x = e * Math.PI * 2; }
+    C.tubes.forEach(({ m, i }) => { const q = C.together ? e : Math.min(1, Math.max(0, e * n - i)); m.geometry.setDrawRange(0, Math.floor(m.geometry.index.count * q / 6) * 6); });
+    const ci = Math.min(n - 1, Math.floor(e * n));
+    if (Math.random() < 0.5) spawn(curves[ci].getPoint(Math.min(1, e * n - ci)), st.fx[1], 0.4, 1.5, rnd(2));
+    if (tech.shape === "afterimage" && Math.random() < 0.4) ghost();
+    animLegs(W.hero.legs, 0, 1.0);
+  } else if (!C.hit) { C.hit = true; impact(); }
+  if (t > B + 0.7) S.ts = Math.min(1, S.ts + rdt * 2.2);
+  if (C.final) tickFinal(t - B, rdt);
+  if (t > B + 0.9) C.tubes.forEach(({ m }) => { m.material.opacity = Math.max(0, m.material.opacity - rdt * 0.6); });
+}
+
+/** The short white flash of a hit (POC #flash). */
+function flash() { const el = $("flash"); el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); }
+
+/** A line in a small bubble over her or a demon, for 2.2 s. Args: text: ex: "Dodged!". on: the Object3D it floats over. */
+function bubble(text, on) { bubbleOn = on; $("bubble").textContent = text; $("bubble").classList.remove("hidden"); bubbleT = 2.2; }
+function placeBubble() {
+  const p = bubbleOn.getWorldPosition(new THREE.Vector3()).setY(bubbleOn.position.y + 2.6).project(W.camera);
+  $("bubble").style.left = ((p.x + 1) / 2 * innerWidth) + "px"; $("bubble").style.top = ((1 - p.y) / 2 * innerHeight) + "px";
+}
+
+/**
+ * One particle: a fading sphere that grows and drifts.
+ * Args: p: where. ex: Vector3. color: ex: "#7fd3f5". life: seconds. ex: 0.6. grow: extra scale at the end. ex: 2. vel: metres per second.
+ */
+export function spawn(p, color, life, grow, vel = null) {
+  const m = new THREE.Mesh(fxGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 }));
+  m.position.copy(p); W.scene.add(m); fx.push({ m, life, max: life, grow, vel: vel || new THREE.Vector3() });
+}
+function tickFx(dt) {
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const f = fx[i]; f.life -= dt; const k = Math.max(0, f.life / f.max);
+    if (f.m.material?.transparent) f.m.material.opacity = k * 0.85;
+    f.m.scale.setScalar((f.base || 1) * (1 + (1 - k) * f.grow)); f.m.position.addScaledVector(f.vel, dt);
+    if (f.life <= 0) { W.scene.remove(f.m); fx.splice(i, 1); }
+  }
+}
+
+export const rnd = (s) => new THREE.Vector3((Math.random() - .5) * s, Math.random() * s, (Math.random() - .5) * s);
+
+/**
+ * Swing legs: even entries one way, odd the other, so a group's bodies all walk. Args: legs: ex: [legL, legR]. t: phase. amt: radians.
+ */
+export function animLegs(legs, t, amt) { legs.forEach((l, i) => { if (l) l.rotation.x = (i % 2 ? -1 : 1) * Math.sin(t) * amt; }); }
+
+/** The floor height at a point, or null off the walkable map (the POC's ground). Args: x, z in metres. ex: (0, 3) → 0 */
+function ground(x, z) { return W.walkable(x, z) ? W.heightAt(x, z) : null; }
+
+// push her a short way, sliding along walls (POC step)
+function step(from, dir, dist) {
+  const nx = from.x + dir.x * dist, nz = from.z + dir.z * dist;
+  if (ground(nx, nz) !== null) { from.x = nx; from.z = nz; } else if (ground(nx, from.z) !== null) from.x = nx; else if (ground(from.x, nz) !== null) from.z = nz;
+}

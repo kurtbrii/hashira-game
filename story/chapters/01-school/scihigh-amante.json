@@ -1,0 +1,46 @@
+{
+  "brii": "follow",
+  "foes": [
+    { "id": "leftover-w1", "demon": "leftover", "at": [-6.5, 1.2], "fight": false },
+    { "id": "leftover-w2", "demon": "leftover", "at": [-6.8, 3.3], "fight": false },
+    { "id": "leftover-w3", "demon": "leftover", "at": [-7.8, 2.2], "fight": false },
+    { "id": "leftover-w4", "demon": "leftover", "at": [-8.8, 1.0], "fight": false },
+    { "id": "leftover-w5", "demon": "leftover", "at": [-9.0, 3.4], "fight": false },
+    { "id": "leftover-w6", "demon": "leftover", "at": [-10.2, 2.3], "fight": false },
+    { "id": "leftover-w7", "demon": "leftover", "at": [-11.0, 1.0], "fight": false },
+    { "id": "leftover-w8", "demon": "leftover", "at": [-11.5, 3.4], "fight": false },
+    { "id": "chalk-w1", "demon": "chalk", "at": [-13.0, 1.4], "fight": false },
+    { "id": "chalk-w2", "demon": "chalk", "at": [-14.6, 3.3], "fight": false },
+    { "id": "chalk-w3", "demon": "chalk", "at": [-16.0, 1.4], "fight": false },
+    { "id": "leftover-e1", "demon": "leftover", "at": [6.5, 1.2], "fight": false },
+    { "id": "leftover-e2", "demon": "leftover", "at": [6.8, 3.3], "fight": false },
+    { "id": "leftover-e3", "demon": "leftover", "at": [7.8, 2.2], "fight": false },
+    { "id": "leftover-e4", "demon": "leftover", "at": [8.8, 1.0], "fight": false },
+    { "id": "leftover-e5", "demon": "leftover", "at": [9.0, 3.4], "fight": false },
+    { "id": "leftover-e6", "demon": "leftover", "at": [10.2, 2.3], "fight": false },
+    { "id": "leftover-e7", "demon": "leftover", "at": [11.0, 1.0], "fight": false },
+    { "id": "leftover-e8", "demon": "leftover", "at": [11.5, 3.4], "fight": false },
+    { "id": "chalk-e1", "demon": "chalk", "at": [13.0, 1.4], "fight": false },
+    { "id": "chalk-e2", "demon": "chalk", "at": [14.6, 3.3], "fight": false },
+    { "id": "chalk-e3", "demon": "chalk", "at": [16.0, 1.4], "fight": false },
+    { "id": "shutter", "demon": "shutter", "at": [0.8, -4.2], "hidden": true, "fight": false }
+  ],
+  "beats": [
+    { "id": "boss", "on": "start", "steps": [
+      { "wait": 2 },
+      { "dark": true },
+      { "spawn": "shutter" },
+      { "who": "shutter", "text": "So... you're the famous couple." },
+      { "who": "shutter", "text": "I've watched you for years. Every place you've been... I've been there too." },
+      { "who": "j", "text": "Who are you?!" },
+      { "who": "shutter", "text": "Smile for the camera!" },
+      { "flash": 2, "from": "shutter" },
+      { "who": "brii", "text": "J—!" },
+      { "brii": "gone" },
+      { "dark": false },
+      { "photo": "story/photos/clues/merlion.png", "at": [2.6, -0.6], "back": "Catch me, Hashira." },
+      { "who": "j", "text": "Brii... I'll find you." },
+      { "next": true }
+    ] }
+  ]
+}

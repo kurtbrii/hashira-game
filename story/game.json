@@ -1,0 +1,21 @@
+{
+  "names": { "j": "J", "brii": "Brii" },
+  "forms": [
+    { "id": "water-surface-slash", "el": "water", "form": ["壱ノ型", "First Form"], "name": ["水面斬り", "Water Surface Slash"], "shape": "arc" },
+    { "id": "water-wheel", "el": "water", "form": ["弐ノ型", "Second Form"], "name": ["水車", "Water Wheel"], "shape": "wheel", "flip": true },
+    { "id": "flowing-dance", "el": "water", "form": ["参ノ型", "Third Form"], "name": ["流流舞い", "Flowing Dance"], "shape": "weave", "guard": true },
+    { "id": "striking-tide", "el": "water", "form": ["肆ノ型", "Fourth Form"], "name": ["打ち潮", "Striking Tide"], "shape": "multi", "n": 3 },
+    { "id": "whirlpool", "el": "water", "form": ["陸ノ型", "Sixth Form"], "name": ["ねじれ渦", "Whirlpool"], "shape": "spiral" },
+    { "id": "drop-ripple-thrust", "el": "water", "form": ["漆ノ型", "Seventh Form"], "name": ["雫波紋突き", "Drop Ripple Thrust"], "shape": "thrust" },
+    { "id": "constant-flux", "el": "water", "form": ["拾ノ型", "Tenth Form"], "name": ["生生流転", "Constant Flux"], "shape": "dragon" },
+    { "id": "dead-calm", "el": "water", "form": ["拾壱ノ型", "Eleventh Form"], "name": ["凪", "Dead Calm"], "shape": "ring", "guard": true },
+    { "id": "dance", "el": "fire", "name": ["円舞", "Dance"], "shape": "arc" },
+    { "id": "clear-blue-sky", "el": "fire", "name": ["碧羅の天", "Clear Blue Sky"], "shape": "wheel" },
+    { "id": "raging-sun", "el": "fire", "name": ["烈日紅鏡", "Raging Sun"], "shape": "multi", "n": 2 },
+    { "id": "fire-wheel", "el": "fire", "name": ["火車", "Fire Wheel"], "shape": "wheel", "flip": true },
+    { "id": "sunflower-thrust", "el": "fire", "name": ["陽華突", "Sunflower Thrust"], "shape": "thrust" },
+    { "id": "fake-rainbow", "el": "fire", "name": ["幻日虹", "Fake Rainbow"], "shape": "afterimage", "guard": true },
+    { "id": "dragon-sun-halo-head-dance", "el": "fire", "name": ["日暈の龍　頭舞い", "Dragon Sun Halo Head Dance"], "shape": "dragon" }
+  ],
+  "finalForm": { "id": "nine-years-of-love", "el": "dual", "form": ["終ノ型", "Final Form"], "name": ["九年の愛", "9 Years of Love"], "shape": "twin" }
+}

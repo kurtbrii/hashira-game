@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!--
+Walk around inside the SciHigh canteen at real scale (1 unit = 1 metre).
+
+The canteen in worlds/scihigh/ is 14 × 10 m (a guess: the real size is unknown); this is its inside, a typical Philippine public-school canteen.
+The room itself is layout.json; its walls and furniture are hand-made builders in landmarks.js.
+
+Called from: browser → /worlds/scihigh-canteen/ (serve the repo root) → engine/world.js runWorld
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SciHigh · Canteen</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">Canteen<small id="hint">Loading the canteen…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addWall, addKitchen, addCounter, addTable, addSink } from "./landmarks.js";
+
+runWorld({ builders: { wall: addWall, kitchen: addKitchen, counter: addCounter, table: addTable, sink: addSink },
+  story: "../../story/chapters/01-school/scihigh-canteen.json" });
+</script>
+</body>
+</html>

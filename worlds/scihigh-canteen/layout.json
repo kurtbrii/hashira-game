@@ -1,0 +1,40 @@
+{
+  "size": [28, 24],
+  "grass": "#c4b48a",
+  "spawn": [0, 2.9],
+  "exit": { "at": [0, 4.3], "to": "../scihigh/", "door": "canteen" },
+  "style": { "water": "#4a9792", "haze": 0.75, "clouds": 0, "outline": { "color": "#3a2a20", "opacity": 0.55, "angle": 30 },
+             "ground": { "dirt": ["#c4b48a", "#b5a173"] } },
+  "patches": [
+    { "name": "canteen yard", "x": 3.5, "z": 0, "w": 21, "d": 18, "color": "#b5a173" },
+    { "name": "canteen side walk", "x": -8.5, "z": 1.25, "w": 3, "d": 13.5, "color": "#e6d8bf" },
+    { "name": "canteen apron", "x": 0, "z": 6.5, "w": 17, "d": 3, "color": "#e6d8bf" }
+  ],
+  "buildings": [
+    { "id": "wall-n", "kind": "wall", "name": "Back wall", "x": 0, "z": -4.94, "w": 14, "d": 0.12, "h": 2.4, "wall": "#f1e6d2", "trim": "#b54a3a" },
+    { "id": "wall-w", "kind": "wall", "name": "Left wall", "x": -6.94, "z": 0.06, "w": 0.12, "d": 9.88, "h": 2.4, "wall": "#f1e6d2", "trim": "#b54a3a" },
+    { "id": "wall-e", "kind": "wall", "name": "Right wall (cut away)", "x": 6.94, "z": 0.06, "w": 0.12, "d": 9.88, "h": 0.9, "wall": "#f1e6d2", "trim": "#b54a3a" },
+    { "id": "wall-sw", "kind": "wall", "name": "Front wall, left of door (cut away)", "x": -3.94, "z": 4.94, "w": 5.88, "d": 0.12, "h": 0.9, "wall": "#f1e6d2", "trim": "#b54a3a" },
+    { "id": "wall-se", "kind": "wall", "name": "Front wall, right of door (cut away)", "x": 3.94, "z": 4.94, "w": 5.88, "d": 0.12, "h": 0.9, "wall": "#f1e6d2", "trim": "#b54a3a" },
+    { "id": "kitchen", "kind": "kitchen", "name": "Kitchen", "x": 0, "z": -4.19, "w": 13.76, "d": 1.38,
+      "sign": "CANTEEN", "sub": "RICE ₱15 · ULAM ₱40 · TINAPAY ₱10 · PINEAPPLE JUICE ₱15" },
+    { "id": "counter", "kind": "counter", "name": "Counter", "x": 0, "z": -3.2, "w": 13.76, "d": 0.6, "floors": 1, "door": [0, -2] },
+    { "id": "table-nw", "kind": "table", "name": "Long table", "x": -5.2, "z": 0, "w": 3, "d": 1.5 },
+    { "id": "table-sw", "kind": "table", "name": "Long table", "x": -5.2, "z": 2.6, "w": 3, "d": 1.5 },
+    { "id": "table-ne", "kind": "table", "name": "Long table", "x": 5.2, "z": 0, "w": 3, "d": 1.5 },
+    { "id": "table-se", "kind": "table", "name": "Long table", "x": 5.2, "z": 2.6, "w": 3, "d": 1.5 },
+    { "id": "sink", "kind": "sink", "name": "Hand-wash sink", "x": -6.63, "z": -1.8, "w": 0.5, "d": 1.0 }
+  ],
+  "fences": [],
+  "trees": [],
+  "treeRows": [],
+  "houses": [],
+  "props": [
+    { "type": "paving", "x": 0, "z": 0, "w": 13.76, "d": 9.76, "tile": 0.5 },
+    { "type": "bin", "at": [-6.45, 4.4] },
+    { "type": "bench", "at": [-4.5, 7.3], "face": "n" },
+    { "type": "bench", "at": [4.5, 7.3], "face": "n" },
+    { "type": "bin", "at": [7.6, 7.2] },
+    { "type": "bush", "from": [-10, 8.8], "to": [10, 8.8], "step": 5 }
+  ]
+}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+Walk the ground-floor hallway of the green Amante (JHS) building at real scale (1 unit = 1 metre).
+
+The building in worlds/scihigh/ is 34 × 16 m, two storeys. This is the inside of its ground floor, guessed as a typical
+Philippine public high school: one long corridor, four classrooms behind it, and a double-height stair hall in the middle.
+The real porch is on the left third of the facade; the hall is centred here so both demon crowds get equal room.
+The place itself is layout.json; walls, rooms and the hall are drawn by landmarks.js.
+
+Story spots (boss stage, Chapter 1), for implement-story, in metres [x, z]:
+  J [-0.9, 1.6] and Brii [0.9, 1.6], in the corridor at the mouth of the stair hall, facing the hall (−z).
+  West crowd (corridor x −16.5..−6): leftovers [-6.5, 1.2] [-6.8, 3.3] [-7.8, 2.2] [-8.8, 1.0] [-9.0, 3.4] [-10.2, 2.3]
+    [-11.0, 1.0] [-11.5, 3.4]; chalk [-13.0, 1.4] [-14.6, 3.3] [-16.0, 1.4].
+  East crowd (corridor x 6..16.5): the west crowd mirrored (x → −x).
+  Shutter Demon [0.8, -4.2], in the stair hall; it steps forward out of the dark doorway under the balcony (back wall, x 1.5).
+  Photo drop [2.6, -0.6], about 4 m from J, on clear floor.
+
+Called from: browser → /worlds/scihigh-amante/ (serve the repo root) → engine/world.js runWorld
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SciHigh · Green Building</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">Green Building<small id="hint">Loading the hallway…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addWall, addRooms, addHallWall, addStairs, addFountain } from "./landmarks.js";
+
+runWorld({ builders: { wall: addWall, rooms: addRooms, hallwall: addHallWall, stairs: addStairs, fountain: addFountain },
+  story: "../../story/chapters/01-school/scihigh-amante.json" });
+</script>
+</body>
+</html>

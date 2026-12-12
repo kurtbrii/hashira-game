@@ -1,0 +1,16 @@
+{
+  "brii": "follow",
+  "foes": [
+    { "id": "{{FOE ID}}", "demon": "{{DEMON ID FROM characters-create-demon}}", "at": [0, 0] }
+  ],
+  "circles": [],
+  "beats": [
+    { "id": "start", "on": "start", "steps": [
+      { "who": "j", "text": "{{LINE, WORD FOR WORD FROM OUTLINE.md}}" }
+    ] },
+    { "id": "end", "on": { "win": "{{FOE ID}}" }, "steps": [
+      { "who": "j", "text": "{{LINE, WORD FOR WORD FROM OUTLINE.md}}" },
+      { "unlock": ["{{FORM ID}}"] }
+    ] }
+  ]
+}

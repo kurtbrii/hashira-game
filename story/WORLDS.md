@@ -1,0 +1,47 @@
+# Worlds
+
+The reference for every chapter's places. One chapter = one country. Each place under a country is one world.
+
+## Sizes
+
+- **World:** a map of 140 × 140. Every place below is one world.
+- **Sub-world:** a small map inside a world. The player enters it (a door, a deck, a tunnel) to explore and have conversations. Size is not fixed yet; keep it small.
+
+## Deadline
+
+- Anniversary: **December 27**.
+- Play time: about **20 minutes** in total, about 4 minutes per chapter.
+
+## Chapters
+
+### 1. School
+
+- San Pablo City Science Integrated High School. See `worlds/scihigh/`.
+- The green Amante building is where we met. It gets the most detail.
+
+### 2. Singapore
+
+- The Merlion
+- Marina Bay. Reference: `refs/singapore-marina-bay.png`
+- Gardens by the Bay
+
+### 3. Thailand
+
+- The Grand Palace
+- Zoo
+- Cruise. Reference: `refs/thailand-cruise.png`. The player can go up and down between the decks.
+
+### 4. Vietnam
+
+- Cu Chi Tunnels. The demons are in the tunnels. Use the view from inside the tunnels.
+- Mekong River
+
+### 5. Taiwan
+
+- Shifen and Jiufen
+- Taipei 101
+
+## Open
+
+- One real memory for each place. The story of each world comes from it.
+- Which places get a sub-world.

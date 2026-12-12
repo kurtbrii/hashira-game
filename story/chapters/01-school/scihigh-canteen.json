@@ -1,0 +1,28 @@
+{
+  "brii": "follow",
+  "foes": [
+    { "id": "leftovers", "demon": "leftover", "at": [0, -0.9], "count": 15, "rush": true, "hidden": true, "rounds": [1, 1] }
+  ],
+  "hearts": [
+    { "at": [4.5, -2.1], "text": "You used to buy me macaroons here at the canteen." }
+  ],
+  "beats": [
+    { "id": "memory", "on": "start", "steps": [
+      { "who": "j", "text": "Do you remember my favorite tinda?" },
+      { "who": "brii", "text": "Yes, I know, it's pineapple juice! I asked you before what your favorite tinda in the canteen was... and I'm glad I did, because I met you." },
+      { "who": "j", "text": "Aww, so sweet." },
+      { "spawn": "leftovers" },
+      { "who": "leftovers", "text": "Fresh snacks... and they came to US!" },
+      { "who": "j", "text": "Sorry, we're not on the menu." },
+      { "who": "leftovers", "text": "Give me your baon!" },
+      { "who": "brii", "text": "They look... expired." },
+      { "who": "j", "text": "Shall we?" },
+      { "who": "leftovers", "text": "Recess is over!" },
+      { "who": "j", "text": "For you, it is." }
+    ] },
+    { "id": "end", "on": { "win": "leftovers" }, "steps": [
+      { "who": "j", "text": "We're done here!" },
+      { "unlock": ["water-wheel", "flowing-dance"] }
+    ] }
+  ]
+}

@@ -1,0 +1,78 @@
+/* The story's look, copied from the POC (school/game/index.html): talk box, banners, fight menu, cards, flash.
+   Added for the worlds: #blind (the held white of a demon flash, under the talk box), the polaroid photo card and the
+   new-skills card. story.js adds this file and the DOM to every world page that has a story. */
+:root{--breath:#7fd3f5;--brush:"Shojumaru","Yuji Syuku",serif}
+.hidden{display:none!important}
+:where(#story button){font:inherit;font-weight:700;border:0;cursor:pointer;min-height:46px;padding:0 26px;border-radius:999px;background:var(--red);color:#fff;font-size:17px;box-shadow:0 4px 0 #8e2a20}
+:where(#story button):active{transform:translateY(2px)}
+#story button:focus-visible{outline:3px solid var(--breath);outline-offset:3px}
+
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(450px,calc(100vw - 32px));background:var(--paper);border-radius:22px;padding:28px 26px 24px;box-shadow:0 18px 50px rgba(40,30,20,.28);text-align:center;z-index:6}
+.card h2{font-family:var(--brush);font-weight:400;line-height:1.05;margin:0 0 12px;text-wrap:balance;font-size:34px;color:var(--red)}
+.card p{margin:0 0 14px;color:var(--muted)}
+#learnForms{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 14px}
+#learnInfo{min-height:48px}
+
+#bubble{position:fixed;z-index:2;background:#fffaf0;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:700;transform:translate(-50%,-100%);white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.18);pointer-events:none}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fffaf0;border-bottom:0}
+#memo{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(420px,calc(100vw - 130px));background:var(--paper);border-radius:16px;padding:14px 18px;z-index:4;box-shadow:0 10px 30px rgba(40,30,20,.25);border-left:6px solid var(--red);pointer-events:none}
+#memo b{display:block;font-size:13px;color:var(--red)}
+@media(max-width:600px){#memo{left:16px;transform:none;width:calc(100vw - 120px);bottom:20px}}
+
+#talk{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));z-index:10;background:var(--paper);border-radius:20px;padding:18px 22px 16px;box-shadow:0 14px 40px rgba(30,20,10,.35);border:2px solid #e2d2b6;cursor:pointer}
+#who{position:absolute;top:-16px;left:22px;font-family:var(--brush);font-size:18px;padding:2px 16px;border-radius:10px;background:var(--ink);color:#fff}
+#line{min-height:52px;font-size:17px;margin:6px 0 4px}
+#next{font-size:13px;color:var(--muted);text-align:right}
+#choices{display:grid;gap:10px;margin-top:6px}
+#choices button{background:#fffaf0;color:var(--ink);box-shadow:0 3px 0 #d6c4a6;font-weight:700;border-radius:14px;padding:10px 16px;text-align:left}
+#choices button.atk{font-family:var(--brush);font-weight:400;font-size:clamp(16px,3.4vw,22px);line-height:1.2;text-align:center;color:#eafaff;background:linear-gradient(100deg,#0d2c45,#164e74 55%,#0d2c45);box-shadow:0 4px 0 #061826,0 0 0 2px #7fd3f5 inset,0 0 24px rgba(127,211,245,.55);padding:14px 18px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 4px 0 #061826,0 0 0 2px #bfefff inset,0 0 40px rgba(127,211,245,.9)}}
+
+.lb{position:fixed;left:0;right:0;height:0;background:#000;z-index:7;transition:height .5s ease}
+#lbT{top:0}#lbB{bottom:0}
+.cine .lb,.scene .lb{height:12vh}
+#banner{position:fixed;right:6vw;top:15vh;bottom:15vh;display:flex;flex-direction:row-reverse;align-items:flex-start;gap:2.2vw;z-index:8;pointer-events:none;opacity:0;transition:opacity .5s}
+#banner div{writing-mode:vertical-rl;font-family:"Yuji Syuku",serif;font-size:clamp(28px,6.6vh,72px);line-height:1;white-space:nowrap;color:#fff;text-shadow:0 0 18px #3fb4ea,0 0 4px #0b3550,3px 3px 0 #0b3550;animation:ink .3s ease-out}
+#banner div:nth-child(even){margin-top:7vh}
+#bannerEn{position:fixed;left:0;right:0;bottom:calc(12vh + 18px);text-align:center;font-family:"Shojumaru",serif;font-size:clamp(20px,4vw,40px);color:#eafaff;text-shadow:0 0 14px #3fb4ea,2px 2px 0 #0b3550;z-index:8;pointer-events:none;opacity:0;transition:opacity .5s;padding:0 16px}
+#banner.on,#bannerEn.on{opacity:1}
+#bannerEn.pop{animation:ink .3s ease-out}
+@keyframes ink{0%{opacity:0;transform:translateY(16px);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
+#banner.fire div{text-shadow:0 0 18px #ff7a2e,0 0 4px #5a1606,3px 3px 0 #5a1606}
+#bannerEn.fire{color:#fff1dc;text-shadow:0 0 14px #ff7a2e,2px 2px 0 #5a1606}
+#banner.blood div{text-shadow:0 0 18px #e0213a,0 0 4px #3a0610,3px 3px 0 #3a0610}
+#bannerEn.blood{color:#ffe3e6;text-shadow:0 0 14px #e0213a,2px 2px 0 #3a0610}
+#banner.dual div{text-shadow:0 0 18px #ff5a8a,0 0 10px #3fb4ea,3px 3px 0 #3a0a1a}
+#bannerEn.dual{color:#fff3e0;text-shadow:0 0 14px #ff7a5a,0 0 8px #3fb4ea,2px 2px 0 #3a0a1a}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;z-index:9;pointer-events:none}
+#flash.go{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:0}8%{opacity:.95}100%{opacity:0}}
+#blind{position:fixed;inset:0;background:#fff;opacity:0;z-index:9;pointer-events:none}
+
+#fbar{position:fixed;left:14px;top:14px;z-index:10;background:rgba(244,236,221,.94);border-radius:14px;padding:8px 14px;font-weight:700;box-shadow:0 6px 18px rgba(40,30,20,.15)}
+#fbar span{display:block;font-size:13px;color:var(--muted)}
+#moves{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(940px,calc(100vw - 24px));display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:8px;z-index:6}
+.move{min-height:0;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.25;text-align:left}
+.move.water{background:linear-gradient(100deg,#0d2c45,#164e74);box-shadow:0 3px 0 #061826,0 0 0 1px #7fd3f5 inset;color:#eafaff}
+.move.fire{background:linear-gradient(100deg,#4a1206,#8a2a0c);box-shadow:0 3px 0 #2a0802,0 0 0 1px #ffb35c inset;color:#fff1dc}
+.move.dual{grid-column:1/-1;justify-self:center;width:min(420px,100%);padding:14px 18px;text-align:center;font-family:"Shojumaru",serif;font-weight:400;font-size:clamp(18px,3.4vw,24px);color:#fff;background:linear-gradient(100deg,#164e74,#7a1a3a 50%,#a8360c);box-shadow:0 4px 0 #2a0a14,0 0 0 2px #ffd27a inset,0 0 28px rgba(255,150,90,.6);animation:pulse2 1.4s ease-in-out infinite}
+@keyframes pulse2{50%{box-shadow:0 4px 0 #2a0a14,0 0 0 2px #fff1c2 inset,0 0 46px rgba(127,211,245,.85)}}
+#learnForms .move{padding:10px 16px;font-size:15px}
+
+canvas{transition:filter .6s}
+body.memory canvas{filter:sepia(.85) saturate(.7) brightness(.85)}
+#memcard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 48px));text-align:center;font-family:"Yuji Syuku",serif;font-size:clamp(22px,4vw,34px);line-height:1.4;color:#fff7e6;text-shadow:0 2px 14px rgba(40,20,0,.85);z-index:8;opacity:0;transition:opacity .6s;pointer-events:none}
+#memcard.on{opacity:1}
+#shout{position:fixed;left:0;right:0;top:38%;text-align:center;font-family:"Shojumaru",serif;font-size:clamp(34px,8vw,88px);color:#fff;text-shadow:0 0 24px #ff5a8a,0 0 6px #3fb4ea,4px 4px 0 #3a0a1a;z-index:8;pointer-events:none;opacity:0;padding:0 16px}
+#shout.on{animation:slam 1.6s ease-out forwards}
+@keyframes slam{0%{opacity:0;transform:scale(2.4)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+
+/* every photo is a polaroid: the image on the front; a tap turns it to the words on its back */
+#photo{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(30,20,10,.35);cursor:pointer;perspective:1200px}
+#polaroid{position:relative;width:min(340px,78vw);aspect-ratio:.82;transform-style:preserve-3d;transition:transform .6s ease;transform:rotate(-2deg)}
+#polaroid.flip{transform:rotate(-2deg) rotateY(180deg)}
+#polaroid>div{position:absolute;inset:0;backface-visibility:hidden;background:#fffdf6;border-radius:4px;box-shadow:0 18px 50px rgba(40,30,20,.4)}
+#polaroid .front{padding:6% 6% 24%}
+#polaroid img{display:block;width:100%;height:100%;object-fit:cover;background:#2e211b}
+#polaroid .back{transform:rotateY(180deg);display:grid;place-items:center;padding:12%;background:#f4ecdd}
+#photoBack{margin:0;font-family:var(--brush);font-size:clamp(24px,6vw,34px);color:var(--red);text-align:center;line-height:1.2}

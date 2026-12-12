@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!--
+{{ONE_LINE: Walk around <the real place> at real scale (1 unit = 1 metre).}}
+
+{{WHY: which story chapter this is, and what the heart spot is.}}
+The place itself is layout.json; the shared engine draws it and runs the walking.
+
+Called from: browser → /worlds/{{SLUG}}/ (serve the repo root) → engine/world.js runWorld
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">{{HUD_NAME}}<small id="hint">{{LOADING_LINE: e.g. Loading the park…}}</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { {{LANDMARK_FN}} } from "./landmarks.js";  // delete this line and the builders entry if the world has no landmark
+
+runWorld({ builders: { {{LANDMARK_KIND}}: {{LANDMARK_FN}} } });
+</script>
+</body>
+</html>

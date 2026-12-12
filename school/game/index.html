@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catch Me, Hashira</title>
+<meta name="claude:search" content="A small isometric 3D chase game. Click to send a swordswoman in a brown haori after a demon who has kidnapped her partner, across a school island and a blossom garden. Corner it, talk it down, then finish it with a slow-motion water-breathing sword slash. Zoom and pan the diorama like a cozy low-poly world map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shojumaru&family=Yuji+Syuku&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender and playful, with one burst of anime drama at the climax
+   IDEA: a handmade diorama under glass; dialogue is a paper card, the finishing move is ink and water
+   PICTURE: the live 3D world fills the screen; cards and banners float over it
+   COLOUR and TYPE: sea teal + paper beige, ribbon red, breath blue; Shojumaru brush titles, Yuji Syuku kanji, Zen Maru Gothic text
+   LAYOUT: full-bleed canvas, HUD top-left, zoom + dash bottom-right, dialogue bottom-centre */
+:root{color-scheme:light;--paper:#f4ecdd;--ink:#2e211b;--muted:#7a6656;--red:#c0392b;--breath:#7fd3f5;--sea:#4a9792;--brush:"Shojumaru","Yuji Syuku",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);font:16px/1.5 "Zen Maru Gothic",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{display:block;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#haze{position:fixed;inset:0;pointer-events:none;background:linear-gradient(225deg,rgba(236,226,208,.75) 0%,rgba(236,226,208,.25) 16%,rgba(236,226,208,0) 30%),radial-gradient(ellipse 80% 75% at 48% 55%,rgba(232,222,204,0) 60%,rgba(232,222,204,.7) 100%)}
+.card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(450px,calc(100vw - 32px));background:var(--paper);border-radius:22px;padding:28px 26px 24px;box-shadow:0 18px 50px rgba(40,30,20,.28);text-align:center;z-index:6}
+.card h1,.card h2{font-family:var(--brush);font-weight:400;line-height:1.05;margin:0 0 12px;text-wrap:balance}
+.card h1{font-size:clamp(32px,8vw,44px)}.card h2{font-size:34px;color:var(--red)}
+.card p{margin:0 0 14px;color:var(--muted)}
+.keys{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 18px;font-size:14px;color:var(--muted)}
+.keys span{background:#fffaf0;border-radius:10px;padding:4px 10px;border:1px solid #e4d6bf}
+button{font:inherit;font-weight:700;border:0;cursor:pointer;min-height:46px;padding:0 26px;border-radius:999px;background:var(--red);color:#fff;font-size:17px;box-shadow:0 4px 0 #8e2a20}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #8e2a20}
+button:focus-visible{outline:3px solid var(--breath);outline-offset:3px}
+#bar{height:8px;border-radius:9px;background:#e4d6bf;overflow:hidden;margin:6px 0 4px}#bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+#loadtxt{font-size:13px;color:var(--muted)}
+.hidden{display:none!important}
+</style>
+<div id="haze"></div>
+<div class="card" id="intro">
+  <h1>Catch Me, Hashira</h1>
+  <p>A demon has stolen your favourite person and is running across the islands. Chase it down, pick up the memories on the way, and corner it.</p>
+  <div class="keys"><span>Click or tap to walk there</span><span>Scroll or pinch to zoom</span><span>Drag to look around</span><span>Space: dash</span><span>Walk up to the red or green demon to spar</span></div>
+  <div id="loading"><div id="bar"><i></i></div><div id="loadtxt">Building the islands…</div></div>
+  <button id="start" class="hidden">Start the chase</button>
+</div>
+
+<style>
+#hud{position:fixed;left:14px;top:14px;background:rgba(244,236,221,.92);border-radius:14px;padding:8px 14px;font-weight:700;font-size:15px;z-index:3;box-shadow:0 6px 18px rgba(40,30,20,.15)}
+#hud small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+#tools{position:fixed;right:16px;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:3}
+.zoom{width:46px;height:46px;padding:0;border-radius:50%;background:var(--paper);color:var(--ink);font-size:24px;box-shadow:0 3px 0 #cdbca1}
+#dash{width:84px;height:84px;border-radius:50%;padding:0;background:radial-gradient(circle at 35% 30%,#bfefff,#4fb3dc);box-shadow:0 5px 0 #2d7fa3,0 10px 24px rgba(30,80,110,.35);color:#0f3b52;font-size:14px}
+#dash.cool{filter:grayscale(.8) brightness(.9)}
+#bubble{position:fixed;z-index:2;background:#fffaf0;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:700;transform:translate(-50%,-100%);white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.18);pointer-events:none}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fffaf0;border-bottom:0}
+#memo{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(420px,calc(100vw - 130px));background:var(--paper);border-radius:16px;padding:14px 18px;z-index:4;box-shadow:0 10px 30px rgba(40,30,20,.25);border-left:6px solid var(--red)}
+#memo b{display:block;font-size:13px;color:var(--red)}
+@media(max-width:600px){#memo{left:16px;transform:none;width:calc(100vw - 120px);bottom:20px}}
+</style>
+<div id="hud" class="hidden">Memories <span id="mcount">0</span>/<span id="mtotal">3</span><small id="hint">Click where she should run</small></div>
+<div id="tools" class="hidden"><button class="zoom" id="zin" aria-label="Zoom in">+</button><button class="zoom" id="zout" aria-label="Zoom out">−</button><button id="dash" aria-label="Breath dash">Dash</button></div>
+<div id="bubble" class="hidden"></div>
+<div id="memo" class="hidden"><b>A memory</b><span id="memotext"></span></div>
+
+<style>
+#talk{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));z-index:5;background:var(--paper);border-radius:20px;padding:18px 22px 16px;box-shadow:0 14px 40px rgba(30,20,10,.35);border:2px solid #e2d2b6}
+#who{position:absolute;top:-16px;left:22px;font-family:var(--brush);font-size:18px;padding:2px 16px;border-radius:10px;background:var(--ink);color:#fff}
+#who.hero{background:#8a5a3b}#who.demon{background:#4b3a5e}#who.me{background:#3d6fa8}#who.thorn{background:#7a2430}#who.mist{background:#41584a}
+#line{min-height:52px;font-size:17px;margin:6px 0 4px}
+#next{font-size:13px;color:var(--muted);text-align:right}
+#choices{display:grid;gap:10px;margin-top:6px}
+#choices button{background:#fffaf0;color:var(--ink);box-shadow:0 3px 0 #d6c4a6;font-weight:700;border-radius:14px;padding:10px 16px;text-align:left}
+#choices button.atk{font-family:var(--brush);font-weight:400;font-size:clamp(16px,3.4vw,22px);line-height:1.2;text-align:center;color:#eafaff;background:linear-gradient(100deg,#0d2c45,#164e74 55%,#0d2c45);box-shadow:0 4px 0 #061826,0 0 0 2px #7fd3f5 inset,0 0 24px rgba(127,211,245,.55);padding:14px 18px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 4px 0 #061826,0 0 0 2px #bfefff inset,0 0 40px rgba(127,211,245,.9)}}
+</style>
+<div id="talk" class="hidden"><span id="who"></span><div id="line"></div><div id="choices"></div><div id="next">Tap to continue ▸</div></div>
+
+<style>
+.lb{position:fixed;left:0;right:0;height:0;background:#000;z-index:7;transition:height .5s ease}
+#lbT{top:0}#lbB{bottom:0}
+.cine .lb{height:12vh}
+#banner{position:fixed;right:6vw;top:15vh;bottom:15vh;display:flex;flex-direction:row-reverse;align-items:flex-start;gap:2.2vw;z-index:8;pointer-events:none;opacity:0;transition:opacity .5s}
+#banner div{writing-mode:vertical-rl;font-family:"Yuji Syuku",serif;font-size:clamp(28px,6.6vh,72px);line-height:1;white-space:nowrap;color:#fff;text-shadow:0 0 18px #3fb4ea,0 0 4px #0b3550,3px 3px 0 #0b3550;animation:ink .3s ease-out}
+#banner div:nth-child(even){margin-top:7vh}
+#bannerEn{position:fixed;left:0;right:0;bottom:calc(12vh + 18px);text-align:center;font-family:"Shojumaru",serif;font-size:clamp(20px,4vw,40px);color:#eafaff;text-shadow:0 0 14px #3fb4ea,2px 2px 0 #0b3550;z-index:8;pointer-events:none;opacity:0;transition:opacity .5s;padding:0 16px}
+#banner.on,#bannerEn.on{opacity:1}
+#bannerEn.pop{animation:ink .3s ease-out}
+@keyframes ink{0%{opacity:0;transform:translateY(16px);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;z-index:9;pointer-events:none}
+#flash.go{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:0}8%{opacity:.95}100%{opacity:0}}
+</style>
+<div class="lb" id="lbT"></div><div class="lb" id="lbB"></div>
+<div id="banner"></div>
+<div id="bannerEn"></div>
+
+<style>
+#banner.fire div{text-shadow:0 0 18px #ff7a2e,0 0 4px #5a1606,3px 3px 0 #5a1606}
+#bannerEn.fire{color:#fff1dc;text-shadow:0 0 14px #ff7a2e,2px 2px 0 #5a1606}
+#banner.blood div{text-shadow:0 0 18px #e0213a,0 0 4px #3a0610,3px 3px 0 #3a0610}
+#banner.dual div{text-shadow:0 0 18px #ff5a8a,0 0 10px #3fb4ea,3px 3px 0 #3a0a1a}
+#bannerEn.dual{color:#fff3e0;text-shadow:0 0 14px #ff7a5a,0 0 8px #3fb4ea,2px 2px 0 #3a0a1a}
+#bannerEn.blood{color:#ffe3e6;text-shadow:0 0 14px #e0213a,2px 2px 0 #3a0610}
+#fbar{position:fixed;left:14px;top:14px;z-index:10;background:rgba(244,236,221,.94);border-radius:14px;padding:8px 14px;font-weight:700;box-shadow:0 6px 18px rgba(40,30,20,.15)}
+#fbar span{display:block;font-size:13px;color:var(--muted)}
+#moves{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(940px,calc(100vw - 24px));display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:8px;z-index:6}
+.move{min-height:0;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.25;text-align:left}
+.move small{display:block;font-family:"Yuji Syuku",serif;font-weight:400;font-size:13px;opacity:.85}
+.move.water{background:linear-gradient(100deg,#0d2c45,#164e74);box-shadow:0 3px 0 #061826,0 0 0 1px #7fd3f5 inset;color:#eafaff}
+.move.fire{background:linear-gradient(100deg,#4a1206,#8a2a0c);box-shadow:0 3px 0 #2a0802,0 0 0 1px #ffb35c inset;color:#fff1dc}
+.move.dual{grid-column:1/-1;justify-self:center;width:min(420px,100%);padding:14px 18px;text-align:center;font-family:"Shojumaru",serif;font-weight:400;font-size:clamp(18px,3.4vw,24px);color:#fff;background:linear-gradient(100deg,#164e74,#7a1a3a 50%,#a8360c);box-shadow:0 4px 0 #2a0a14,0 0 0 2px #ffd27a inset,0 0 28px rgba(255,150,90,.6);animation:pulse2 1.4s ease-in-out infinite}
+@keyframes pulse2{50%{box-shadow:0 4px 0 #2a0a14,0 0 0 2px #fff1c2 inset,0 0 46px rgba(127,211,245,.85)}}
+.move:disabled{filter:grayscale(1) brightness(.75);cursor:not-allowed}
+#panel{position:fixed;left:14px;top:84px;z-index:10;width:180px;display:grid;gap:6px;background:rgba(30,24,20,.85);color:#f4ecdd;border-radius:14px;padding:10px 12px;font-size:13px}
+#panel label{display:flex;gap:8px;align-items:center;cursor:pointer}
+#panel button{min-height:34px;padding:0 12px;font-size:13px;border-radius:10px;background:#5a4636;box-shadow:none}
+</style>
+<style>
+.scene .lb{height:12vh}
+.scene #talk{z-index:8}
+canvas{transition:filter .6s}
+body.memory canvas{filter:sepia(.85) saturate(.7) brightness(.85)}
+#memcard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 48px));text-align:center;font-family:"Yuji Syuku",serif;font-size:clamp(22px,4vw,34px);line-height:1.4;color:#fff7e6;text-shadow:0 2px 14px rgba(40,20,0,.85);z-index:8;opacity:0;transition:opacity .6s;pointer-events:none}
+#memcard.on{opacity:1}
+#shout{position:fixed;left:0;right:0;top:38%;text-align:center;font-family:"Shojumaru",serif;font-size:clamp(34px,8vw,88px);color:#fff;text-shadow:0 0 24px #ff5a8a,0 0 6px #3fb4ea,4px 4px 0 #3a0a1a;z-index:8;pointer-events:none;opacity:0;padding:0 16px}
+#shout.on{animation:slam 1.6s ease-out forwards}
+@keyframes slam{0%{opacity:0;transform:scale(2.4)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+</style>
+<div id="memcard"></div>
+<div id="shout"></div>
+<div id="fight" class="hidden">
+  <div id="fbar"><b id="fname"></b><span id="fround"></span></div>
+  <div id="moves" class="hidden"></div>
+  <div id="panel">
+    <b>Test panel</b>
+    <label><input type="checkbox" id="tAuto"> Exchange blows</label>
+    <label><input type="checkbox" id="tFire"> Fire unlocked</label>
+    <button id="tBlood">Blood art now</button>
+    <button id="tLast">Last round</button>
+    <button id="tExit">Exit fight</button>
+  </div>
+</div>
+<div id="flash"></div>
+
+<div class="card hidden" id="end">
+  <h2>You saved him.</h2>
+  <p id="endmsg"></p>
+  <button id="again">Play again</button>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+// ============ EDIT THESE: your story ============
+const CONFIG = {
+  heroName: "Hashira", meName: "Him", demonName: "Demon",
+  ending: "Happy anniversary. You found me at school, you found me again today, and I hope you keep finding me for the rest of our lives.",
+  memories: [
+    "This is where we first talked. I pretended I wasn't nervous.",
+    "You laughed at my terrible shot on this court. I kept missing on purpose after that.",
+    "Every year with you feels like this tree in bloom.",
+  ],
+  taunts: ["Hehehe! Too slow!", "He's mine now!", "Can't catch me!", "Is that all, swordswoman?"],
+  // conversation when she corners the demon; "who" is hero, demon or me
+  dialog: [
+    { who: "demon", text: "Hehehe… so the swordswoman finally caught up with me." },
+    { who: "hero", text: "Put him down. Now." },
+    { who: "demon", text: "This one? He's the most precious thing I've ever stolen. Even a demon can tell." },
+    { who: "me", text: "Mmph! (I knew you'd come!)" },
+    { who: "demon", text: "Why should I give him back to you?" },
+    { choices: [{ label: "“Because he's mine, and I'm his.”", go: "talk" }, { attack: true }] },
+  ],
+  talk: [
+    { who: "demon", text: "Ugh. Love makes you humans so annoyingly strong…" },
+    { who: "hero", text: "Last chance." },
+    { who: "demon", text: "Never! Come and take him, if you can!" },
+    { choices: [{ attack: true }] },
+  ],
+  // sword forms: [kanji, English] pairs. Buttons show only name[1]; the cinematic reveals
+  // breathing style → form → name one phrase at a time.
+  // shape = how the slash is drawn; guard = also dodges the demon's next attack; flip = she somersaults
+  techniques: [
+    { el: "water", form: ["壱ノ型", "First Form"], name: ["水面斬り", "Water Surface Slash"], shape: "arc" },
+    { el: "water", form: ["弐ノ型", "Second Form"], name: ["水車", "Water Wheel"], shape: "wheel", flip: true },
+    { el: "water", form: ["参ノ型", "Third Form"], name: ["流流舞い", "Flowing Dance"], shape: "weave", guard: true },
+    { el: "water", form: ["肆ノ型", "Fourth Form"], name: ["打ち潮", "Striking Tide"], shape: "multi", n: 3 },
+    { el: "water", form: ["陸ノ型", "Sixth Form"], name: ["ねじれ渦", "Whirlpool"], shape: "spiral" },
+    { el: "water", form: ["漆ノ型", "Seventh Form"], name: ["雫波紋突き", "Drop Ripple Thrust"], shape: "thrust" },
+    { el: "water", form: ["拾ノ型", "Tenth Form"], name: ["生生流転", "Constant Flux"], shape: "dragon" },
+    { el: "water", form: ["拾壱ノ型", "Eleventh Form"], name: ["凪", "Dead Calm"], shape: "ring", guard: true },
+    { el: "fire", name: ["円舞", "Dance"], shape: "arc" },
+    { el: "fire", name: ["碧羅の天", "Clear Blue Sky"], shape: "wheel" },
+    { el: "fire", name: ["烈日紅鏡", "Raging Sun"], shape: "multi", n: 2 },
+    { el: "fire", name: ["火車", "Fire Wheel"], shape: "wheel", flip: true },
+    { el: "fire", name: ["陽華突", "Sunflower Thrust"], shape: "thrust" },
+    { el: "fire", name: ["幻日虹", "Fake Rainbow"], shape: "afterimage", guard: true },
+    { el: "fire", name: ["日暈の龍　頭舞い", "Dragon Sun Halo Head Dance"], shape: "dragon" },
+  ],
+  // the demons' attacks: the phrases the banner reveals, one at a time
+  bloodArts: {
+    lunge: { say: [["爪撃", "Clawing Lunge"]] },
+    sickles: { say: [["血鬼術", "Blood Demon Art"], ["血鎌", "Blood Sickles"]] },
+    thorns: { say: [["血鬼術", "Blood Demon Art"], ["血棘", "Blood Thorns"]] },
+    mist: { say: [["血鬼術", "Blood Demon Art"], ["紅霧", "Crimson Mist"]] },
+  },
+  // the garden demon as the final boss (POC): rounds = [min, max] hits; at one hit left the cutscene plays
+  boss: { rounds: [6, 8], arts: ["lunge", "sickles", "thorns", "mist"],
+    banter: ["Hehehe… is that all your water can do?", "He's MINE! I'll never let go!", "Fire too?! Who taught you that?!", "You're stronger than the last hundred swordsmen…"] },
+  // the boss's climax, played at one hit left. Steps: say (who + text), pose (kneel | stand), card (flashback text), shout, aura
+  cutscene: [
+    { pose: "kneel" },
+    { say: "demon", text: "Water AND fire… and still not enough! Hehehe!" },
+    { card: "Every morning by the sea, I trained the water." },
+    { card: "Every night, I learned to hold the fire." },
+    { card: "Nine years of loving him made me this strong." },
+    { pose: "stand" },
+    { say: "hero", text: "I've been training for this…" },
+    { shout: "NOW I'LL SHOW YOU!" },
+    { aura: true },
+  ],
+  // water and fire as one: the only move left after the cutscene
+  finalForm: { el: "dual", form: ["終ノ型", "Final Form"], name: ["九年の愛", "9 Years of Love"], shape: "twin" },
+  // practice demons on the school island: at = Blender (x, y); rounds = [min, max] hits before the head falls
+  foes: [
+    { id: "thorn", name: "Thorn Demon", look: "thorn", at: [-8.8, -2.6], rounds: [3, 5], arts: ["lunge", "sickles", "thorns"],
+      hello: "A little swordswoman, all alone? My thorns are thirsty.",
+      banter: ["Your water is cold… I like cold blood.", "Still standing? Let's fix that!", "Every thorn on me remembers a swordsman.", "Hngh! That one actually stung."] },
+    { id: "mist", name: "Mist Demon", look: "mist", at: [5, -8.8], rounds: [4, 6], arts: ["lunge", "mist", "thorns"],
+      hello: "Grrbbit… fresh breath. Come closer, into my mist.",
+      banter: ["Can you even see me in my mist?", "Grrrbbit… that one hurt!", "Four eyes, and none of them see you winning!", "Stop dancing and let me eat you!"] },
+  ],
+};
+// =================================================
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const $ = (id) => document.getElementById(id);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#4a9792");
+scene.add(new THREE.HemisphereLight("#fff4e0", "#5a8f8a", 1.4));
+const sun = new THREE.DirectionalLight("#fff1dc", 2.6);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+const SUN_OFF = new THREE.Vector3(-10, 22, 9);
+
+const water = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: "#4a9792", roughness: 0.35 }));
+water.rotation.x = -Math.PI / 2; water.position.y = -0.55; water.receiveShadow = true; scene.add(water);
+const clouds = [], cloudMat = new THREE.MeshStandardMaterial({ color: "#f6f2ea", roughness: 1 });
+[[-22, 7, 4], [-8, 8, -24], [6, 7, 24], [26, 8, 22], [42, 8, -6], [16, 9, -26], [-30, 7, -14]].forEach(([x, y, z]) => {
+  const g = new THREE.Group();
+  [[0, 0, 0, 1.1], [1.1, -.1, .2, .8], [-1, -.15, .1, .75], [.4, .1, -.6, .7], [1.9, -.3, .3, .5]].forEach(([a, b, c, r]) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 10), cloudMat); m.position.set(a, b, c); m.scale.y = .7; m.castShadow = true; g.add(m);
+  });
+  g.position.set(x, y, z); scene.add(g); clouds.push(g);
+});
+
+// ---------- camera: isometric orthographic, zoom + pan like a map ----------
+const CAM_DIR = new THREE.Vector3(0.522, 0.53, 0.668).normalize();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 300);
+const FWD = new THREE.Vector3(-CAM_DIR.x, 0, -CAM_DIR.z).normalize();
+const RIGHT = new THREE.Vector3().crossVectors(FWD, new THREE.Vector3(0, 1, 0)).normalize();
+const V = { user: innerWidth < 600 ? 13 : 15, cur: 15, min: 5, max: 40, override: null };
+const center = new THREE.Vector3(), pan = new THREE.Vector3(), focus = new THREE.Vector3();
+function frustum() {
+  const a = innerWidth / innerHeight;
+  camera.left = -V.cur * a / 2; camera.right = V.cur * a / 2; camera.top = V.cur / 2; camera.bottom = -V.cur / 2;
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight); frustum(); });
+const zoomBy = (f) => { V.user = Math.min(V.max, Math.max(V.min, V.user * f)); };
+
+// ---------- walkable map (z = -blenderY) ----------
+const BR0 = 10.8, BRL = 7.5;
+function ground(x, z) {
+  const by = -z;
+  if (by > -3.0 && by < -1.0 && x > 10.2 && x < BR0 + BRL + 0.3) { const t = Math.min(1, Math.max(0, (x - BR0) / BRL)); return 0.05 + Math.sin(t * Math.PI) * 0.7; }
+  if (Math.abs(x) <= 10.3 && Math.abs(by) <= 10.3) {
+    if (x > -7.4 && x < 7.4 && by > 3.9 && by < 9.2) return null;
+    if (x > -1.85 && x < 1.85 && by > 2.85 && by < 3.95) return null;
+    return 0.12;
+  }
+  if (x >= 18.2 && x <= 29.8 && by >= -7.6 && by <= 3.6) {
+    if (Math.hypot(x - 24.3, by - 1.2) < 0.6) return null;
+    if (x < 18.9 && (by < -3.3 || by > -0.7)) return null;
+    return 0.08;
+  }
+  return null;
+}
+const B = (bx, by) => new THREE.Vector3(bx, 0, -by);
+
+// ---------- loading (glTF JSON → GLB in memory) ----------
+const loader = new GLTFLoader();
+async function fetchText(url, onp) {
+  const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status);
+  const rd = r.body.getReader(); const parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onp && onp(n); }
+  return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+}
+function toGLB(json) {
+  const raw = atob(json.buffers[0].uri.split(",")[1]);
+  const bin = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) bin[i] = raw.charCodeAt(i);
+  delete json.buffers[0].uri; json.buffers[0].byteLength = bin.length;
+  const js = new TextEncoder().encode(JSON.stringify(json));
+  const jl = Math.ceil(js.length / 4) * 4, bl = Math.ceil(bin.length / 4) * 4;
+  const out = new Uint8Array(28 + jl + bl), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true);
+  dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); out.fill(0x20, 20, 20 + jl); out.set(js, 20);
+  dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); out.set(bin, 28 + jl);
+  return out.buffer;
+}
+const load = async (url, onp) => { const j = JSON.parse(await fetchText(url, onp)); return new Promise((res, rej) => loader.parse(toGLB(j), "", res, rej)); };
+function prep(gltf, scale) {
+  const root = gltf.scene; root.scale.setScalar(scale);
+  root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return root;
+}
+let hero, demon, me, dHead, legsH = [], legsD = [], legsM = [], foes = [];
+const bar = $("bar").firstElementChild;
+Promise.all([
+  load("./world.json", (n) => { bar.style.width = Math.min(98, n / 5.9e4).toFixed(0) + "%"; $("loadtxt").textContent = `Building the islands… ${(n / 1e6).toFixed(1)} MB`; }),
+  load("./hero.json"), load("./demon.json"), load("./me.json"),
+]).then(([w, h, d, m]) => {
+  scene.add(prep(w, 1));
+  hero = prep(h, 0.85); demon = prep(d, 1.05); me = prep(m, 0.8);
+  legsH = ["legL", "legR"].map((n) => hero.getObjectByName(n));
+  legsD = ["legL", "legR"].map((n) => demon.getObjectByName(n));
+  legsM = ["legL", "legR"].map((n) => me.getObjectByName(n));
+  dHead = demon.getObjectByName("head");
+  hero.rotation.order = "YXZ"; // a flip turns around her own right axis, not the world's
+  foes = CONFIG.foes.map(makeFoe);
+  scene.add(hero, demon);
+  demon.add(me); me.scale.setScalar(0.8 / 1.05); me.position.set(0.15, 1.15, 0.05); me.rotation.set(0, Math.PI / 2, -Math.PI / 2.2);
+  reset();
+  bar.style.width = "100%"; $("loading").classList.add("hidden"); $("start").classList.remove("hidden"); $("start").focus();
+}).catch((e) => { $("loadtxt").textContent = "Could not load the world: " + e.message; });
+
+// ---------- memories ----------
+const notes = [];
+const heartShape = new THREE.Shape();
+heartShape.moveTo(0, -0.35); heartShape.bezierCurveTo(-0.55, 0.05, -0.35, 0.5, 0, 0.25); heartShape.bezierCurveTo(0.35, 0.5, 0.55, 0.05, 0, -0.35);
+const heartGeo = new THREE.ExtrudeGeometry(heartShape, { depth: 0.12, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }); heartGeo.center();
+const heartMat = new THREE.MeshStandardMaterial({ color: "#e8576a", emissive: "#e8576a", emissiveIntensity: 0.6, roughness: 0.4 });
+[[-6.4, 0.6], [8.6, -8.6], [24.3, -5.6]].forEach(([bx, by], i) => {
+  const m = new THREE.Mesh(heartGeo, heartMat); m.castShadow = true; m.position.copy(B(bx, by)).setY(1.0); scene.add(m);
+  notes.push({ m, text: CONFIG.memories[i], got: false });
+});
+$("mtotal").textContent = notes.length;
+
+// ---------- practice demons: built from simple shapes, same part names as the Blender demon ----------
+const BUILD = { thorn: buildThorn, mist: buildMist };
+const GEO = { ball: new THREE.SphereGeometry(1, 20, 14), cone: new THREE.ConeGeometry(1, 1, 12), cyl: new THREE.CylinderGeometry(1, 1, 1, 14) };
+function part(parent, geo, color, [x, y, z], [sx, sy, sz], [rx, ry, rz] = [0, 0, 0], glow = 0) {
+  const m = new THREE.Mesh(GEO[geo], new THREE.MeshStandardMaterial({ color, roughness: 0.75, emissive: glow ? color : "#000000", emissiveIntensity: glow }));
+  m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true;
+  parent.add(m); return m;
+}
+function pivot(parent, name, [x, y, z]) { const g = new THREE.Group(); g.name = name; g.position.set(x, y, z); parent.add(g); return g; }
+// tall, thin, dark red; long spiked arms, bone mask, one curved horn (front is +z)
+function buildThorn() {
+  const P = { skin: "#7a2430", dark: "#4f141c", bone: "#eadfc8", eye: "#ffe066" };
+  const root = new THREE.Group(), body = pivot(root, "body", [0, 0, 0]);
+  for (const [sx, n] of [[-0.15, "legL"], [0.15, "legR"]]) {
+    const leg = pivot(root, n, [sx, 0.95, 0]);
+    part(leg, "cyl", P.dark, [0, -0.45, 0], [0.08, 0.9, 0.08]);
+    part(leg, "ball", P.dark, [0, -0.9, 0.08], [0.11, 0.07, 0.18]);
+  }
+  part(body, "cone", P.skin, [0, 1.35, 0], [0.32, 0.9, 0.24], [Math.PI, 0, 0]); // torso, wide at the shoulders
+  part(body, "ball", P.dark, [0, 0.95, 0], [0.22, 0.14, 0.18]);
+  for (const sx of [-1, 1]) {
+    part(body, "ball", P.skin, [sx * 0.34, 1.72, 0], [0.13, 0.13, 0.13]);
+    part(body, "cyl", P.skin, [sx * 0.5, 1.25, 0.05], [0.06, 0.95, 0.06], [0, 0, sx * 0.3]); // arm hangs to the knee
+    for (const u of [0.2, 0.45, 0.7]) part(body, "cone", P.bone, [sx * (0.36 + 0.28 * u), 1.7 - 0.9 * u, -0.04], [0.03, 0.16, 0.03], [0, 0, -sx * 1.3]);
+    for (const cx of [-0.05, 0, 0.05]) part(body, "cone", P.bone, [sx * 0.64 + cx, 0.72, 0.08], [0.02, 0.16, 0.02], [Math.PI * 0.9, 0, 0]);
+  }
+  const head = pivot(root, "head", [0, 1.8, 0]);
+  part(head, "ball", P.skin, [0, 0.22, 0], [0.22, 0.25, 0.21]);
+  part(head, "ball", P.bone, [0, 0.2, 0.1], [0.19, 0.2, 0.13]);
+  for (const sx of [-1, 1]) part(head, "ball", P.eye, [sx * 0.08, 0.24, 0.22], [0.04, 0.025, 0.02], [0, 0, -sx * 0.3], 3);
+  part(head, "cone", P.bone, [0.06, 0.62, -0.04], [0.07, 0.42, 0.07], [-0.15, 0, -0.35]); // horn: two cones make the curve
+  part(head, "cone", P.bone, [0.17, 0.8, -0.08], [0.04, 0.25, 0.04], [-0.3, 0, -0.9]);
+  return root;
+}
+// short and round, grey-green; tentacle arms, wide toad mouth, four pink eyes
+function buildMist() {
+  const P = { skin: "#5f7d68", dark: "#41584a", belly: "#a5bba6", eye: "#ff5fd2", mouth: "#2a1020", tooth: "#fffaf0", horn: "#d9cfb4" };
+  const root = new THREE.Group(), body = pivot(root, "body", [0, 0, 0]);
+  for (const [sx, n] of [[-0.24, "legL"], [0.24, "legR"]]) {
+    const leg = pivot(root, n, [sx, 0.38, 0]);
+    part(leg, "cyl", P.dark, [0, -0.18, 0], [0.12, 0.36, 0.12]);
+    part(leg, "ball", P.dark, [0, -0.34, 0.08], [0.16, 0.08, 0.22]);
+  }
+  part(body, "ball", P.skin, [0, 0.8, 0], [0.58, 0.5, 0.52]);
+  part(body, "ball", P.belly, [0, 0.72, 0.2], [0.42, 0.36, 0.34]);
+  for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) { // each arm: 4 shrinking balls curling down
+    const r = 0.13 - i * 0.022;
+    part(body, "ball", i % 2 ? P.dark : P.skin, [sx * (0.58 + i * 0.12), 0.85 - i * i * 0.07, 0.05 + i * 0.04], [r, r, r]);
+  }
+  const head = pivot(root, "head", [0, 1.22, 0]);
+  part(head, "ball", P.skin, [0, 0.22, 0], [0.46, 0.3, 0.4]);
+  part(head, "ball", P.mouth, [0, 0.13, 0.3], [0.32, 0.07, 0.12]);
+  for (let i = 0; i < 6; i++) part(head, "cone", P.tooth, [-0.2 + i * 0.08, 0.17, 0.39], [0.025, 0.06, 0.02], [Math.PI, 0, 0]);
+  for (const [x, y] of [[-0.2, 0.36], [0.2, 0.36], [-0.09, 0.42], [0.09, 0.42]]) { // eyes sit on the head's surface
+    const z = 0.4 * Math.sqrt(1 - (x / 0.46) ** 2 - ((y - 0.22) / 0.3) ** 2);
+    part(head, "ball", P.eye, [x, y, z + 0.01], [0.05, 0.05, 0.03], [0, 0, 0], 3);
+  }
+  for (const sx of [-1, 1]) part(head, "cone", P.horn, [sx * 0.24, 0.52, -0.02], [0.05, 0.18, 0.05], [0, 0, -sx * 0.4]);
+  return root;
+}
+function makeFoe(f) {
+  const obj = BUILD[f.look](); obj.position.copy(B(...f.at)); scene.add(obj);
+  const legs = ["legL", "legR"].map((n) => obj.getObjectByName(n));
+  return { ...f, obj, legs, head: obj.getObjectByName("head"), pos: obj.position.clone(), off: new THREE.Vector3(), shake: 0, alive: true, armed: true };
+}
+
+// destination marker
+const marker = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.4, 32), new THREE.MeshBasicMaterial({ color: "#fffaf0", transparent: true, opacity: 0.9 }));
+marker.rotation.x = -Math.PI / 2; marker.visible = false; scene.add(marker);
+
+// ---------- state ----------
+const ROUTE = [[2, -3.5], [6, -0.8], [9.4, 0.6], [9.8, -2], [12.5, -2], [16.5, -2], [20, -2], [24.3, -2], [25.2, -1.2]].map(([a, b]) => B(a, b));
+const S = { mode: "intro", t: 0, route: 1, dashT: 0, cool: 0, memos: 0, taunt: 0, bubbleT: 0, memoT: 0, ts: 1, dest: null, stuck: 0, lift: 0, shake: 0, kneel: false, cam: null };
+const pos = new THREE.Vector3(), dpos = new THREE.Vector3();
+function reset() { pos.copy(B(-2, -8.5)); dpos.copy(ROUTE[0]); hero.position.copy(pos); demon.position.copy(dpos); hero.rotation.y = Math.PI * 0.75; center.copy(pos); }
+if (location.search.includes("test")) window.__game = { S, pos, dpos, V };
+
+// ---------- input: click to move, drag to pan, wheel / pinch to zoom ----------
+const keys = {};
+addEventListener("keydown", (e) => {
+  keys[e.code] = true;
+  if (e.code === "Space" || e.code === "ShiftLeft") { e.preventDefault(); if (talking()) advance(); else dash(); }
+  if (e.code === "Enter" && talking()) advance();
+  if (e.key === "+" || e.key === "=") zoomBy(0.85); if (e.key === "-") zoomBy(1.18);
+});
+addEventListener("keyup", (e) => { keys[e.code] = false; });
+const cv = renderer.domElement, ptrs = new Map();
+let drag = null, pinch = null;
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.1), ndc = new THREE.Vector2();
+function groundAt(cx, cy) { ndc.set((cx / innerWidth) * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const p = new THREE.Vector3(); return ray.ray.intersectPlane(plane, p) ? p : null; }
+cv.addEventListener("pointerdown", (e) => {
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), v: V.user }; drag = null; }
+  else drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
+});
+cv.addEventListener("pointermove", (e) => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; V.user = Math.min(V.max, Math.max(V.min, pinch.v * pinch.d / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)))); return; }
+  if (!drag) return;
+  if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) drag.moved = true;
+  if (drag.moved) {
+    const wpp = V.cur / innerHeight, dx = e.clientX - drag.lx, dy = e.clientY - drag.ly;
+    pan.addScaledVector(RIGHT, -dx * wpp).addScaledVector(FWD, dy * wpp / 0.53);
+    drag.lx = e.clientX; drag.ly = e.clientY;
+  }
+});
+const endPtr = (e) => {
+  ptrs.delete(e.pointerId);
+  if (drag && !drag.moved && !pinch) {
+    if (talking()) advance();
+    else if (S.mode === "chase") { const p = groundAt(e.clientX, e.clientY); if (p) { S.dest = p; S.stuck = 0; marker.position.set(p.x, (ground(p.x, p.z) ?? 0.1) + 0.03, p.z); marker.visible = true; } }
+  }
+  if (ptrs.size < 2) pinch = null;
+  if (ptrs.size === 0) drag = null;
+};
+cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
+cv.addEventListener("wheel", (e) => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+$("zin").addEventListener("click", () => zoomBy(0.8)); $("zout").addEventListener("click", () => zoomBy(1.25));
+$("dash").addEventListener("pointerdown", (e) => { e.stopPropagation(); dash(); });
+function dash() { if (S.mode !== "chase" || S.cool > 0) return; S.dashT = 0.24; S.cool = 1.4; $("dash").classList.add("cool"); }
+
+// ---------- particles ----------
+const fx = [], fxGeo = new THREE.SphereGeometry(0.12, 10, 8);
+function spawn(p, color, life, grow, vel = null) {
+  const m = new THREE.Mesh(fxGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 }));
+  m.position.copy(p); scene.add(m); fx.push({ m, life, max: life, grow, vel: vel || new THREE.Vector3() });
+}
+function tickFx(dt) {
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const f = fx[i]; f.life -= dt; const k = Math.max(0, f.life / f.max);
+    if (f.m.material?.transparent) f.m.material.opacity = k * 0.85;
+    f.m.scale.setScalar((f.base || 1) * (1 + (1 - k) * f.grow)); f.m.position.addScaledVector(f.vel, dt);
+    if (f.life <= 0) { scene.remove(f.m); if (f.m.geometry && f.m.geometry !== heartGeo && f.m.geometry !== fxGeo) f.m.geometry.dispose(); fx.splice(i, 1); }
+  }
+}
+
+// ---------- speech bubble over the demon ----------
+const tmp = new THREE.Vector3();
+let bubbleOn = null;
+function bubble(text, on = demon) { bubbleOn = on; $("bubble").textContent = text; $("bubble").classList.remove("hidden"); S.bubbleT = 2.2; }
+function placeBubble() { tmp.copy(bubbleOn.position).setY(demon.position.y + 2.6).project(camera); $("bubble").style.left = ((tmp.x + 1) / 2 * innerWidth) + "px"; $("bubble").style.top = ((1 - tmp.y) / 2 * innerHeight) + "px"; }
+
+// ---------- confrontation dialogue ----------
+const NAMES = { hero: CONFIG.heroName, demon: CONFIG.demonName, me: CONFIG.meName };
+let script = [], idx = 0, typing = null;
+function startTalk() {
+  S.mode = "talk"; S.dest = null; marker.visible = false;
+  ["hud", "tools", "memo", "bubble"].forEach((id) => $(id).classList.add("hidden"));
+  hero.rotation.y = Math.atan2(dpos.x - pos.x, dpos.z - pos.z); demon.rotation.y = Math.atan2(pos.x - dpos.x, pos.z - dpos.z);
+  $("talk").classList.remove("hidden"); script = CONFIG.dialog; idx = 0; show();
+}
+function show() {
+  const s = script[idx]; const ch = $("choices"); ch.innerHTML = "";
+  if (s.choices) {
+    $("who").className = "hero"; $("who").textContent = NAMES.hero; $("line").textContent = ""; $("next").classList.add("hidden");
+    s.choices.forEach((c) => {
+      const b = document.createElement("button");
+      if (c.attack) { b.className = "atk"; b.textContent = CONFIG.techniques[0].name[1]; b.onclick = bossFight; }
+      else { b.textContent = c.label; b.onclick = () => { script = CONFIG[c.go]; idx = 0; show(); }; }
+      ch.append(b);
+    });
+    ch.querySelector("button").focus(); return;
+  }
+  $("next").classList.remove("hidden");
+  $("who").className = s.who; $("who").textContent = NAMES[s.who];
+  const full = s.text; let n = 0; clearInterval(typing);
+  typing = setInterval(() => { n++; $("line").textContent = full.slice(0, n); if (n >= full.length) { clearInterval(typing); typing = null; } }, 22);
+  if (s.who === "demon") demon.position.y += 0.15;
+}
+function advance() {
+  const s = script[idx]; if (!s || s.choices) return;
+  if (typing) { clearInterval(typing); typing = null; $("line").textContent = s.text; return; }
+  idx++;
+  if (idx < script.length) return show();
+  const then = talkDone; talkDone = null; $("talk").classList.add("hidden"); then();
+}
+// one line from anyone, then `then`; with Exchange blows on it moves on by itself
+let talkDone = null;
+const talking = () => !$("talk").classList.contains("hidden");
+function say(who, text, then) {
+  script = [{ who, text }]; idx = 0; talkDone = then; $("talk").classList.remove("hidden"); show();
+  if (F.auto) setTimeout(() => { if (talkDone === then) { clearInterval(typing); typing = null; advance(); } }, 1800);
+}
+
+// ---------- timed cinematics: one at a time, in real seconds; temp holds meshes to drop when it ends ----------
+let act = null; const temp = [];
+function run(dur, tick, done) { act = { t: 0, dur, tick, done }; }
+function stopAct() {
+  act = null; C.on = false; temp.forEach((m) => scene.remove(m)); temp.length = 0;
+  document.body.classList.remove("cine"); S.ts = 1; S.lift = 0; hero.rotation.x = 0; bannerOff();
+}
+
+// ---------- turn-based fight with a practice demon: no losing, the head falls after F.rounds hits ----------
+const F = { foe: null, round: 0, rounds: 0, fire: false, auto: false, guard: false, mist: false, busy: false };
+function startFight(foe) {
+  const [lo, hi] = foe.rounds;
+  Object.assign(F, { foe, round: 0, rounds: lo + Math.floor(Math.random() * (hi - lo + 1)), guard: false, mist: false, busy: true });
+  S.mode = "fight"; S.dest = null; marker.visible = false; NAMES[foe.id] = foe.name;
+  ["hud", "tools", "memo", "bubble"].forEach((id) => $(id).classList.add("hidden"));
+  hero.rotation.y = Math.atan2(foe.pos.x - pos.x, foe.pos.z - pos.z); foe.obj.rotation.y = Math.atan2(pos.x - foe.pos.x, pos.z - foe.pos.z);
+  $("fight").classList.remove("hidden"); $("fname").textContent = foe.name;
+  if (foe.hello) say(foe.id, foe.hello, menu); else menu();
+}
+// the garden demon as the final boss: he stays on its shoulder; the button's Water Surface Slash is the first hit
+function bossFight() {
+  $("talk").classList.add("hidden");
+  const boss = { ...CONFIG.boss, id: "demon", name: CONFIG.demonName, boss: true, obj: demon, head: dHead, legs: legsD, pos: dpos, off: new THREE.Vector3(), shake: 0, alive: true, armed: true };
+  foes.push(boss); F.fire = $("tFire").checked = true; // by the final boss she knows fire
+  startFight(boss); pick(CONFIG.techniques[0]);
+}
+const hits = () => { $("fround").textContent = `Hits ${F.round} / ${F.rounds}`; };
+function menu() {
+  F.busy = false; hits(); $("moves").innerHTML = "";
+  moveList().forEach((t) => {
+    const b = document.createElement("button");
+    b.className = "move " + t.el; b.textContent = t.name[1];
+    b.disabled = t.el === "fire" && !F.fire; b.onclick = () => pick(t);
+    $("moves").append(b);
+  });
+  $("moves").classList.remove("hidden");
+  if (F.auto) setTimeout(autoPick, 700);
+}
+function autoPick() {
+  if (!F.auto || F.busy || S.mode !== "fight") return;
+  const open = moveList().filter((t) => t.el !== "fire" || F.fire);
+  pick(open[Math.floor(Math.random() * open.length)]);
+}
+const moveList = () => F.final ? [CONFIG.finalForm] : CONFIG.techniques; // after the boss's cutscene only the final form is left
+// test panel
+const waiting = () => S.mode === "fight" && !F.busy && !talking();
+$("tAuto").onchange = (e) => { F.auto = e.target.checked; if (waiting()) autoPick(); };
+$("tFire").onchange = (e) => { F.fire = e.target.checked; if (waiting()) menu(); };
+$("tBlood").onclick = () => { if (!waiting()) return; F.busy = true; $("moves").classList.add("hidden"); demonTurn(menu); };
+$("tLast").onclick = () => {
+  F.round = Math.max(F.round, F.rounds - 1); hits();
+  if (F.foe?.boss && waiting() && !F.final) climax(); // the boss's last hit always goes through the cutscene
+};
+$("tExit").onclick = () => { if (!(C.on && C.final)) exitFight(); };
+function pick(tech) {
+  if (F.busy) return; F.busy = true; $("moves").classList.add("hidden");
+  const miss = F.mist && tech.shape !== "thrust" && !F.final; // only a thrust (or the final form) pierces Crimson Mist
+  F.mist = false; F.guard = !!tech.guard;
+  const final = !miss && F.round + 1 >= F.rounds;
+  playTechnique(tech, F.foe, { final, miss }, () => afterHit(miss));
+}
+function winFight() {
+  const foe = F.foe; foe.alive = false; scene.remove(foe.obj, foe.head);
+  if (!foe.boss) return exitFight();
+  F.auto = $("tAuto").checked = false; F.final = false; F.foe = null; $("fight").classList.add("hidden");
+  finish(); // the boss's win is the story's ending
+}
+function exitFight() {
+  stopAct(); talkDone = null; ["talk", "fight", "moves"].forEach((id) => $(id).classList.add("hidden"));
+  F.auto = $("tAuto").checked = false; F.busy = false; F.final = false; endScene();
+  ["hud", "tools"].forEach((id) => $(id).classList.remove("hidden"));
+  if (F.foe.boss) { // back to the cornered story demon; she steps away so walking up starts the talk again
+    foes.splice(foes.indexOf(F.foe), 1); step(pos, pos.clone().sub(dpos).setY(0).normalize(), 2.5);
+  }
+  F.foe.off.set(0, 0, 0); F.foe.armed = false; F.foe = null; S.mode = "chase";
+}
+function hurt(k) {
+  const at = hero.position.clone().setY(hero.position.y + 0.9);
+  if (F.guard) {
+    step(pos, new THREE.Vector3(-k.dir.z, 0, k.dir.x), 0.9);
+    for (let i = 0; i < 10; i++) spawn(at, "#bff0ff", 0.5, 1.5, rnd(2));
+    return bubble("Dodged!", hero);
+  }
+  step(pos, k.dir, 0.7); S.shake = 0.3;
+  for (let i = 0; i < 12; i++) spawn(at, i % 2 ? "#e0213a" : "#ffffff", 0.6, 1.5, rnd(3));
+}
+// each attack: dur in real seconds, tick(t, k) draws it and calls hurt() once when it lands
+const sickleGeo = new THREE.TorusGeometry(0.35, 0.05, 6, 20, Math.PI);
+const ARTS = {
+  lunge: { dur: 1.3, tick: (t, k) => {
+    const g = t < 0.35 ? t / 0.35 : t < 0.6 ? 1 : Math.max(0, 1 - (t - 0.6) / 0.5); // rush in, hold, walk back
+    k.foe.off.copy(k.dir).multiplyScalar(g * k.reach); animLegs(k.foe.legs, t * 25, g > 0 && g < 1 ? 0.6 : 0);
+    if (t >= 0.35 && !k.hit) { k.hit = true; hurt(k); }
+  } },
+  sickles: { dur: 1.3, tick: (t, k) => {
+    if (!k.made) {
+      k.made = true;
+      k.objs = [-0.6, 0, 0.6].map((s) => { const m = new THREE.Mesh(sickleGeo, new THREE.MeshBasicMaterial({ color: "#e0213a" })); m.rotation.x = Math.PI / 2; scene.add(m); temp.push(m); return { m, s }; });
+    }
+    const u = Math.min(1, Math.max(0, (t - 0.15) / 0.6)), side = new THREE.Vector3(-k.dir.z, 0, k.dir.x);
+    k.objs.forEach(({ m, s }) => { m.position.copy(k.foe.pos).lerp(pos, u).addScaledVector(side, s * Math.sin(Math.PI * u)).setY(1.2); m.rotation.z += 0.5; m.visible = u > 0 && u < 1; });
+    if (u >= 1 && !k.hit) { k.hit = true; hurt(k); }
+  } },
+  thorns: { dur: 1.6, tick: (t, k) => {
+    if (!k.made) {
+      k.made = true; k.gy = ground(pos.x, pos.z) ?? 0.1;
+      k.disc = new THREE.Mesh(new THREE.CircleGeometry(0.9, 28), new THREE.MeshBasicMaterial({ color: "#e0213a", transparent: true, depthWrite: false }));
+      k.disc.rotation.x = -Math.PI / 2; k.disc.position.set(pos.x, k.gy + 0.03, pos.z); scene.add(k.disc); temp.push(k.disc);
+      k.objs = [...Array(8)].map((_, i) => {
+        const a = i / 8 * Math.PI * 2, r = i % 2 ? 0.55 : 0.3;
+        const m = new THREE.Mesh(GEO.cone, new THREE.MeshStandardMaterial({ color: "#a3142a", emissive: "#e0213a", emissiveIntensity: 0.6 }));
+        m.scale.set(0.12, 0.9 + (i % 3) * 0.2, 0.12); m.position.set(pos.x + Math.cos(a) * r, 0, pos.z + Math.sin(a) * r);
+        m.rotation.set(Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3); scene.add(m); temp.push(m); return m; // tips lean outward
+      });
+    }
+    k.disc.material.opacity = t < 0.5 ? 0.25 + Math.sin(t * 40) * 0.15 : 0.15;
+    const r = t < 0.5 ? 0 : t < 0.65 ? (t - 0.5) / 0.15 : t < 1.1 ? 1 : Math.max(0, 1 - (t - 1.1) / 0.4); // hidden, burst, hold, sink
+    k.objs.forEach((m) => { m.position.y = k.gy - 0.8 + r * 1.1; });
+    if (t >= 0.55 && !k.hit) { k.hit = true; hurt(k); }
+  } },
+  mist: { dur: 1.4, tick: (t, k) => {
+    if (Math.random() < 0.6) spawn(pos.clone().add(new THREE.Vector3((Math.random() - .5) * 2.4, Math.random() * 1.6, (Math.random() - .5) * 2.4)), Math.random() < .5 ? "#b8324a" : "#7a2238", 1.2, 4, new THREE.Vector3((Math.random() - .5) * 0.4, 0.2, (Math.random() - .5) * 0.4));
+    if (t >= 1.0 && !k.hit) { k.hit = true; F.mist = true; bubble("I can't see… only a thrust can cut through this.", hero); }
+  } },
+};
+// k = { foe, dir from the demon to her, reach = how far a lunge travels, hit / made flags for the art }
+function bloodArt(id, foe, done) {
+  const a = CONFIG.bloodArts[id], dir = pos.clone().sub(foe.pos).setY(0).normalize();
+  const k = { foe, dir, reach: Math.max(0, pos.distanceTo(foe.pos) - 1.0), hit: false, made: false };
+  foe.obj.rotation.y = Math.atan2(dir.x, dir.z); hero.rotation.y = Math.atan2(-dir.x, -dir.z);
+  run(ARTS[id].dur, (t) => { bannerAt(t, a.say, 0.35, "blood"); ARTS[id].tick(t, k); }, () => { foe.off.set(0, 0, 0); F.guard = false; done(); });
+}
+function demonTurn(done) {
+  const arts = F.foe.arts;
+  bloodArt(arts[Math.floor(Math.random() * arts.length)], F.foe, done);
+}
+// ---------- cutscenes: a list of steps, each { say | pose | card | shout | aura }, played in order ----------
+function playScene(steps, done) {
+  document.body.classList.add("scene");
+  const next = (i) => {
+    if (i === steps.length) { endScene(); return done(); }
+    const s = steps[i], type = Object.keys(s).find((key) => SCENE[key]);
+    document.body.classList.toggle("memory", type === "card"); // flashback cards turn the world sepia
+    SCENE[type](s, () => next(i + 1));
+  };
+  next(0);
+}
+const SCENE = {
+  say: (s, go) => say(s.say, s.text, go),
+  pose: (s, go) => { S.kneel = s.pose === "kneel"; S.cam = s.pose === "stand" ? "hero" : null; hero.rotation.x = 0; go(); },
+  card: (s, go) => {
+    $("memcard").textContent = s.card; $("memcard").classList.add("on");
+    run(2.6, (t) => { if (t > 2.0) $("memcard").classList.remove("on"); }, go);
+  },
+  shout: (s, go) => {
+    const el = $("shout"); el.textContent = s.shout; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+    S.shake = 0.5; run(1.6, () => {}, go);
+  },
+  aura: (s, go) => run(2.2, (t) => {      // water and fire spirals twist up around her
+    for (const [ph, col] of [[0, STYLE.water.fx], [Math.PI, STYLE.fire.fx]]) {
+      const a = t * 9 + ph, r = 0.8 - t * 0.2;
+      spawn(pos.clone().add(new THREE.Vector3(Math.cos(a) * r, 0.2 + (t * 1.4) % 2, Math.sin(a) * r)), col[Math.random() < .5 ? 0 : 1], 0.7, 0.8, new THREE.Vector3(0, 1.6, 0));
+    }
+  }, go),
+};
+function endScene() { document.body.classList.remove("scene", "memory"); S.kneel = false; S.cam = null; }
+// one hit left on the boss: it knocks her down, the cutscene plays, then only the final form can be picked
+function climax() {
+  F.busy = true; $("moves").classList.add("hidden");
+  bloodArt("thorns", F.foe, () => playScene(CONFIG.cutscene, () => { F.final = true; menu(); }));}
+function afterHit(miss) {
+  if (!miss) F.round++;
+  if (F.round >= F.rounds) return winFight();
+  hits();
+  if (F.foe.boss && F.round === F.rounds - 1) return climax();
+  const next = () => demonTurn(menu);
+  if (Math.random() < 0.35) say(F.foe.id, F.foe.banter[Math.floor(Math.random() * F.foe.banter.length)], next); else next();
+}
+
+// ---------- the finishing move: slow motion, water arc, head off, ash ----------
+// every technique: breathe in slow motion (B s), strike (0.35 s), impact; a final blow adds head-off and ash
+const STYLE = {
+  water: { pre: [["全集中", "Total Concentration…"], ["水の呼吸", "Water Breathing"]], tube: ["#2f9fd8", "#8fdcff", "#ffffff"], fx: ["#7fd3f5", "#e9fbff"] },
+  fire: { pre: [["ヒノカミ神楽", "Hinokami Kagura"]], tube: ["#e8431c", "#ffa53a", "#fff1c2"], fx: ["#ff8a3c", "#ffd27a"] },
+  // water and fire as one: path 0 is drawn in water colours, path 1 in fire
+  dual: { pre: [["全集中", "Total Concentration…"], ["紅潮の呼吸", "Crimson Tide Breathing"]],
+    tubes: [["#2f9fd8", "#8fdcff", "#ffffff"], ["#e8431c", "#ffa53a", "#fff1c2"]], fx: ["#7fd3f5", "#ff8a3c"] },
+};
+const C = { t: -1, on: false, tubes: [], hv: new THREE.Vector3() };
+if (window.__game) Object.assign(window.__game, { C, F, foes: () => foes });
+// slash paths per shape: { curves: [[points…], …], end? }; k = { tech, p0 her, d demon, e landing, dir, side, gy floor, neck }
+const at = (p, y) => p.clone().setY(y);
+const toward = (k) => k.d.clone().sub(k.p0).setY(0).normalize();
+const SHAPES = {
+  arc: (k) => ({ curves: [[at(k.p0, k.gy + 0.9), at(k.p0.clone().lerp(k.d, 0.5).addScaledVector(k.side, 0.9), k.neck + 0.3), at(k.d, k.neck),
+    at(k.d.clone().lerp(k.e, 0.5).addScaledVector(k.side, -0.9), k.neck + 0.2), at(k.e, k.gy + 1.0)]] }),
+  weave: (k) => along(k, (u, c) => c.addScaledVector(k.side, Math.sin(u * Math.PI * 3) * 0.8).setY(c.y - 0.3)),
+  spiral: (k) => along(k, (u, c) => { const a = u * Math.PI * 6; return c.addScaledVector(k.side, Math.cos(a) * 0.6).setY(c.y + Math.sin(a) * 0.6); }),
+  afterimage: (k) => SHAPES.arc(k),
+  wheel: (k) => {
+    const to = toward(k), c = at(k.d, k.neck);
+    const pts = [...Array(13)].map((_, i) => { const a = Math.PI - i / 12 * Math.PI * 2; return c.clone().addScaledVector(to, Math.cos(a)).setY(k.neck + Math.sin(a)); });
+    return { curves: [pts], end: k.tech.flip ? k.d.clone().addScaledVector(to, 1.4) : undefined };
+  },
+  multi: (k) => ({ curves: [...Array(k.tech.n)].map((_, i) => {
+    const s = i % 2 ? -1 : 1, h = 0.35 - i * 0.3;
+    return [at(k.d.clone().addScaledVector(k.side, 1.2 * s), k.neck + h + 0.5), at(k.d, k.neck + h), at(k.d.clone().addScaledVector(k.side, -1.2 * s), k.neck + h - 0.5)];
+  }) }),
+  thrust: (k) => {
+    const to = toward(k);
+    return { curves: [[at(k.p0, k.gy + 1.0), at(k.d, k.neck - 0.15), at(k.d.clone().addScaledVector(to, 1.3), k.neck - 0.2)]], end: k.d.clone().addScaledVector(to, -0.9) };
+  },
+  ring: (k) => ({ end: k.p0.clone(), curves: [
+    [...Array(25)].map((_, i) => at(k.p0.clone().add(new THREE.Vector3(Math.cos(i / 24 * Math.PI * 2) * 1.6, 0, Math.sin(i / 24 * Math.PI * 2) * 1.6)), k.gy + 0.15)),
+    [at(k.p0, k.gy + 0.9), at(k.d, k.neck), at(k.d.clone().addScaledVector(toward(k), 0.6), k.neck + 0.2)],
+  ] }),
+  dragon: (k) => ({ curves: [coil(k, 0)] }),
+  twin: (k) => ({ curves: [coil(k, 0), coil(k, Math.PI)], together: true }), // water and fire dragons, half a turn apart
+};
+// a dragon: from her, two turns up around the demon (starting at angle ph), down through the neck, out to the landing
+function coil(k, ph) {
+  const pts = [at(k.p0, k.gy + 0.9)];
+  for (let i = 0; i <= 16; i++) { const a = ph + i / 16 * Math.PI * 4, r = 1.3 - i * 0.04; pts.push(at(k.d.clone().add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)), k.gy + 0.3 + i * 0.1)); }
+  return [...pts, at(k.d, k.neck), at(k.e, k.gy + 1.0)];
+}
+// 41 points along the arc's path, each one moved by fn(u, point)
+function along(k, fn) {
+  const c = new THREE.CatmullRomCurve3(SHAPES.arc(k).curves[0]);
+  return { curves: [[...Array(41)].map((_, i) => fn(i / 40, c.getPoint(i / 40)))] };
+}
+// reveal list ([kanji, English] pairs) one phrase every `span` seconds: a new kanji column, and the English line swaps
+let shown = -1;
+function bannerAt(t, list, span, cls) {
+  const i = Math.min(list.length - 1, Math.floor(t / span)), en = $("bannerEn");
+  if (shown < 0) { $("banner").innerHTML = ""; $("banner").className = en.className = cls + " on"; }
+  if (i === shown) return;
+  while (shown < i) { const col = document.createElement("div"); col.textContent = list[++shown][0]; $("banner").append(col); }
+  en.textContent = list[i][1] + (i === list.length - 1 ? "!" : "");
+  en.classList.remove("pop"); void en.offsetWidth; en.classList.add("pop"); // reflow restarts the ink-in
+}
+function bannerOff() { shown = -1; $("banner").classList.remove("on"); $("bannerEn").classList.remove("on"); }
+// she lands past the demon, crossing the screen sideways so the camera sees the whole cut
+function across(p0, d) {
+  const sgn = Math.sign(p0.clone().sub(d).dot(RIGHT)) || 1;
+  const e = d.clone().addScaledVector(RIGHT, -sgn * 2.4).addScaledVector(FWD, -0.6);
+  return ground(e.x, e.z) === null ? d.clone().addScaledVector(RIGHT, -sgn * 1.2) : e;
+}
+function playTechnique(tech, foe, { final = false, miss = false }, done) {
+  const p0 = pos.clone(), d = foe.pos.clone(), e = across(p0, d);
+  const dir = e.clone().sub(p0).setY(0).normalize();
+  const k = { tech, p0, d, e, dir, side: new THREE.Vector3(-dir.z, 0, dir.x), gy: ground(d.x, d.z) ?? 0.1, neck: foe.head.getWorldPosition(new THREE.Vector3()).y };
+  const shape = SHAPES[tech.shape](k);
+  const end = shape.end && ground(shape.end.x, shape.end.z) !== null ? shape.end : shape.end ? p0 : e;
+  const face = end.distanceTo(p0) > 0.3 ? end.clone().sub(p0) : d.clone().sub(p0);
+  const st = STYLE[tech.el], fat = { dragon: 1.8, twin: 1.5 }[tech.shape] ?? 1;
+  const curves = shape.curves.map((pts) => new THREE.CatmullRomCurve3(pts));
+  C.tubes = curves.flatMap((curve, i) => [[0.22, 0.6], [0.1, 0.85], [0.035, 1]].map(([r, op], j) => {
+    const g = new THREE.TubeGeometry(curve, 90, r * fat, 10); g.setDrawRange(0, 0);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: (st.tubes ? st.tubes[i % 2] : st.tube)[j], transparent: true, opacity: op, depthWrite: false }));
+    m.renderOrder = i; scene.add(m); temp.push(m); return { m, i }; // later paths draw on top (twin: fire over water)
+  }));
+  const say = [...st.pre, ...(tech.form ? [tech.form] : []), tech.name]; // the full title, phrase by phrase
+  const B = say.length * (final ? 1.1 : 0.85); // she breathes while the title is spoken: 0.85 s a phrase (1.1 s on the final blow) so each can be read
+  Object.assign(C, { on: true, t: 0, B, say, tech, st, foe, final, miss, p0, d, e: end, curves, together: !!shape.together, face: Math.atan2(face.x, face.z), dir, hit: false, ash: false });
+  document.body.classList.add("cine");
+  run(B + (final ? 3.5 : 1.4), tickTech, done);
+}
+function impact() {
+  const { foe, st, curves } = C; S.lift = 0; hero.rotation.x = 0;
+  $("flash").classList.remove("go"); void $("flash").offsetWidth; $("flash").classList.add("go");
+  if (C.miss) { S.ts = 0.4; return bubble("Missed! The mist hid it…", hero); }
+  S.ts = C.final ? 0.06 : 0.15;
+  for (let i = 0; i < 14; i++) spawn(curves[i % curves.length].getPoint(Math.random()), i % 3 ? st.fx[0] : "#ffffff", 1.4, 3, rnd(3));
+  if (C.final) { scene.attach(foe.head); C.hv.set(C.dir.x * 2.2, 5.0, C.dir.z * 2.2); }
+  else foe.shake = 0.6;
+}
+// t counts from the start of the strike
+function tickFinal(t, rdt) {
+  const { foe } = C, h = foe.head;
+  if (C.hit && !C.miss) {             // head arc + bounce (in slowed time)
+    const dt = rdt * S.ts, fl = (ground(h.position.x, h.position.z) ?? -0.5) + 0.25;
+    C.hv.y -= 9.8 * dt; h.position.addScaledVector(C.hv, dt); h.rotation.x += 6 * dt; h.rotation.z += 3 * dt;
+    if (h.position.y < fl) { h.position.y = fl; C.hv.y *= -0.35; C.hv.x *= 0.6; C.hv.z *= 0.6; }
+  }
+  if (t > 1.8 && !C.ash) {            // the demon crumbles to ash
+    C.ash = true;
+    [foe.obj, h].forEach((o) => o.traverse((m) => { if (m.isMesh && !isMe(m)) { m.material = m.material.clone(); m.material.transparent = true; } }));
+  }
+  if (C.ash) {
+    const k = Math.min(1, (t - 1.8) / 1.5);
+    [foe.obj, h].forEach((o) => o.traverse((m) => { if (m.isMesh && !isMe(m)) m.material.opacity = 1 - k; }));
+    if (k < 1 && Math.random() < 0.5) {
+      const src = Math.random() < 0.7 ? foe.obj.position : h.position;
+      spawn(src.clone().add(new THREE.Vector3((Math.random() - .5) * 1.2, Math.random() * 1.8, (Math.random() - .5) * 1.2)), foe.boss ? (Math.random() < .5 ? "#ffb7c5" : "#fff0f4") : Math.random() < .3 ? "#ff8a4c" : "#3a3040", 1.6, 0.5, new THREE.Vector3((Math.random() - .5) * 0.8, 1 + Math.random(), (Math.random() - .5) * 0.8));
+    }
+  }
+  if (t > 2.2 && me.parent === foe.obj) { // he drops free and stands up
+    scene.attach(me); me.scale.setScalar(0.8);
+    me.position.set(C.d.x, ground(C.d.x, C.d.z) ?? 0.1, C.d.z); me.rotation.set(0, Math.atan2(pos.x - C.d.x, pos.z - C.d.z), 0);
+  }
+}
+function ghost() {
+  const g = hero.clone(), glow = new THREE.Color().setHSL(Math.random(), 1, 0.4);
+  g.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); Object.assign(o.material, { transparent: true, opacity: 0.35, depthWrite: false }); o.material.emissive = glow; } });
+  scene.add(g); fx.push({ m: g, life: 0.12, max: 0.12, grow: 0, base: hero.scale.x, vel: new THREE.Vector3() });
+}
+const rnd = (s) => new THREE.Vector3((Math.random() - .5) * s, Math.random() * s, (Math.random() - .5) * s);
+function tickTech(t, rdt) {
+  const { B, tech, st, curves } = C, n = curves.length; C.t = t;
+  V.override = 6; focus.copy(C.d).lerp(C.e, t > B + 0.2 ? 0.5 : 0);
+  if (t < B + 0.9) bannerAt(t, C.say, B / C.say.length, tech.el); else bannerOff();
+  if (t < B) {                        // breathing: time slows, her element gathers around her
+    S.ts = 0.2;
+    if (Math.random() < 0.22) { const a = Math.random() * 6.28; spawn(pos.clone().add(new THREE.Vector3(Math.cos(a) * 0.9, 0.3 + Math.random(), Math.sin(a) * 0.9)), st.fx[Math.random() < .5 ? 0 : 1], 0.5, 0.6, new THREE.Vector3(-Math.sin(a) * 2, 1.2, Math.cos(a) * 2)); }
+    animLegs(legsH, 0, 0.5);
+  } else if (t < B + 0.35) {          // the strike: she moves, each path draws in turn
+    const k = (t - B) / 0.35, e = k * k * (3 - 2 * k);
+    pos.lerpVectors(C.p0, C.e, e); hero.rotation.y = C.face;
+    if (tech.shape === "wheel") { S.lift = Math.sin(Math.PI * e) * 1.2; if (tech.flip) hero.rotation.x = e * Math.PI * 2; }
+    C.tubes.forEach(({ m, i }) => { const q = C.together ? e : Math.min(1, Math.max(0, e * n - i)); m.geometry.setDrawRange(0, Math.floor(m.geometry.index.count * q / 6) * 6); });
+    const ci = Math.min(n - 1, Math.floor(e * n));
+    if (Math.random() < 0.5) spawn(curves[ci].getPoint(Math.min(1, e * n - ci)), st.fx[1], 0.4, 1.5, rnd(2));
+    if (tech.shape === "afterimage" && Math.random() < 0.4) ghost();
+    animLegs(legsH, 0, 1.0);
+  } else if (!C.hit) { C.hit = true; impact(); }
+  if (t > B + 0.7) S.ts = Math.min(1, S.ts + rdt * 2.2);
+  if (C.final) tickFinal(t - B, rdt);
+  if (t > B + 0.9) C.tubes.forEach(({ m }) => { m.material.opacity = Math.max(0, m.material.opacity - rdt * 0.6); });
+}
+const isMe = (m) => { let o = m; while (o) { if (o === me) return true; o = o.parent; } return false; };
+function finish() {
+  S.mode = "end"; S.ts = 1; document.body.classList.remove("cine");
+  scene.remove(demon, dHead);
+  hero.rotation.y = Math.atan2(me.position.x - pos.x, me.position.z - pos.z);
+  for (let i = 0; i < 10; i++) {
+    const h = new THREE.Mesh(heartGeo, heartMat); h.position.copy(me.position).add(new THREE.Vector3((Math.random() - .5) * 2, 1 + Math.random(), (Math.random() - .5) * 2));
+    scene.add(h); fx.push({ m: h, life: 4 + Math.random() * 2, max: 6, grow: 0, base: 0.5 + Math.random() * .4, vel: new THREE.Vector3(0, 0.7, 0) });
+  }
+  V.user = 8;
+  setTimeout(() => { $("endmsg").textContent = CONFIG.ending; $("end").classList.remove("hidden"); $("again").focus(); }, 1800);
+}
+
+// ---------- start / restart ----------
+$("start").addEventListener("click", () => {
+  $("intro").classList.add("hidden"); ["hud", "tools"].forEach((id) => $(id).classList.remove("hidden"));
+  S.mode = "chase"; bubble("She'll never catch me!");
+});
+$("again").addEventListener("click", () => location.reload());
+
+// ---------- main loop ----------
+const clock = new THREE.Clock();
+const WALK = 4.3, DASH = 14, DEMON = 5.6;
+function step(from, dir, dist) {
+  const nx = from.x + dir.x * dist, nz = from.z + dir.z * dist;
+  if (ground(nx, nz) !== null) { from.x = nx; from.z = nz; return true; }
+  if (ground(nx, from.z) !== null) { from.x = nx; return true; }
+  if (ground(from.x, nz) !== null) { from.z = nz; return true; }
+  return false;
+}
+function animLegs(legs, t, amt) { if (legs[0]) { legs[0].rotation.x = Math.sin(t) * amt; legs[1].rotation.x = -Math.sin(t) * amt; } }
+
+renderer.setAnimationLoop(() => {
+  const rdt = Math.min(clock.getDelta(), 0.05), dt = rdt * S.ts; S.t += dt;
+  clouds.forEach((c, i) => { c.position.x += dt * (0.25 + i * 0.03); if (c.position.x > 55) c.position.x = -35; });
+  notes.forEach((n, i) => { if (!n.got) { n.m.rotation.y += dt * 1.6; n.m.position.y = 1.0 + Math.sin(S.t * 2 + i) * 0.15; } });
+  if (marker.visible) marker.scale.setScalar(1 + Math.sin(S.t * 6) * 0.12);
+  tickFx(dt);
+  if (!hero) { frustum(); renderer.render(scene, camera); return; }
+
+  // --- her movement (chase only) ---
+  const dir = new THREE.Vector3(); let speed = 0;
+  if (S.mode === "chase") {
+    if (keys.KeyW || keys.ArrowUp) dir.add(FWD); if (keys.KeyS || keys.ArrowDown) dir.sub(FWD);
+    if (keys.KeyD || keys.ArrowRight) dir.add(RIGHT); if (keys.KeyA || keys.ArrowLeft) dir.sub(RIGHT);
+    if (dir.lengthSq() > 0) { S.dest = null; marker.visible = false; }
+    else if (S.dest) { dir.set(S.dest.x - pos.x, 0, S.dest.z - pos.z); if (dir.length() < 0.15) { S.dest = null; marker.visible = false; dir.set(0, 0, 0); } }
+    S.cool = Math.max(0, S.cool - dt); if (S.cool === 0) $("dash").classList.remove("cool");
+    if (S.dashT > 0) {
+      S.dashT -= dt; speed = DASH;
+      if (dir.lengthSq() === 0) dir.set(Math.sin(hero.rotation.y), 0, Math.cos(hero.rotation.y));
+      spawn(hero.position.clone().setY(hero.position.y + 0.5 + Math.random() * 0.4), Math.random() < .5 ? "#7fd3f5" : "#e9fbff", 0.5, 2.5);
+    } else if (dir.lengthSq() > 0) speed = WALK;
+    if (speed > 0 && dir.lengthSq() > 0) {
+      dir.normalize(); const before = pos.clone();
+      let dist = speed * dt; if (S.dest) dist = Math.min(dist, Math.hypot(S.dest.x - pos.x, S.dest.z - pos.z) + (S.dashT > 0 ? 9 : 0));
+      step(pos, dir, dist);
+      if (S.dest && before.distanceTo(pos) < dist * 0.2) { S.stuck += dt; if (S.stuck > 0.35) { S.dest = null; marker.visible = false; } } else S.stuck = 0;
+      let d = Math.atan2(dir.x, dir.z) - hero.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); hero.rotation.y += d * Math.min(1, dt * 14);
+    }
+  }
+  if (act) { act.t += rdt; act.tick(act.t, rdt); if (act && act.t >= act.dur) { const done = act.done; stopAct(); done(); } }
+  const moving = speed > 0 && dir.lengthSq() > 0;
+  hero.position.set(pos.x, (ground(pos.x, pos.z) ?? 0.1) + S.lift + (moving ? Math.abs(Math.sin(S.t * 12)) * 0.06 : 0), pos.z);
+  if (S.mode === "chase") animLegs(legsH, S.t * 12, moving ? 0.7 : 0);
+  if (S.mode === "talk" || S.mode === "end" || (S.mode === "fight" && !act)) animLegs(legsH, 0, 0);
+  if (S.kneel) { hero.position.y -= 0.22; hero.rotation.x = 0.3; } // down on one knee (no rig: crouch and lean)
+
+  // --- demon: flees while she is near, stops for good once she corners it ---
+  if (S.mode === "chase") {
+    const dist = Math.hypot(pos.x - dpos.x, pos.z - dpos.z); let running = false;
+    if (dist < 7.5 && S.route < ROUTE.length) {
+      const tgt = ROUTE[S.route], v = new THREE.Vector3(tgt.x - dpos.x, 0, tgt.z - dpos.z), L = v.length();
+      if (L < 0.2) S.route++; else { v.divideScalar(L); dpos.addScaledVector(v, Math.min(L, DEMON * dt)); demon.rotation.y = Math.atan2(v.x, v.z); running = true; }
+    } else {
+      demon.rotation.y = Math.atan2(pos.x - dpos.x, pos.z - dpos.z);
+      S.taunt -= dt; if (S.taunt <= 0 && dist > 9) { bubble(CONFIG.taunts[Math.floor(Math.random() * CONFIG.taunts.length)]); S.taunt = 5; }
+    }
+    const cornered = S.route >= ROUTE.length;
+    demon.position.set(dpos.x, (ground(dpos.x, dpos.z) ?? 0.1) + (running ? Math.abs(Math.sin(S.t * 10)) * 0.08 : Math.sin(S.t * 3) * 0.03), dpos.z);
+    if (cornered) { demon.position.x += Math.sin(S.t * 40) * 0.03; if (S.bubbleT <= 0) bubble("N-no! Stay back!"); }
+    animLegs(legsD, S.t * 10, running ? 0.6 : 0);
+    if (dist < 2.2) startTalk();
+    $("hint").textContent = cornered ? "It's cornered. Walk up to it." : dist < 7.5 ? "It's running! Dash to close in" : "Click where she should run";
+  }
+  if (S.mode === "talk") { demon.position.y += ((ground(dpos.x, dpos.z) ?? 0.1) - demon.position.y) * Math.min(1, rdt * 8); animLegs(legsD, 0, 0); }
+  // --- practice demons: idle, face her, open a fight when she walks up ---
+  foes.forEach((f, i) => {
+    if (!f.alive) return;
+    f.obj.position.set(f.pos.x, (ground(f.pos.x, f.pos.z) ?? 0.1) + Math.abs(Math.sin(S.t * 2 + i)) * 0.04, f.pos.z).add(f.off);
+    if (f.shake > 0) { f.shake -= rdt; f.obj.position.x += Math.sin(S.t * 70) * 0.08; }
+    if (S.mode !== "chase") return;
+    const d = Math.hypot(pos.x - f.pos.x, pos.z - f.pos.z);
+    if (d < 6) f.obj.rotation.y = Math.atan2(pos.x - f.pos.x, pos.z - f.pos.z);
+    if (d > 3.5) f.armed = true;
+    if (d < 2.2 && f.armed) startFight(f);
+  });
+  if (me.parent === demon) animLegs(legsM, S.t * 14, 0.5);
+  if (S.bubbleT > 0) { S.bubbleT -= dt; placeBubble(); if (S.bubbleT <= 0) $("bubble").classList.add("hidden"); }
+
+  // --- memories ---
+  if (S.mode === "chase") notes.forEach((n) => {
+    if (!n.got && n.m.position.distanceTo(tmp.set(pos.x, 1, pos.z)) < 1.3) {
+      n.got = true; scene.remove(n.m); S.memos++; $("mcount").textContent = S.memos;
+      for (let i = 0; i < 10; i++) spawn(n.m.position.clone(), "#ff9fb0", 0.8, 2, new THREE.Vector3(0, 1.5, 0));
+      $("memotext").textContent = n.text; $("memo").classList.remove("hidden"); S.memoT = 5;
+    }
+  });
+  if (S.memoT > 0) { S.memoT -= dt; if (S.memoT <= 0) $("memo").classList.add("hidden"); }
+
+  // --- camera: follow her, add the player's pan, zoom smoothly ---
+  if (C.on) { /* tickTech aims the camera */ }
+  else if (S.cam === "hero") { focus.copy(pos); V.override = 4.5; } // cutscene close-up
+  else if (S.mode === "talk" || S.mode === "fight") { focus.copy(pos).lerp(F.foe ? F.foe.pos : dpos, 0.5); V.override = 7.5; }
+  else { focus.copy(pos); V.override = null; }
+  if (moving || S.mode !== "chase") pan.multiplyScalar(1 - Math.min(1, rdt * 2.5));
+  center.lerp(tmp.copy(focus).add(pan).setY(0.5), Math.min(1, rdt * (C.on ? 6 : 4)));
+  if (S.shake > 0) { S.shake -= rdt; center.x += (Math.random() - .5) * 0.2; center.z += (Math.random() - .5) * 0.2; }
+  V.cur += ((V.override ?? V.user) - V.cur) * Math.min(1, rdt * (C.on ? 5 : 6));
+  frustum();
+  camera.position.copy(center).addScaledVector(CAM_DIR, 80); camera.lookAt(center);
+  sun.position.copy(center).add(SUN_OFF); sun.target.position.copy(center);
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

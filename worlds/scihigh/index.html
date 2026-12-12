@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!--
+Walk around the real San Pablo City Science Integrated High School at real scale (1 unit = 1 metre).
+
+The first story world. The campus itself is layout.json; the shared engine draws it and runs the walking.
+Only the Amante building (where they met) needs its own hand-made builder, in landmarks.js.
+
+Called from: browser → /worlds/scihigh/ (serve the repo root) → engine/world.js runWorld
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SciHigh</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">SciHigh<small id="hint">Loading the school…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addAmante } from "./landmarks.js";
+
+runWorld({ builders: { amante: addAmante },
+  story: "../../story/chapters/01-school/scihigh.json" });
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "size": [44, 24],
+  "grass": "#c4b48a",
+  "spawn": [0, 3.6],
+  "exit": { "at": [0, 6.4], "to": "../scihigh/", "door": "amante" },
+  "style": { "water": "#4a9792", "haze": 0.6, "clouds": 0, "outline": { "color": "#3a2a20", "opacity": 0.55, "angle": 30 },
+             "ground": { "dirt": ["#c4b48a"], "concrete": ["#b9b4a8", "#e6d8bf"] } },
+  "patches": [
+    { "name": "building floor", "x": 0, "z": -1.75, "w": 34.4, "d": 12.9, "color": "#b9b4a8" },
+    { "name": "porch apron", "x": 0, "z": 6.8, "w": 12, "d": 4, "color": "#e6d8bf" },
+    { "name": "front walk", "x": 0, "z": 10, "w": 3, "d": 2.4, "color": "#e6d8bf" }
+  ],
+  "buildings": [
+    { "id": "room-101", "kind": "rooms", "name": "Grade 7", "x": -14, "z": -4, "w": 6, "d": 8, "sign": "GRADE 7", "sub": "ROOM 101" },
+    { "id": "room-102", "kind": "rooms", "name": "Grade 8", "x": -8, "z": -4, "w": 6, "d": 8, "sign": "GRADE 8", "sub": "ROOM 102" },
+    { "id": "room-103", "kind": "rooms", "name": "Grade 9", "x": 8, "z": -4, "w": 6, "d": 8, "sign": "GRADE 9", "sub": "ROOM 103" },
+    { "id": "room-104", "kind": "rooms", "name": "Grade 10", "x": 14, "z": -4, "w": 6, "d": 8, "sign": "GRADE 10", "sub": "ROOM 104" },
+    { "id": "hall-back", "kind": "hallwall", "name": "Stair hall", "x": 0, "z": -8.1, "w": 10, "d": 0.2, "h": 6.4,
+      "sign": "JUNIOR HIGH SCHOOL", "sub": "GRADES 7 – 10" },
+    { "id": "stairs", "kind": "stairs", "name": "Stairs", "x": -4.05, "z": -3.75, "w": 1.8, "d": 5.5 },
+    { "id": "fountain", "kind": "fountain", "name": "Drinking fountain", "x": -1.6, "z": -7.75, "w": 0.9, "d": 0.5 },
+    { "id": "wall-west", "kind": "wall", "name": "West end wall", "x": -17.1, "z": 2.25, "w": 0.2, "d": 4.5, "h": 3.2 },
+    { "id": "wall-east", "kind": "wall", "name": "East end wall (cut away)", "x": 17.1, "z": 2.25, "w": 0.2, "d": 4.5, "h": 0.9 },
+    { "id": "front-west", "kind": "wall", "name": "Front wall (cut away)", "x": -9.35, "z": 4.6, "w": 15.7, "d": 0.2, "h": 0.9 },
+    { "id": "front-east", "kind": "wall", "name": "Front wall (cut away)", "x": 9.35, "z": 4.6, "w": 15.7, "d": 0.2, "h": 0.9 }
+  ],
+  "fences": [],
+  "trees": [],
+  "treeRows": [],
+  "houses": [],
+  "props": [
+    { "type": "paving", "x": 0, "z": 2.25, "w": 34, "d": 4.5, "tile": 0.6, "colors": ["#e9e4da", "#d9d2c3"] },
+    { "type": "paving", "x": 0, "z": -4, "w": 10, "d": 8, "tile": 0.6, "colors": ["#e9e4da", "#d9d2c3"] },
+    { "type": "bin", "at": [5.6, 4.0] },
+    { "type": "bin", "at": [-16.4, 0.7] },
+    { "type": "bush", "from": [-16, 5.4], "to": [-7, 5.4], "step": 1.8 },
+    { "type": "bush", "from": [7, 5.4], "to": [16, 5.4], "step": 1.8 }
+  ]
+}

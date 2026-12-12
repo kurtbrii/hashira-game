@@ -1,0 +1,26 @@
+{
+  "brii": "follow",
+  "circles": [
+    { "door": "canteen", "after": ["scihigh/gate"], "until": "scihigh-canteen/end" },
+    { "door": "ring-n", "after": ["scihigh/gate"], "until": "scihigh-classrooms/end" },
+    { "door": "amante", "after": ["scihigh-canteen/end", "scihigh-classrooms/end"] }
+  ],
+  "hearts": [
+    { "at": [19, 30], "text": "Remember when you gave me your SciHigh pants?" },
+    { "at": [58.5, -24], "text": "We attended the Global Youth Summit in 2018... with a lot of harot." },
+    { "at": [-42.5, 46], "text": "We used to wait for each other at the paradahan ng tricycle. One time, we rode at the back of the tricycle." }
+  ],
+  "beats": [
+    { "id": "gate", "on": "start", "steps": [
+      { "who": "j", "text": "Wow, it brings back memories!" },
+      { "who": "brii", "text": "IKR!" },
+      { "who": "j", "text": "Remember Kuya Chris' siomai?" },
+      { "who": "brii", "text": "How could I forget? I can still taste it." },
+      { "who": "brii", "text": "And I always went out to find you in your room." },
+      { "who": "j", "text": "Hehe, I know. You never got lost." },
+      { "who": "j", "text": "Nine years, and it still feels like yesterday." },
+      { "who": "brii", "text": "And I'd live every one of them again." },
+      { "who": "brii", "text": "Shall we, my love?" }
+    ] }
+  ]
+}

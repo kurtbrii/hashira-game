@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--
+Walk the ground floor of the SciHigh Classroom Wing at real scale (1 unit = 1 metre).
+
+The first interior: the inside of ring-n in worlds/scihigh/, modelled as a typical Philippine public-school wing.
+An open corridor faces the courtyard; six classrooms, the stairs and the comfort rooms sit behind it.
+The place itself is layout.json; walls and furniture are drawn by landmarks.js.
+
+Called from: browser → /worlds/scihigh-classrooms/ (serve the repo root) → engine/world.js runWorld
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SciHigh · Classroom Wing</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">Classroom Wing<small id="hint">Loading the classrooms…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addWall, addParapet, addDesks, addTable, addBoard, addStairs, addComfortRoom, addLanding, addRailing } from "./landmarks.js";
+
+runWorld({ builders: { wall: addWall, parapet: addParapet, desks: addDesks, table: addTable, board: addBoard, stairs: addStairs, cr: addComfortRoom, landing: addLanding, railing: addRailing },
+  story: "../../story/chapters/01-school/scihigh-classrooms.json" });
+</script>
+</body>
+</html>

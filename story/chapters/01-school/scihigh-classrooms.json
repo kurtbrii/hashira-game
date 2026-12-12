@@ -1,0 +1,32 @@
+{
+  "brii": "follow",
+  "foes": [
+    { "id": "chalk", "demon": "chalk", "at": [-2.4, -2.9], "rounds": [5, 5], "talk": {
+      "2": [
+        { "who": "chalk", "text": "Detention!" },
+        { "who": "j", "text": "I never got detention. I won't start now." }
+      ],
+      "4": [
+        { "who": "chalk", "text": "Zero out of a hundred!" },
+        { "who": "j", "text": "Check your answer key again." }
+      ]
+    } }
+  ],
+  "beats": [
+    { "id": "arrival", "on": "start", "steps": [
+      { "who": "brii", "text": "It's too quiet..." },
+      { "who": "j", "text": "Stay close." },
+      { "wait": 1.5 },
+      { "who": "chalk", "text": "You two are LATE for class!" },
+      { "jump": "chalk", "to": [-4, 6.2] },
+      { "who": "j", "text": "Class ended years ago." },
+      { "who": "chalk", "text": "Not for you. You still owe me a final exam." },
+      { "who": "brii", "text": "J... I don't think that's a real teacher." },
+      { "who": "j", "text": "Then this is one test I'll pass." },
+      { "who": "chalk", "text": "Books away. Swords out!" }
+    ] },
+    { "id": "end", "on": { "win": "chalk" }, "steps": [
+      { "unlock": ["striking-tide", "clear-blue-sky"] }
+    ] }
+  ]
+}
