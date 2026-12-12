@@ -21,9 +21,9 @@ The reference for every chapter's places. One chapter = one country. Each place 
 
 ### 2. Singapore
 
+- Gardens by the Bay (first stage)
 - The Merlion
-- Marina Bay. Reference: `refs/singapore-marina-bay.png`
-- Gardens by the Bay
+- Marina Bay (last stage, at night: the boss fight). Reference: `refs/singapore-marina-bay.png`
 
 ### 3. Thailand
 

@@ -34,9 +34,9 @@
 | Canteen | Second Form: Water Wheel, Third Form: Flowing Dance | none (water only) | 3 / 1 |
 | Classroom Wing | Fourth Form: Striking Tide | Clear Blue Sky | 4 / 2 |
 | Green building | none (no fight) | none | 4 / 2 |
-| Merlion | none | Raging Sun | 4 / 3 |
-| Marina Bay | Sixth Form: Whirlpool | none | 5 / 3 |
-| Gardens by the Bay | none | Fire Wheel | 5 / 4 |
+| Gardens by the Bay | none | Raging Sun | 4 / 3 |
+| Merlion | Sixth Form: Whirlpool | none | 5 / 3 |
+| Marina Bay | none | Fire Wheel | 5 / 4 |
 | Grand Palace | Seventh Form: Drop Ripple Thrust | none | 6 / 4 |
 | Zoo | none | Sunflower Thrust | 6 / 5 |
 | Cruise | Tenth Form: Constant Flux | none | 7 / 5 |
@@ -59,10 +59,10 @@
 |-------|------|
 | Leftover Demons (Canteen) | 1 (one splash kills all 15) |
 | Chalk Demon (Classroom Wing) | 5 |
-| Merfang Demon (Merlion) | 5 |
-| Light Show Demon (Marina Bay) | 6 |
-| Supertree Demon (Gardens by the Bay) | 7 |
-| Shutter Demon, short fight at the end of a country | 2 |
+| Supertree Demon (Gardens by the Bay) | 5 |
+| Merfang Demon (Merlion) | 6 |
+| Light Show Demon (Marina Bay) | 7 |
+| Shutter Demon, short fight at the end of a country's last stage | 2 |
 | Shutter Demon, final boss (Taiwan) | 12 |
 
 ## Photos
@@ -184,7 +184,7 @@ Inside the circle is a hallway of the green building.
    - Shutter Demon: "Smile for the camera!"
 3. FLASH. The screen goes white.
    - Brii: "J—!"
-4. J can see again. Brii is gone. A photo falls a few metres away (see Photos). J walks to it and picks it up: a real photo of Brii and J in Singapore (the clue photo). On the back: **"Catch me, Hashira."**
+4. J can see again. Brii is gone. A photo falls a few metres away (see Photos). J walks to it and picks it up: a real photo of Brii and J at Gardens by the Bay, Singapore (the clue photo). On the back: **"Catch me, Hashira."**
 5. J: "Brii... I'll find you."
 
 **The Shutter Demon (look, for the image later)**
@@ -202,8 +202,9 @@ The main villain of the whole game. It looks like a demon first; the photos are 
 ### 2–5. The countries
 
 - Each country starts the same way: J holds the clue photo, then follows Brii's scent. She says lines like "I can sniff Brii and the demon here."
+- Every stage has its own demon. The Shutter Demon fight happens only at the end of the country's last stage.
 - Each country ends almost the same way: J gets close to Brii, and they have a short, cute scene. Then the flash comes again, and the Shutter Demon takes Brii to the next country.
-- **Hanging Brii:** in every country, Brii hangs from something at the place while J fights the Shutter Demon (Singapore: a Supertree). It is funny, not dark.
+- **Hanging Brii:** in every country, Brii hangs from something at the place while J fights the Shutter Demon (Singapore: a palm tree at Marina Bay). It is funny, not dark.
   - A rope goes around his chest and arms, never his neck. He swings and kicks his legs during the fight.
   - His face is a panicked anime face: huge, uneven, bulging white eyes with red veins, tiny pupils that point different ways, a crooked open mouth with both rows of teeth, and sweat drops.
 - In Singapore, Thailand and Vietnam, the Shutter Demon does not die: the flash comes after the fight, and it takes Brii to the next country.
@@ -218,16 +219,16 @@ The main villain of the whole game. It looks like a demon first; the photos are 
 
 ### 2. Singapore
 
-Order: Merlion → Marina Bay → Gardens by the Bay. One demon for each place. Each demon is a twisted version of its place.
+Order: Gardens by the Bay → Merlion → Marina Bay. One demon for each place. Each demon is a twisted version of its place.
 
-**Start (Merlion)**
+**Start (Gardens by the Bay)**
 
-- J holds the clue photo. J: "The Merlion... he's here."
+- J holds the clue photo. J: "Gardens by the Bay... he's here."
 - J: "I can sniff Brii... and the demon."
 
-**End (Gardens by the Bay, at night)**
+**End (Marina Bay, at night, after the Light Show Demon falls)**
 
-1. J finds Brii hanging from a Supertree (see "Hanging Brii"). The trees light up for the night show.
+1. J finds Brii hanging from a palm tree by the water, with Marina Bay Sands behind him (see "Hanging Brii"). The bay's light show starts.
 2. Cute scene:
    - Brii: "You came."
    - J: "Of course I came. Who else will buy me pineapple juice?"
@@ -240,39 +241,8 @@ Order: Merlion → Marina Bay → Gardens by the Bay. One demon for each place. 
    - Shutter Demon: "I already have the photo. Smile!"
 4. Short fight (2 hits).
    - After hit 1: Shutter Demon: "Careful! You'll ruin my collection!" / J: "That's the plan."
-   - Hit 2: a photo falls off its cloak. Shutter Demon: "Keep that one. I have more." Memory photo: the real Gardens by the Bay photo.
+   - Hit 2: a photo falls off its cloak. Shutter Demon: "Keep that one. I have more." Memory photo: a real photo of Brii and J at Marina Bay.
 5. FLASH. Brii is gone. Clue photo: a real photo of Brii and J at the Grand Palace.
-
-**Merlion: the Merfang Demon**
-
-- A twisted copy of the Merlion statue: a lion's head on a fish's body, cracked white stone skin.
-- It stands on its tail, about twice J's height. Red eyes, sharp fangs where the statue's mouth is.
-- Attacks: Water Spout (spits a jet like the real Merlion), Scale Lunge.
-- Before the fight:
-  - Merfang: "Who dares come to my bay?"
-  - J: "I'm looking for Brii. Where is he?"
-  - Merfang: "The one with the camera took him. I just guard the water."
-  - J: "Then you're in my way."
-- Fight (5 hits). No talk after hits 1 and 3.
-  - After hit 2: Merfang: "Water against water? Cute." / J: "Mine has somewhere to be."
-  - After hit 4: Merfang: "He... went to the lights..." / J: "Thanks for the tip."
-  - Hit 5: the Merfang falls.
-
-**Marina Bay: the Light Show Demon**
-
-- A body of glowing neon tubes in purple and blue, like the bay at night.
-- Two spotlight eyes that sweep across the ground.
-- Attacks: Laser Sweep, Neon Burst.
-- Before the fight:
-  - Light Show Demon: "Ladies and gentlemen... the main event!"
-  - J: "Where is Brii?"
-  - Light Show Demon: "Buy a ticket first. It costs... your life!"
-  - J: "Then no refunds for you."
-- Fight (6 hits). No talk after hits 2 and 4.
-  - After hit 1: Light Show Demon: "Enjoy the show... it's your last!" / J: "I've seen better shows."
-  - After hit 3: Light Show Demon: "My bulbs! My beautiful bulbs!" / J: "Lights out."
-  - After hit 5: Light Show Demon: "He's... in the garden... with the trees..." / J: "Thank you."
-  - Hit 6: the Light Show Demon falls.
 
 **Gardens by the Bay: the Supertree Demon**
 
@@ -284,11 +254,42 @@ Order: Merlion → Marina Bay → Gardens by the Bay. One demon for each place. 
   - J: "Then wake up. I want Brii back."
   - Supertree Demon: "He's close. You'll never reach him."
   - J: "Watch me."
+- Fight (5 hits). No talk after hit 2.
+  - After hit 1: Supertree Demon: "Stay a while... forever, in my roots!" / J: "I have a date to finish."
+  - After hit 3: Supertree Demon: "My thorns never let go!" / J: "Neither do I."
+  - After hit 4: Supertree Demon: "He's... with the lion... the one that spits water..." / J: "The Merlion. Got it."
+  - Hit 5: the Supertree Demon falls.
+
+**Merlion: the Merfang Demon**
+
+- A twisted copy of the Merlion statue: a lion's head on a fish's body, cracked white stone skin.
+- It stands on its tail, about twice J's height. Red eyes, sharp fangs where the statue's mouth is.
+- Attacks: Water Spout (spits a jet like the real Merlion), Scale Lunge.
+- Before the fight:
+  - Merfang: "Who dares come to my bay?"
+  - J: "I'm looking for Brii. Where is he?"
+  - Merfang: "The one with the camera took him. I just guard the water."
+  - J: "Then you're in my way."
+- Fight (6 hits). No talk after hits 1, 3 and 4.
+  - After hit 2: Merfang: "Water against water? Cute." / J: "Mine has somewhere to be."
+  - After hit 5: Merfang: "He... went to the lights..." / J: "Thanks for the tip."
+  - Hit 6: the Merfang falls.
+
+**Marina Bay: the Light Show Demon**
+
+- A body of glowing neon tubes in purple and blue, like the bay at night.
+- Two spotlight eyes that sweep across the ground.
+- Attacks: Laser Sweep, Neon Burst.
+- Before the fight:
+  - Light Show Demon: "Ladies and gentlemen... the main event!"
+  - J: "Where is Brii?"
+  - Light Show Demon: "Buy a ticket first. It costs... your life!"
+  - J: "Then no refunds for you."
 - Fight (7 hits). No talk after hits 1, 3 and 5.
-  - After hit 2: Supertree Demon: "Stay a while... forever, in my roots!" / J: "I have a date to finish."
-  - After hit 4: Supertree Demon: "My thorns never let go!" / J: "Neither do I."
-  - After hit 6: Supertree Demon: "Wait... the lights... the show is starting..." / J: "Then yours is over."
-  - Hit 7: the Supertree Demon falls.
+  - After hit 2: Light Show Demon: "Enjoy the show... it's your last!" / J: "I've seen better shows."
+  - After hit 4: Light Show Demon: "My bulbs! My beautiful bulbs!" / J: "Lights out."
+  - After hit 6: Light Show Demon: "He's... right there... look up..." / J: "Thank you."
+  - Hit 7: the Light Show Demon falls.
 
 ## Open
 

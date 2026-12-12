@@ -35,7 +35,7 @@ Every event in OUTLINE.md uses one of these. **POC** means the POC (`school/game
 | "I can sniff Brii… and the demon." | `{ who: "j", text }` | `show` | POC |
 | One demon per place | one foe per world script | `CONFIG.foes` | POC |
 | Cute scene with Brii | lines + `{ pose: "stand" }` close-up + `{ wait }` | `SCENE.pose` | POC + NEW `wait` |
-| Brii hangs from a Supertree in the boss fight (OUTLINE.md "Hanging Brii") | `{ brii: { tied: [x, z] } }` | — | NOT BUILT: `tied` only stands him still; he needs the rope, the swing and the panicked face |
+| Brii hangs from something at the place in the boss fight (Singapore: a palm tree at Marina Bay; OUTLINE.md "Hanging Brii") | `{ brii: { tied: [x, z] } }` | — | NOT BUILT: `tied` only stands him still; he needs the rope, the swing and the panicked face |
 | Short Shutter Demon fight; one memory photo falls | foe `flees: true`, `drops: "story/photos/…"` | `winFight` always killed | NEW: flee + drop |
 | Flash; Shutter takes Brii to the next country | `{ flash }`, `{ brii: "gone" }`, `{ photo }` (clue), `{ next: true }` | — | NEW: chapter hand-off |
 | Final fight in Taiwan, many slashes | foe `boss: true`, `cutscene`, high `rounds` | `bossFight`, `climax`, `CONFIG.cutscene`, `finalForm` | POC |
