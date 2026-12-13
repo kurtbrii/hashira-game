@@ -268,11 +268,10 @@ Every place in every chapter has hearts. They work as in School: Brii talks to J
   - J: "Then wake up. I want Brii back."
   - Supertree Demon: "He's close. You'll never reach him."
   - J: "Watch me."
-- Fight (5 hits). No talk after hit 2.
+- Fight (5 hits). No talk after hits 2 and 4.
   - After hit 1: Supertree Demon: "Stay a while... forever, in my roots!" / J: "I have a date to finish."
   - After hit 3: Supertree Demon: "My thorns never let go!" / J: "Neither do I."
-  - After hit 4: Supertree Demon: "He's... with the lion... the one that spits water..." / J: "The Merlion. Got it."
-  - Hit 5: the Supertree Demon falls.
+  - Hit 5: the Supertree Demon falls. Its last words: "He's... with the lion... the one that spits water..." / J: "The Merlion. Got it."
 
 **Merlion: the Merfang Demon**
 
@@ -284,12 +283,11 @@ Every place in every chapter has hearts. They work as in School: Brii talks to J
   - J: "I'm looking for Brii. Where is he?"
   - Merfang: "The one with the camera took him. I just guard the water."
   - J: "Then you're in my way."
-- Fight (6 hits). No talk after hits 1, 3 and 4.
+- Fight (6 hits). No talk after hits 1, 3, 4 and 5.
   - After hit 2, it depends on the form J used for that hit:
     - Water: Merfang: "Water against water? Cute." / J: "Mine has somewhere to be."
     - Fire: Merfang: "Fire? Against the sea? Cute." / J: "Then why are you steaming?"
-  - After hit 5: Merfang: "He... went to the lights..." / J: "Thanks for the tip."
-  - Hit 6: the Merfang falls.
+  - Hit 6: the Merfang falls. Its last words: "He... went to the lights..." / J: "Thanks for the tip."
 
 **Marina Bay: the Light Show Demon**
 
@@ -301,11 +299,10 @@ Every place in every chapter has hearts. They work as in School: Brii talks to J
   - J: "Where is Brii?"
   - Light Show Demon: "Buy a ticket first. It costs... your life!"
   - J: "Then no refunds for you."
-- Fight (7 hits). No talk after hits 1, 3 and 5.
+- Fight (7 hits). No talk after hits 1, 3, 5 and 6.
   - After hit 2: Light Show Demon: "Enjoy the show... it's your last!" / J: "I've seen better shows."
   - After hit 4: Light Show Demon: "My bulbs! My beautiful bulbs!" / J: "Lights out."
-  - After hit 6: Light Show Demon: "He's... right there... look up..." / J: "Thank you."
-  - Hit 7: the Light Show Demon falls.
+  - Hit 7: the Light Show Demon falls. Its last words: "He's... right there... look up..." / J: "Thank you."
 
 ## Open
 

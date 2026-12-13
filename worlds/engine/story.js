@@ -87,7 +87,7 @@ async function addPage() {
 
 /** Fetch one JSON file. Args: url. ex: URL(".../chapter.json"). Raises: Error: not found. ex: "chapter.json 404" */
 async function getJson(url) {
-  const r = await fetch(url);
+  const r = await fetch(url, { cache: "no-cache" });  // always ask the server: a stale script next to a new layout breaks the story
   if (!r.ok) throw new Error(url.pathname.split("/").pop() + " " + r.status);
   return r.json();
 }

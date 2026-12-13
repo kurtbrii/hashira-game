@@ -68,8 +68,8 @@ There is no `legL` or `legR`: the engine swings legs around a sideways axis, and
 |-------|-------|--------|
 | rounds | [5, 5] | OUTLINE "Fights": 5 hits |
 | hello | "Shh... the garden is sleeping." | OUTLINE |
-| banter | "Stay a while... forever, in my roots!" (hit 1), "My thorns never let go!" (hit 3), "He's... with the lion... the one that spits water..." (hit 4) | OUTLINE |
-| bye | none | OUTLINE gives no last words |
+| banter | "Stay a while... forever, in my roots!" (hit 1), "My thorns never let go!" (hit 3) | OUTLINE |
+| bye | none here: "He's... with the lion... the one that spits water..." (after hit 5) is in the story script, with J's answer | OUTLINE |
 | other lines | "He's close. You'll never reach him." and all of J's answers | OUTLINE; they belong to the story script |
 | idle extras | the canopy sways and its glow breathes; the roots creep a little, and faster while it moves | proposal |
 | story mechanics | none | OUTLINE |

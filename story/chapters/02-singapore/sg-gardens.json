@@ -9,12 +9,11 @@
       "3": [
         { "who": "supertree", "text": "My thorns never let go!" },
         { "who": "j", "text": "Neither do I." }
-      ],
-      "4": [
-        { "who": "supertree", "text": "He's... with the lion... the one that spits water..." },
-        { "who": "j", "text": "The Merlion. Got it." }
       ]
     } }
+  ],
+  "circles": [
+    { "door": "merlion", "after": ["sg-gardens/end"] }
   ],
   "hearts": [
     { "at": [20, -9], "text": "I remember watching the light show here with you. All the trees lit up at once, and we just kept looking up." },
@@ -33,6 +32,8 @@
       { "who": "j", "text": "Watch me." }
     ] },
     { "id": "end", "on": { "win": "supertree" }, "steps": [
+      { "who": "supertree", "text": "He's... with the lion... the one that spits water..." },
+      { "who": "j", "text": "The Merlion. Got it." },
       { "unlock": ["raging-sun"] }
     ] }
   ]

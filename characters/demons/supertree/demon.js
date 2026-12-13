@@ -18,7 +18,7 @@ export default {
   rounds: [5, 5],   // OUTLINE "Fights": 5 hits
   arts: ["whip", "thorns"],  // thorns is the engine's own Blood Thorns
   hello: "Shh... the garden is sleeping.",
-  banter: ["Stay a while... forever, in my roots!", "My thorns never let go!", "He's... with the lion... the one that spits water..."],  // after hits 1, 3 and 4 (the story script maps them)
+  banter: ["Stay a while... forever, in my roots!", "My thorns never let go!"],  // after hits 1 and 3 (the story script maps them); its last words are in the script's end beat, with J's answer
 
   newArts: {
     whip: {  // a vine shoots from the trunk, swings out to one side, lashes across her chest, then pulls back

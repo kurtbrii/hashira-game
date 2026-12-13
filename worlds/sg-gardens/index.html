@@ -14,7 +14,8 @@ Story spots (Chapter 2, place 1), for implement-story, in metres [x, z]. She wal
   Heart 1 [20, -9], "in the open middle of the grove", on the paving between the first trees and the tall one.
   Heart 2 [-4, -4], "under the tall Supertree", on the paving at its foot, under its canopy.
   Supertree Demon [-10, 4], on the open paving 17 m south-west of the tall Supertree; 8 m around it is flat and clear.
-  Exit to the Merlion [-94, -34], on the west path at the edge of the map, beside Marina Bay Sands. No door ring yet.
+  Ring to the Merlion [-19, 4], on the same paving, 9 m west of the demon, so she sees it after the fight. It shows once
+  the demon is dead.
 
 Called from: browser → /worlds/sg-gardens/ (serve the repo root) → engine/world.js runWorld
 -->
@@ -36,7 +37,7 @@ Called from: browser → /worlds/sg-gardens/ (serve the repo root) → engine/wo
 import { runWorld } from "../engine/world.js";
 import { addSupertree, addSkyway, addSands, addPavilion } from "./landmarks.js";
 
-runWorld({ builders: { supertree: addSupertree, skyway: addSkyway, sands: addSands, pavilion: addPavilion },
+runWorld({ builders: { supertree: addSupertree, skyway: addSkyway, sands: addSands, pavilion: addPavilion, way() {} },  // way: only a door ring, nothing to draw
   story: "../../story/chapters/02-singapore/sg-gardens.json" });
 </script>
 </body>
