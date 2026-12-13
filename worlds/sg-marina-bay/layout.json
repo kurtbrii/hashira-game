@@ -1,0 +1,57 @@
+{
+  "size": [160, 160],
+  "spawn": [66, 8],
+  "view": 38,
+  "style": { "night": true, "sky": "#1c2340", "water": "#26365a", "haze": 0.8, "clouds": 0,
+             "glow": ["#e8b465", "#fff6e0", "#4a3dff", "#b44cf5", "#9fd8e8"],
+             "outline": { "color": "#0c0a1a", "opacity": 0.5, "angle": 30, "skip": ["#a39fa6", "#75655a", "#5a4f48", "#e8b465", "#fff6e0", "#4a3dff", "#b44cf5", "#9fd8e8", "#ffe2a8"] },
+             "ground": { "slabs": ["#a39fa6"] } },
+  "land": [
+    { "name": "waterfront walk, Event Plaza and the ground under the mall", "color": "#a39fa6", "points": [
+      [-130, -140], [-130, 14], [-98, 12], [-83, 10], [-60, 13], [-50, 17], [-38, 21], [-26, 25], [-14, 26], [2, 28], [16, 31], [34, 29], [46, 24], [54, 18],
+      [72, 11], [90, 11], [130, 16], [160, 18], [160, -140]] }
+  ],
+  "patches": [],
+  "buildings": [
+    { "id": "deck", "kind": "deck", "name": "Event Plaza", "x": 0, "z": 10, "w": 108, "d": 40, "top": 0, "back": -6,
+      "shore": [[-54, 15.2], [-50, 16.5], [-38, 20.5], [-26, 24.5], [-14, 25.5], [2, 27.5], [16, 30.5], [34, 28.5], [46, 23.5], [54, 17.5]] },
+
+    { "id": "mall-n", "kind": "mall", "name": "The Shoppes at Marina Bay Sands", "x": -80, "z": -24.5, "w": 100, "d": 13, "floors": 0, "height": 10 },
+    { "id": "mall-mid", "kind": "mall", "name": "The Shoppes at Marina Bay Sands", "x": -16.5, "z": -39, "w": 27, "d": 42, "floors": 0, "height": 10 },
+    { "id": "mall-court", "kind": "mall", "name": "The Shoppes at Marina Bay Sands", "x": 9.5, "z": -51, "w": 25, "d": 18, "floors": 0, "height": 13 },
+    { "id": "mall-s", "kind": "mall", "name": "The Shoppes at Marina Bay Sands", "x": 88, "z": -39, "w": 84, "d": 42, "floors": 0, "height": 13 },
+    { "id": "entrance", "kind": "entrance", "name": "The Shoppes entrance", "x": 34, "z": -57.5, "w": 24, "d": 5, "floors": 5, "height": 16, "door": [34, -52.5], "sign": "THE SHOPPES" },
+
+    { "id": "oculus", "kind": "oculus", "name": "Rain Oculus", "x": 9, "z": -30, "w": 15, "d": 15, "floors": 0 },
+    { "id": "garden-w", "kind": "garden", "name": "Garden bed", "x": 22.7, "z": -30, "w": 11.4, "d": 24, "floors": 0 },
+    { "id": "garden-e", "kind": "garden", "name": "Garden bed", "x": 40.8, "z": -30, "w": 10.4, "d": 24, "floors": 0 },
+
+    { "id": "escalator", "kind": "escalator", "name": "The long escalator", "x": 32, "z": -38, "w": 6, "d": 8, "top": [6.4, 9.6], "up": "n", "run": 24, "from": -18, "height": 9.6 },
+    { "id": "escalator-middle", "kind": "floor", "name": "The long escalator", "x": 32, "z": -30, "w": 6, "d": 8, "top": [3.2, 6.4], "up": "n" },
+    { "id": "escalator-bottom", "kind": "floor", "name": "The long escalator", "x": 32, "z": -22, "w": 6, "d": 8, "top": [0, 3.2], "up": "n" },
+    { "id": "side-w", "kind": "floor", "name": "Escalator side", "x": 28.7, "z": -30, "w": 0.6, "d": 24, "floors": 0 },
+    { "id": "side-middle", "kind": "floor", "name": "Escalator side", "x": 32, "z": -30, "w": 0.8, "d": 24, "floors": 0 },
+    { "id": "side-e", "kind": "floor", "name": "Escalator side", "x": 35.3, "z": -30, "w": 0.6, "d": 24, "floors": 0 },
+    { "id": "terrace", "kind": "terrace", "name": "High terrace", "x": 34, "z": -48.5, "w": 24, "d": 13, "top": 9.6 },
+    { "id": "rail-w", "kind": "rail", "name": "Terrace rail", "x": 25.5, "z": -42.2, "w": 7, "d": 0.4, "floors": 0, "base": 9.6 },
+    { "id": "rail-e", "kind": "rail", "name": "Terrace rail", "x": 40.5, "z": -42.2, "w": 11, "d": 0.4, "floors": 0, "base": 9.6 },
+
+    { "id": "bar", "kind": "pavilion", "name": "Waterfront bar", "x": -62, "z": -15.5, "w": 14, "d": 5, "floors": 0 },
+    { "id": "sands", "kind": "sands", "name": "Marina Bay Sands", "x": -78, "z": -38.5, "w": 78, "d": 14, "floors": 0, "height": 36 },
+    { "id": "vuitton", "kind": "crystal", "name": "Louis Vuitton pavilion", "x": -97, "z": 52, "w": 46, "d": 30, "top": 0, "height": 14 },
+    { "id": "apple", "kind": "dome", "name": "Apple Marina Bay Sands", "x": 129, "z": 47, "w": 30, "d": 30, "top": 0, "walk": [[125, 14], [129, 34]] }
+  ],
+  "fences": [],
+  "trees": [[50, -3, 1.2], [57, -5, 1.3], [64, -3, 1.2], [71, -5, 1.3], [78, -3, 1.2], [86, -5, 1.3], [94, -3, 1.2], [102, -5, 1.3]],
+  "treeRows": [],
+  "houses": [],
+  "props": [
+    { "type": "railing", "points": [[-130, 13.8], [-98, 11.8], [-83, 9.8], [-60, 12.8], [-50, 16.8], [-38, 20.8], [-26, 24.8], [-14, 25.8], [2, 27.8], [16, 30.8], [34, 28.8], [46, 23.8], [54, 17.8], [72, 10.8], [90, 10.8], [130, 15.8]] },
+    { "type": "palm", "at": [-38, 14], "s": 1.25 },
+    { "type": "palm", "from": [-126, 1], "to": [-48, 1], "step": 6 },
+    { "type": "palm", "from": [-126, 7], "to": [-54, 7], "step": 6 },
+    { "type": "lamp", "at": [[72, 2], [56, 5], [47, 19], [32, 25], [14, 27.5], [-6, 23.5], [-21, 22], [-42, 5], [-56, 10.5], [-70, 8], [-24, -11], [-2, -12], [24, -13], [40, -13], [58, -13], [74, -13], [-44, -12], [-74, -12]] },
+    { "type": "bench", "at": [[-57, 4], [-69, 4], [60, 0], [74, 0]], "face": "s" },
+    { "type": "bin", "at": [[52, -12], [-46, 4]] }
+  ]
+}

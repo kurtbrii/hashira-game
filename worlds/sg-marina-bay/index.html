@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+Walk around Marina Bay (Singapore) at night (1 unit = 1 metre): the Event Plaza in front of Marina Bay Sands.
+
+Chapter 2, place 3, the last one: J fights the Light Show Demon here and finds Brii on a palm tree by the water.
+The place itself is layout.json; the shared engine draws it at night (style.night), with water wherever there is no `land`.
+Marina Bay Sands, the mall, the escalator, the terrace, the Rain Oculus and the pavilions are drawn by landmarks.js.
+Real: the shoreline, the plaza and its timber deck, the mall's front line, and where the Rain Oculus, the Louis Vuitton
+pavilion and the Apple ball stand. Changed: Marina Bay Sands is 36 m tall (really about 200 m) and stands right behind
+the mall, so it shows behind the palm; the Rain Oculus is 15 m wide (really 22 m); the palm rows stop 10 m before
+Brii's palm, to keep the fight clear. Guessed: the escalator, the terrace and the entrance.
+Map data: © OpenStreetMap contributors, ODbL. Looks: reference/ (satellite 2026, Street View 2012 and 2017).
+
+Story spots (Chapter 2, place 3), for implement-story, in metres [x, z]. She walks from east to west:
+  J's spawn [66, 8], on the waterfront walk. 56 m from the demon.
+  Heart [32, -14], "Remember that escalator?", at the foot of the escalator.
+  Heart [34, -50], "It was too high and too confusing", on the terrace, 9.6 m up, at the mall entrance.
+  Light Show Demon [10, 10], on the open plaza; 10 m around it is flat and clear.
+  Brii's palm [-38, 14], by the water. Marina Bay Sands is straight behind it on the screen, but mostly above the normal
+  view: the scene needs a wide shot (about 85 m, aimed 35 m up the screen), which story.js cannot do yet.
+  Shutter Demon [-27, 6], on the open plaza; 10 m around it is flat and clear.
+
+Called from: browser → /worlds/sg-marina-bay/ (serve the repo root) → engine/world.js runWorld
+             worlds/sg-merlion/ → the ring at the jetty
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marina Bay</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">Marina Bay<small id="hint">Loading the lights…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addPavilion } from "../sg-gardens/landmarks.js";
+import { addSands, addDeck, addMall, addEntrance, addEscalator, addTerrace, addRail, addOculus, addGarden, addCrystal, addDome } from "./landmarks.js";
+
+runWorld({ builders: { sands: addSands, deck: addDeck, mall: addMall, entrance: addEntrance, escalator: addEscalator, terrace: addTerrace,
+  rail: addRail, oculus: addOculus, garden: addGarden, crystal: addCrystal, dome: addDome, pavilion: addPavilion,
+  floor() {} } });  // floor: only the walk test uses it (the escalator's ramp and sides), nothing to draw
+</script>
+</body>
+</html>
