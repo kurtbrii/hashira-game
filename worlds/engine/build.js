@@ -8,7 +8,7 @@
  */
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { addIsland, addProps, GLOW, groundTextures, hash } from "./details.js";
+import { addIsland, addProps, GLOW, groundTextures, hash, landOutline, slab } from "./details.js";
 
 export const FLOOR = 3.2;  // metres per storey
 
@@ -40,8 +40,8 @@ export function buildWorld(scene, layout, builders = {}) {
 /**
  * Build the walk test from the same layout that drew the world, so walls and collisions always match.
  * Courts are open (walkable underneath) and buildings with `top` are floors she walks on (stairs, landings);
- * every other building, fence and house blocks.
- * Args: layout: ex: { size: [200, 170], buildings: [...], fences: [...], houses: [...] }
+ * every other building, fence and house blocks. With `land`, everything outside its shapes is water and blocks too.
+ * Args: layout: ex: { size: [200, 170], land: [{ points: [[0, 0], [9, 0], [9, 9]], color: "#a9a6a8" }], buildings: [...], fences: [...], houses: [...] }
  * Returns: walkable(x, z). ex: walkable(-40, 49) → true (the sidewalk); walkable(42, -10) → false (inside Amante)
  */
 export function makeWalkable(layout) {
@@ -52,8 +52,23 @@ export function makeWalkable(layout) {
     ...layout.houses.map(([x, z, w, d]) => ({ x, z, w, d })),
   ];
   const [W, D] = layout.size;
+  const shores = layout.land?.map(landOutline);
+  const onLand = (x, z) => !shores || shores.some((outline) => isInside(outline, x, z));
   return (x, z) => Math.abs(x) < W / 2 - 1 && Math.abs(z) < D / 2 - 1
+    && [[PAD, PAD], [PAD, -PAD], [-PAD, PAD], [-PAD, -PAD]].every(([dx, dz]) => onLand(x + dx, z + dz))
     && !rects.some((r) => Math.abs(x - r.x) < r.w / 2 + PAD && Math.abs(z - r.z) < r.d / 2 + PAD);
+}
+
+/**
+ * True when a point is inside a closed outline: a line from it toward +x crosses the sides an odd number of times.
+ * Args: outline: its corners. ex: [[0, 0], [9, 0], [9, 9]]. x, z: the point in metres. ex: 6, 2
+ * Returns: ex: true
+ */
+function isInside(outline, x, z) {
+  return outline.filter(([ax, az], i) => {
+    const [bx, bz] = outline[(i + 1) % outline.length];
+    return (az > z) !== (bz > z) && x < ax + (bx - ax) * (z - az) / (bz - az);
+  }).length % 2 === 1;
 }
 
 /**
@@ -112,12 +127,14 @@ function makeKit(textures, glow = []) {
 }
 
 /**
- * Lay the grass slab, then each flat patch (roads, paths, lawns) 2 mm higher than the last so none flicker.
+ * Lay the ground, then each flat patch (roads, paths, lawns) 2 mm higher than the last so none flicker. The ground is
+ * one grass slab over the whole map, or, with `land`, only those shapes, with stone sides down into the water.
  * Args: kit: from makeKit. layout: ex: { size: [200, 170], grass: "#9fb46a", patches: [{ x: -13, z: 54, w: 174, d: 8, color: "#5f6267" }] }
  */
 function addGround(kit, layout) {
   const [w, d] = layout.size;
-  kit.box(0, -0.5, 0, w, 1, d, layout.grass);
+  if (layout.land) layout.land.forEach((l) => kit.add(slab(landOutline(l), -2, 0), l.color));
+  else kit.box(0, -0.5, 0, w, 1, d, layout.grass);
   layout.patches.forEach((p, i) => kit.box(p.x, 0.01 + i * 0.002, p.z, p.w, 0.02, p.d, p.color));  // 2 mm a step: ~40 patches stay under paving (0.09 m)
 }
 

@@ -119,20 +119,20 @@ function pick(tech) {
   const miss = F.mist && tech.shape !== "thrust" && !F.final;
   F.mist = false; F.guard = !!tech.guard;
   const final = !miss && F.round + 1 >= F.rounds && !F.foe.flees;
-  playTechnique(tech, F.foe, { final, miss }, () => afterHit(miss));
+  playTechnique(tech, F.foe, { final, miss }, () => afterHit(miss, tech.el));
 }
 
 /**
  * After her move: count the hit, win at the count, the boss climax at one left, else the fixed talk for this hit
- * (never a random line) and the demon's turn.
- * Args: miss: the mist hid the move. ex: false
+ * (never a random line) and the demon's turn. A hit's talk is a list of steps, or one list per element.
+ * Args: miss: the mist hid the move. ex: false. el: the element of the move. ex: "fire"
  */
-function afterHit(miss) {
+function afterHit(miss, el) {
   if (!miss) F.round++;
   hits();
   if (F.round >= F.rounds) return winFight();
   if (F.foe.boss && F.round === F.rounds - 1) return climax();
-  const next = () => demonTurn(menu), talk = !miss && F.foe.talk?.[F.round];
+  const next = () => demonTurn(menu), said = !miss && F.foe.talk?.[F.round], talk = said?.[el] ?? said;
   if (talk) W.runSteps(talk, next); else next();
 }
 

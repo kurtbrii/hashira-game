@@ -1,18 +1,45 @@
 <!DOCTYPE html>
 <!--
-Placeholder for the Merlion (chapter 2, place 2), so the garden's ring does not open a missing page.
-world-create replaces this file with the real world.
+Walk around Merlion Park (Singapore) at night at real scale (1 unit = 1 metre).
 
-Called from: worlds/sg-gardens/ → the "To the Merlion" ring
+Chapter 2, place 2: where J fights the Merfang Demon beside the real Merlion, the statue they took their "AHHH" picture with.
+The place itself is layout.json; the shared engine draws it at night (style.night), with water wherever there is no `land`.
+The statue, its cub, the steps, the jetty hut, One Fullerton and Esplanade Drive are drawn by landmarks.js.
+Real: the shoreline, the statue, the platform, the bridges and One Fullerton. Changed: one tree stands about 4 m further
+south (it covered the fight), she can't walk down the water steps, and the path under Esplanade Drive is closed.
+Map data: © OpenStreetMap contributors, ODbL. Shoreline, trees and looks: reference/ (satellite 2026, Street View 2012-2019).
+
+Story spots (Chapter 2, place 2), for implement-story, in metres [x, z]. She walks from north to south:
+  J's spawn [2.7, -55], on the Jubilee Bridge, with the Merlion ahead of her. 75 m from the demon.
+  Heart [14.5, 5], "We said AHHH for the picture!", on the terrace right beside the Merlion.
+  Merfang Demon [13.8, 20], on the open terrace south of the statue; 8 m around it is flat and clear.
+  Way to Marina Bay [24.5, 27.5], at the jetty, 13 m from the demon. Building `jetty` has this door; its
+  ring shows after the Merfang falls.
+
+Called from: browser → /worlds/sg-merlion/ (serve the repo root) → engine/world.js runWorld
+             worlds/sg-gardens/ → the "To the Merlion" ring
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Merlion</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../engine/world.css">
 </head>
 <body>
-<div id="hud">The Merlion<small>This world is not built yet.</small><a href="../sg-gardens/?at=merlion">Back to the garden</a></div>
+<div id="hud">The Merlion<small id="hint">Loading the bay…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addMerlion, addCub, addSteps, addSeats, addHut, addLetters, addFullerton, addEsplanade, addLit } from "./landmarks.js";
+
+runWorld({ builders: { merlion: addMerlion, cub: addCub, steps: addSteps, seats: addSeats, hut: addHut, letters: addLetters,
+  fullerton: addFullerton, esplanade: addEsplanade, lit: addLit },
+  story: "../../story/chapters/02-singapore/sg-merlion.json" });
+</script>
 </body>
 </html>

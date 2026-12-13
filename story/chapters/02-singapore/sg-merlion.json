@@ -1,0 +1,36 @@
+{
+  "brii": "gone",
+  "foes": [
+    { "id": "merfang", "demon": "merfang", "at": [13.8, 20], "rounds": [6, 6], "talk": {
+      "2": {
+        "water": [
+          { "who": "merfang", "text": "Water against water? Cute." },
+          { "who": "j", "text": "Mine has somewhere to be." }
+        ],
+        "fire": [
+          { "who": "merfang", "text": "Fire? Against the sea? Cute." },
+          { "who": "j", "text": "Then why are you steaming?" }
+        ]
+      }
+    } }
+  ],
+  "circles": [
+    { "door": "jetty", "after": ["sg-merlion/end"] }
+  ],
+  "hearts": [
+    { "at": [14.5, 5], "text": "We said AHHH for the picture!" }
+  ],
+  "beats": [
+    { "id": "meet", "on": { "near": [13.8, 20], "r": 6 }, "steps": [
+      { "who": "merfang", "text": "Who dares come to my bay?" },
+      { "who": "j", "text": "I'm looking for Brii. Where is he?" },
+      { "who": "merfang", "text": "The one with the camera took him. I just guard the water." },
+      { "who": "j", "text": "Then you're in my way." }
+    ] },
+    { "id": "end", "on": { "win": "merfang" }, "steps": [
+      { "who": "merfang", "text": "He... went to the lights..." },
+      { "who": "j", "text": "Thanks for the tip." },
+      { "unlock": ["whirlpool"] }
+    ] }
+  ]
+}

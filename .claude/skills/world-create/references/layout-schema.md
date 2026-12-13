@@ -10,6 +10,7 @@ A full working example: `worlds/scihigh/layout.json`.
 |-----|------|---------|---------|
 | `size` | `[width, depth]` | Map extent, centred on 0. The grass slab and the walk bounds (1 m inset). Also the route grid: one cell per square metre. | `[200, 170]` |
 | `grass` | colour | The base slab colour (the land outside every patch). | `"#9fb46a"` |
+| `land` | array | Places by the water: the only ground there is, in free shapes. Everything outside them is water and blocks walking. Replaces `grass`. `points` = the outline, or with `w` the middle line of a strip (a bridge). Shapes must overlap where she walks from one to the next, and overlapping shapes need the same colour (two colours flicker). Leave a notch in the outline for a building that is not square. Needs `style` (it draws the water). | `[{ "name": "bridge", "points": [[9, -24], [5, -42]], "w": 6.4, "color": "#a9a6a8" }]` |
 | `spawn` | `[x, z]` | Where she starts. Must be walkable. Usually the sidewalk outside the main gate. | `[-40, 49]` |
 | `exit` | `{ at, to, door }` | Interiors only. An "Exit" ring at `at`; stopping on it opens `to?at=<door>`, and that world starts her at the door of building `door`. | `{ "at": [0, 4], "to": "../scihigh/", "door": "canteen" }` |
 | `patches` | array | Flat coloured rectangles on the ground: site base, roads, sidewalks, paths, lawns, courtyards. Drawn in order, each a hair above the previous one, so **list big ones first**. They never block. | see below |
@@ -49,7 +50,7 @@ Usual order: site base (the campus dirt or lawn), roads, sidewalks, gate paths a
 | `name` | yes | What the HUD shows at the door. Use the name on the real sign when there is one. |
 | `kind` | no | Which builder draws it. Default `"block"`. Engine kinds: `block`, `court`. A world adds its own through `runWorld({ builders })`. An unknown kind fails loudly at load. |
 | `x`, `z`, `w`, `d` | yes | The footprint rectangle (centre and size). This rectangle is also what blocks walking, so match the real walls, not the roof overhang. |
-| `floors` | yes for `block` and landmarks | Storeys; height = floors × 3.2 m. Also used for the tap-target box. |
+| `floors` | yes for `block` and landmarks | Storeys; height = floors × 3.2 m. Also used for the tap-target box (2 m taller); a landmark with a thin or low shape uses `0`, so it does not catch taps meant for the ground behind it. |
 | `wall` | yes for `block` | Wall colour. |
 | `roof` | yes for `block`, `court` | Roof colour. `block` draws a low gable along the long side with a 0.6 m overhang. |
 | `door` | no | `[x, z]` of the door ring: 1–2 m in front of the real entrance, on free ground. Names the building in the HUD and makes it the target of taps on it. |

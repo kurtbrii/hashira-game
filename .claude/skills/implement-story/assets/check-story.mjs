@@ -48,7 +48,12 @@ for (const [name, s] of Object.entries(scripts)) {
     (f.cutscene ?? []).forEach((st, i) => checkStep(st, `${name} foe '${f.id}' cutscene step ${i + 1}`));
     for (const [hit, steps] of Object.entries(f.talk ?? {})) {  // static fight talk: every line said before the last hit
       if (f.rounds && !(Number(hit) >= 1 && Number(hit) < f.rounds[1])) fail(`${name} foe '${f.id}' talk: hit ${hit} is not before the last hit (${f.rounds[1]})`);
-      steps.forEach((st, i) => checkStep(st, `${name} foe '${f.id}' talk after hit ${hit} step ${i + 1}`));
+      const split = !Array.isArray(steps);  // one list per element of her hit
+      for (const [el, list] of split ? ["water", "fire"].map((el) => [` (${el})`, steps[el]]) : [["", steps]]) {
+        const at = `${name} foe '${f.id}' talk after hit ${hit}${el}`;
+        if (Array.isArray(list)) list.forEach((st, i) => checkStep(st, `${at} step ${i + 1}`));
+        else fail(`${at}: needs a list of steps`);
+      }
     }
   }
   for (const h of s.hearts ?? []) {

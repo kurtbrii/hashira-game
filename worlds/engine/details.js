@@ -7,6 +7,7 @@
  * Called from: worlds/<world>/index.html → runWorld → addDetails
  *              worlds/<world>/index.html → runWorld → buildWorld → addIsland, addProps
  *              worlds/sg-gardens/landmarks.js → addHider, lightPools, addGroundShape
+ *              worlds/sg-merlion/landmarks.js → alongPath, landOutline, slab
  */
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -145,7 +146,7 @@ function propPoints({ at, from, to, step, x, z }) {
   return Array.from({ length: n + 1 }, (_, i) => [from[0] + (to[0] - from[0]) * i / n, from[1] + (to[1] - from[1]) * i / n]);
 }
 
-const PROPS = { lamp: addLamp, bench: addBench, planter: addPlanter, flowerbed: addFlowerbed, bin: addBin, paving: addPaving, bollard: addBollard, bikerack: addBikeRack, bush: addBush, autumnTree: addAutumnTree, dash: addDash, curb: addCurb, crossing: addCrossing, ground: addGroundShape, palm: addPalm };
+const PROPS = { lamp: addLamp, bench: addBench, planter: addPlanter, flowerbed: addFlowerbed, bin: addBin, paving: addPaving, bollard: addBollard, bikerack: addBikeRack, bush: addBush, autumnTree: addAutumnTree, dash: addDash, curb: addCurb, crossing: addCrossing, ground: addGroundShape, palm: addPalm, railing: addRailing };
 export const GLOW = "#ffe2a8";  // the POC lamp colour; the kit gives this one colour a glow (build.js makeKit)
 const METAL = "#3b3f44", WOOD = "#9a6a45", BRICK = "#a8473a", LEAVES = ["#4f7d3a", "#5e8f44"], AUTUMN = ["#e0902a", "#d9622b"];
 const FLOWERS = { pink: "#e48aa6", yellow: "#f2c84b", white: "#f7f1e3", violet: "#9b7bc4" };
@@ -299,6 +300,50 @@ export function addGroundShape(kit, { points, w, color, y = 0.05 }) {
   const outline = w ? pathOutline(points, w) : points;
   const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, -z)));  // rotateX(-90°) turns (x, -z) back into (x, z)
   kit.add(new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, y, 0), color);
+}
+
+/**
+ * The outline of a piece of ground: its own corners, or, with `w`, a strip that wide along its points (a bridge).
+ * Args: land: ex: { points: [[9, -24], [5, -42]], w: 6.4 }
+ * Returns: ex: [[12.1, -23.2], [8.1, -41.2], [1.9, -42.8], [5.9, -24.8]]
+ */
+export const landOutline = ({ points, w }) => w ? pathOutline(points, w) : points;
+
+/**
+ * A solid block in a free shape, such as a quay, a curved building or its roof.
+ * Args: outline: its corners seen from above. ex: [[0, 0], [9, 0], [9, 9]]. bottom, top: heights in metres. ex: -2, 0
+ * Returns: ex: ExtrudeGeometry
+ */
+export function slab(outline, bottom, top) {
+  const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, -z)));  // rotateX(-90°) turns (x, -z) back into (x, z)
+  return new THREE.ExtrudeGeometry(shape, { depth: top - bottom, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, bottom, 0);
+}
+
+/**
+ * Points spread evenly along a line with corners; every corner gets one.
+ * Args: points: ex: [[0, 0], [4, 0]]. step: the wished distance in metres. ex: 2
+ * Returns: ex: [[0, 0], [2, 0], [4, 0]]
+ */
+export function alongPath(points, step) {
+  const spread = points.slice(1).flatMap(([bx, bz], i) => {
+    const [ax, az] = points[i], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / step));
+    return Array.from({ length: n }, (_, k) => [ax + (bx - ax) * k / n, az + (bz - az) * k / n]);
+  });
+  return [...spread, points.at(-1)];
+}
+
+/**
+ * A 1.1 m steel railing along a water edge: a thick top rail, three thin ones and a post every 2 m. It does not block
+ * walking; the edge of the `land` under it does.
+ * Args: kit: the engine's shape kit. p: ex: { points: [[12.6, -25.2], [36.8, -33.8]] }
+ */
+function addRailing(kit, { points }) {
+  const STEEL = "#b9bec6";
+  for (let i = 1; i < points.length; i++) {
+    addAlong(kit, points[i - 1], points[i], 0.1, 0.08, 1.1, STEEL);
+    for (const y of [0.3, 0.55, 0.8]) addAlong(kit, points[i - 1], points[i], 0.04, 0.04, y, STEEL);
+  }
+  for (const [x, z] of alongPath(points, 2)) kit.box(x, 0.55, z, 0.1, 1.1, 0.1, METAL);
 }
 
 /**
