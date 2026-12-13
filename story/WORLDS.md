@@ -28,8 +28,7 @@ The reference for every chapter's places. One chapter = one country. Each place 
 ### 3. Thailand
 
 - Cruise (first stage, at night). Reference: `refs/thailand-cruise.png`. The player can go up and down between the decks.
-- Zoo
-- The Grand Palace (last stage, the boss fight: proposed, not decided)
+- Zoo: Safari World (last stage, by day, sunset at the end: the boss fight). It needs a capybara pond with a tree, and an elephant show.
 
 ### 4. Vietnam
 

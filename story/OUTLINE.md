@@ -38,8 +38,7 @@
 | Merlion | Sixth Form: Whirlpool | none | 5 / 3 |
 | Marina Bay | none | Fire Wheel | 5 / 4 |
 | Cruise | Seventh Form: Drop Ripple Thrust | none | 6 / 4 |
-| Zoo | none | Sunflower Thrust | 6 / 5 |
-| Grand Palace | Tenth Form: Constant Flux | none | 7 / 5 |
+| Zoo | Tenth Form: Constant Flux | Sunflower Thrust | 7 / 5 |
 | Cu Chi Tunnels | none | Fake Rainbow | 7 / 6 |
 | Mekong River | Eleventh Form: Dead Calm | Dragon Sun Halo Head Dance | 8 / 7 |
 | Shifen and Jiufen | none (she knows all) | none | 8 / 7 |
@@ -63,6 +62,8 @@
 | Supertree Demon (Gardens by the Bay) | 5 |
 | Merfang Demon (Merlion) | 6 |
 | Light Show Demon (Marina Bay) | 7 |
+| Naga Demon (Cruise) | 6 |
+| Beast Demon (Zoo) | 7 |
 | Shutter Demon, short fight at the end of a country's last stage | 2 |
 | Shutter Demon, final boss (Taiwan) | 12 |
 
@@ -205,7 +206,7 @@ The main villain of the whole game. It looks like a demon first; the photos are 
 - Each country starts the same way: J holds the clue photo, then follows Brii's scent. She says lines like "I can sniff Brii and the demon here."
 - Every stage has its own demon. The Shutter Demon fight happens only at the end of the country's last stage.
 - Each country ends almost the same way: J gets close to Brii, and they have a short, cute scene. Then the flash comes again, and the Shutter Demon takes Brii to the next country.
-- **Hanging Brii:** in every country, Brii hangs from something at the place while J fights the Shutter Demon (Singapore: a palm tree at Marina Bay). It is funny, not dark.
+- **Hanging Brii:** in every country, Brii hangs from something at the place while J fights the Shutter Demon (Singapore: a palm tree at Marina Bay; Thailand: a tree over the capybara pond at the zoo). It is funny, not dark.
   - A rope goes around his chest and arms, never his neck. He swings and kicks his legs during the fight.
   - His face is a panicked anime face: huge, uneven, bulging white eyes with red veins, tiny pupils that point different ways, a crooked open mouth with both rows of teeth, and sweat drops.
 - In Singapore, Thailand and Vietnam, the Shutter Demon does not die: the flash comes after the fight, and it takes Brii to the next country.
@@ -301,15 +302,84 @@ Every place in every chapter has hearts. They work as in School: Brii talks to J
   - J: "Then no refunds for you."
 - Fight (7 hits). No talk after hits 1, 3, 5 and 6.
   - After hit 2: Light Show Demon: "Enjoy the show... it's your last!" / J: "I've seen better shows."
-  - After hit 4: Light Show Demon: "My bulbs! My beautiful bulbs!" / J: "Lights out."
+  - After hit 4: the bulbs on its shoulders fall off. Light Show Demon: "My bulbs! My beautiful bulbs!" / J: "Lights out."
   - Hit 7: the Light Show Demon falls. Its last words: "He's... right there... look up..." / J: "Thank you."
+
+### 3. Thailand
+
+Order: Cruise (night) → Zoo (Safari World; day, sunset at the end). One demon for each place. Each demon is a twisted version of its place.
+
+New in this chapter: the Shutter Demon gets annoyed, because its stolen photos do not make J forget anything.
+
+**Start (Cruise)**
+
+- J holds the clue photo. J: "A dinner cruise... he's here."
+- J: "I can sniff Brii... and the demon. And the buffet."
+
+**Heart memories**
+
+| where | text |
+|-------|------|
+| Cruise: at the buffet, on the lower deck | "We ate so much at this buffet, we could barely stand up!" |
+| Cruise: at the rail, on the top deck | "Remember the wind up here? I thought it would blow us away." |
+| Cruise: in the open middle of the top deck | "The music played, the ship kept moving, and we just danced." |
+| Zoo: by the capybaras | "So many animals here... and we never got to feed the capybara. I'm still sad about it." |
+| Zoo: at the elephant show | "Remember the elephant that could paint? And then it danced, too!" |
+
+**End (Zoo, at sunset, after the Beast Demon falls)**
+
+1. J finds Brii hanging from a tree over the capybara pond (see "Hanging Brii"). The capybaras sit below him and stare, very calm.
+   - Brii: "J! The capybaras are judging me!"
+   - J: "You're hanging over their pond. I'd judge you too."
+   - Brii: "...Did you bring them any food?"
+2. Cute scene. The sun sets on the pond, and it goes quiet.
+   - Brii: "Next time, we feed them. You and me."
+   - J: "Next time. It's a date."
+3. The Shutter Demon steps out. Before the fight:
+   - Shutter Demon: "I took your photos. Why do you still remember?!"
+   - J: "Because I was there. You only have the paper."
+   - Shutter Demon: "Then I'll take a better one. Smile!"
+   - **Cutscene:** before it can take the photo, J performs her latest Hinokami Kagura form (here: Sunflower Thrust, which she just learned at the Zoo). It plays by itself, as in Singapore.
+4. Short fight (2 hits).
+   - After hit 1: Shutter Demon: "Watch the lens!" / J: "Watch the sword."
+   - Hit 2: a photo falls off its cloak. Shutter Demon: "Take it! It's blurry anyway!" Clue photo: a real photo of Brii and J at the Cu Chi Tunnels, Vietnam.
+5. FLASH. Brii is gone.
+
+**Cruise: the Naga Demon**
+
+- A long river serpent with dark scales and a gold crest. Its scales glow purple and pink, like the ship's lights.
+- Its body wraps around the ship, and its head rises over the top deck.
+- Attacks: River Coil, Tidal Bite.
+- J starts on the lower deck, at the dinner tables. She climbs to the top deck for the fight.
+- Before the fight:
+  - Naga: "Good evening. Table for one?"
+  - J: "Table for two. He's just late."
+  - Naga: "He isssn't coming. You are the dinner."
+  - J: "I hope you like it spicy."
+- Fight (6 hits). No talk after hits 1, 3 and 5.
+  - After hit 2: Naga: "I will pull thisss ship under!" / J: "Not before dessert."
+  - After hit 4: Naga: "Ssstop rocking the boat!" / J: "You're the one hugging it."
+  - Hit 6: the Naga falls into the river. Its last words: "He's... with the animalsss... behind the barsss..." / J: "The zoo. Enjoy your swim."
+
+**Zoo: the Beast Demon**
+
+- Several animals stitched into one: a tiger's body, an elephant's trunk, a crocodile's tail.
+- A zookeeper's cap sits on its head, and a ring of keys hangs from its neck. It is the keeper, and people are the exhibit.
+- Attacks: Pounce, Trunk Slam.
+- Before the fight:
+  - Beast: "Welcome! Please do not feed the humans."
+  - J: "Where's Brii?"
+  - Beast: "The loud one? He kept waving at the animals."
+  - J: "...Yeah, that's him."
+  - Beast: "I have an empty cage. Just your size."
+- Fight (7 hits). No talk after hits 1, 3, 5 and 6.
+  - After hit 2: Beast: "Bad human! Sit!" / J: "You first."
+  - After hit 4: Beast: "Feeding time!" / J: "Kitchen's closed."
+  - Hit 7: the Beast falls. Its last words: "He's... by the pond... with the capybaras..." / J: "Good boy."
 
 ## Open
 
-- Chapters 3–5: the story in each country.
+- Chapters 4–5: the story in each country.
 - Final chapter: after J defeats the Shutter Demon, a lot of pictures show, maybe 10, in random order. Not decided: which photos, how they show, and if they come before or after the "Untie Brii" button.
-- Thailand order: the Cruise is first (decided). Zoo second and Grand Palace last (boss fight) is a proposal, not decided.
-- Thailand demons: draft only, not decided (Cruise: Naga Demon; Zoo: Beast Demon; Grand Palace: Yaksha Demon).
 - J's name on screen: "J" or another name. (Him: Brii.)
 - The final boss (12 hits): its lines during the fight. The POC's conversation covers only the talk before it.
-- Thailand demons: their talk before and during the fight, and their hits, once the demons are decided.
