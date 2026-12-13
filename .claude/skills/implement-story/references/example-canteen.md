@@ -107,16 +107,13 @@ runWorld({ builders: { wall: addWall, kitchen: addKitchen, counter: addCounter, 
 
 ```bash
 node .claude/skills/implement-story/assets/check-story.mjs 01-school
-python3 .claude/skills/implement-story/assets/test-story.py 01-school scihigh-canteen
-python3 .claude/skills/implement-story/assets/test-story.py 01-school scihigh
-python3 .claude/skills/implement-story/assets/test-story.py 01-school scihigh "scihigh/gate,scihigh-canteen/end,scihigh-classrooms/end"
 ```
 
-Expected: `0 failures`, with warns that `amante` has no `enter` page yet and that `scihigh-classrooms/end` is in a place not built yet. Then `PASS` for each world. The last run checks that the Amante circle is the only story circle when both places are done (`circles shown:` lists only `Mayor Amben S. Amante Bldg.`; until its inside page exists, `enter` is empty and it is not listed, so this run is for after `scihigh-amante` is built).
+Expected: `0 failures`, with warns that `amante` has no `enter` page yet and that `scihigh-classrooms/end` is in a place not built yet.
 
-## Playthrough checklist (any chapter, in Chrome)
+## Playthrough checklist (for the user, not the agent)
 
-Serve the repo root (`python3 -m http.server <free port> --bind 127.0.0.1`) and open the chapter's first world with `?fresh`. Use taps only.
+The user opens the chapter's first world with `?fresh` and uses taps only.
 
 1. The first beat plays at once. Every line names the right speaker, and the text matches the outline.
 2. A tap anywhere (the canvas or the talk box) finishes the typing, and the next tap goes on. She does not walk during a line.

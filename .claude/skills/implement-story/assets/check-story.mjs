@@ -73,7 +73,7 @@ for (const [name, s] of Object.entries(scripts)) {
     if (["card", "shout", "end"].includes(key)) inOutline(st[key], at);
     if (key === "spawn" && !foes.has(st.spawn)) fail(`${at}: spawn names unknown foe '${st.spawn}'`);
     if (key === "jump" && (!foes.has(st.jump) || !Array.isArray(st.to))) fail(`${at}: jump needs a known foe and 'to'`);
-    if (key === "photo" && !Array.isArray(st.at)) fail(`${at}: photo needs 'at' (it falls a few metres away)`);
+    if (key === "photo" && "at" in st && !Array.isArray(st.at)) fail(`${at}: photo 'at' must be [x, z] (leave it out when she already holds the photo)`);
     if (key === "unlock") st.unlock.forEach((id) => formIds.has(id) ? forms.add(id) : fail(`${at}: unknown form '${id}'`));
     if (key === "photo") { if (!existsSync(st.photo)) warn(`${at}: photo ${st.photo} is not there yet`); if (st.back) inOutline(st.back, at); }
     if (key === "next" && !meta.next) warn(`${at}: 'next' with chapter.json next: null shows "To be continued"`);

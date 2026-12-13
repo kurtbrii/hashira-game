@@ -25,7 +25,10 @@ Do not touch `school/` (the POC) or `characters/`. Change `worlds/engine/` only 
 
 ## Repo rules that apply
 
-- The user's CLAUDE.md requires a **task brief before any code** and caller-first, one-function-per-step building. The brief for a world covers: the place, the frame (size, axes, origin), the building inventory, the heart landmark, open questions. Wait for "go".
+- **No tests, no game in the browser.** Do not write or run tests, use Playwright, open the game or take screenshots of it. The user plays it and sends comments. Chrome is only for measuring the real place on Google Maps (step 3), with as few screenshots as that needs.
+- **Keep token use low.** Search for the function you need and read only those lines. Never print a model `.json` file. Do not load other skills or start agents.
+- **One whole file per edit.** The user approved this for this skill, in place of CLAUDE.md's one function per edit.
+- The user's CLAUDE.md requires a **task brief before any code**. The brief for a world covers: the place, the frame (size, axes, origin), the building inventory, the heart landmark, open questions. Wait for "go".
 - Prose follows the user's plain-English style rules (short sentences, simple words).
 - Never send the user's personal details to outside services. Searching the *place's* public name on Google Maps is fine; searching the user or their partner is not.
 
@@ -113,19 +116,13 @@ Read `references/landmark-builders.md`. Build the heart building in `worlds/<slu
 
 Copy `assets/index.template.html` to `worlds/<slug>/index.html` and fill the placeholders: the title, the HUD name, the loading line, the header comment, and the `builders` import (delete the import if there are no landmarks).
 
-### 9. Verify
+### 9. Check on paper
 
-Serve the repo root (`python3 -m http.server <free port> --bind 127.0.0.1`; if the port is taken, pick another) and open `/worlds/<slug>/?test` in Chrome.
-
-1. Run `assets/verify-world.js` with the javascript tool. It checks: spawn walkable, every building inside the map and solid, no solid buildings overlapping, every door walkable and reachable from spawn. Fix every FAIL before going on.
-2. Take three screenshots with `save_to_disk`: the overview (set `window.__world.stage.view.user = 120`), the spawn view, and the heart landmark (move her there with `window.__world.mover.pos.set(x, 0, z)`). Compare the overview against the satellite crop, building by building.
-3. Tap the heart building with a real click and confirm she walks around obstacles to its door, and the HUD names it.
-4. Check the console for errors from the page (ignore errors from `chrome-extension://`).
-5. For each fight spot from step 1, move her there and take a screenshot. Confirm the fight space is clear and reachable from spawn, and that the biggest demon there would fit in the frame.
+Go over `layout.json` once against step 6 and the list at the end of `references/layout-schema.md`: the spawn and every door stand on free ground, no solid buildings overlap, and every fight spot is clear. Then stop: the user walks it.
 
 ### 10. Hand over
 
-Report what was built, what was checked, and the risks. Include the screenshot paths. Name every estimate (positions from old imagery, guessed colours, hidden buildings). Add the README line. If the user said why the place matters, save a memory note, the way `scihigh-world.md` does.
+Report what was built, the URL to play (`/worlds/<slug>/`), and the risks. Name every estimate (positions from old imagery, guessed colours, hidden buildings). Add the README line. If the user said why the place matters, save a memory note, the way `scihigh-world.md` does.
 
 ## Pitfalls we already hit
 
@@ -136,4 +133,4 @@ Report what was built, what was checked, and the risks. Include the screenshot p
 - **A roof tap lands behind the building** on the ground. The engine already sends taps on a building with a `door` to that door, so give important buildings a door.
 - **Trees on the spawn or the gate path**: a `treeRows` step can land a trunk right on them. Shift the row start.
 - **Door markers on steps**: put them at the foot of the steps.
-- **A wall between courtyard and outside with no gap** makes doors unreachable; the verify script catches it.
+- **A wall between courtyard and outside with no gap** makes doors unreachable. Look for this in step 9.

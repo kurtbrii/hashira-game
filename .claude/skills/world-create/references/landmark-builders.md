@@ -46,7 +46,7 @@ runWorld({ builders: { fountain: addFountainPlaza } });
 5. **Horizontal lines**: floor slabs, canopies, sills. These lines are what make a facade read at a distance.
 6. **The entrance**: columns, steps (each 0.15 m high and 0.35 m deep), railings (0.05 m bars), the sign.
 7. **Its own props**: the flagpole, planters, a seal, side vents: whatever is in the photo and makes it *that* building.
-8. **Compare** a screenshot of the builder against the photo, at the same angle, and fix the biggest difference first. Repeat until someone who knows the place would recognise it.
+8. **Compare** the builder's code with the photo once: is every mass, opening and prop from your list there, at the right size? The user judges the look in the game.
 
 ## Worked example: the Amante building
 

@@ -67,7 +67,7 @@ Value means lightness (squint, or turn a screenshot greyscale). Readability come
 5. **Margins are quieter**: neighbour houses and far roads stay mid-value and lower saturation.
 6. **Shadows carry colour**: keep the hemisphere ground light teal-green (`#5a8f8a`) so shadows read cool against warm sunlight; never pure grey.
 
-Greyscale check: take the zoom-120 after-screenshot, view it greyscale (in the page: `document.querySelector("canvas").style.filter = "grayscale(1)"`, then reset). The focal point and the path network should still read.
+Value check: compare the lightness of the hex colours in the sheet. The focal point and the path network should still stand out without hue.
 
 ## 4. Saturation and temperature
 

@@ -5,7 +5,7 @@ description: Art pass that turns a plain Hashira world into a finished, cozy, pl
 
 # world-add-details
 
-Dress a world built by `world-create` so it looks designed, not generated. The target look is the POC island (`school/game/index.html`, built by `school/build_school.py` and `school/export_world.py`): warm low-poly diorama, a stone-edged island floating on teal water, soft clouds, cozy props, and one clear focal point. Read those files for the reference shapes and colours; **never edit `school/`**.
+Dress a world built by `world-create` so it looks designed, not generated. The target look is the POC island (`school/game/index.html`, built by `school/build_school.py` and `school/export_world.py`): warm low-poly diorama, a stone-edged island floating on teal water, soft clouds, cozy props, and one clear focal point. Its shapes and colours are already in `worlds/engine/details.js` and `references/palette.md`, so do not read the POC files. **Never edit `school/`**.
 
 The world must stay the real place at real scale. You are adding what a designer adds to a faithful model: colour discipline, readability, and life. You are not moving buildings or changing the layout's walls.
 
@@ -25,10 +25,13 @@ At the default zoom, a screenshot of any part of the world should pass the five-
 
 ## Repo rules that apply
 
-- The user's CLAUDE.md requires a **task brief before any code** and caller-first, one-function-per-step building. The brief for an art pass covers: the audit findings, the palette sheet, the focal point, the prop plan with counts, engine changes, the performance budget. Wait for "go".
+- **No tests, no browser.** Do not write or run tests, use Playwright, open the game in a browser or take screenshots. The user looks at it and sends comments. Use a browser only if the user asks for it in this conversation.
+- **Keep token use low.** Search for the function you need and read only those lines. Never print a model `.json` file. Do not load other skills or start agents.
+- **One whole file per edit.** The user approved this for this skill, in place of CLAUDE.md's one function per edit.
+- The user's CLAUDE.md requires a **task brief before any code**. The brief for an art pass covers: the audit findings, the palette sheet, the focal point, the prop plan with counts, engine changes, the performance budget. Wait for "go".
 - Prose follows the user's plain-English style rules.
 - Props never block walking. If she must not walk through something, it is a building or a fence in the layout. This keeps `makeWalkable` and the route grid unchanged.
-- Determinism: use a position hash, never `Math.random()`, so reloads and before/after screenshots match: `const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };`
+- Determinism: use a position hash, never `Math.random()`, so every reload looks the same: `const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };`
 
 ## Where the code goes
 
@@ -44,17 +47,9 @@ At the default zoom, a screenshot of any part of the world should pass the five-
 
 ### 1. Audit (before anything changes)
 
-Serve the repo root (`python3 -m http.server <free port> --bind 127.0.0.1`) and open `/worlds/<slug>/?test`. Take **before** screenshots with `save_to_disk` at three zooms and three places, nine in total:
+Audit from the data: read the world's `layout.json` and any screenshot or comment the user gave. Include the four map edges. The margins are where a pass most often stops; the first SciHigh pass left the neighbour houses as bare boxes.
 
-| zoom (`window.__world.stage.view.user`) | what it shows |
-|------|------|
-| 12 | close-up: her scale, prop detail |
-| 26 | the default play view |
-| 120 | the overview: composition and focal point |
-
-Places: the spawn, the heart landmark's door, and the busiest open area. Then add **four edge shots at zoom 26**, one per map side (north, south, east, west, 10 m inside the edge). The margins are where a pass most often stops; the first SciHigh pass left the neighbour houses as bare boxes because no audit shot showed them. Move her with `window.__world.mover.pos.set(x, 0, z)`; wait 2 s for the camera to settle. Record `renderer.info.render.calls` and `.triangles` from `window.__world.stage.renderer`.
-
-Then go over the overview shot twice, with two fixed questions:
+Go over the layout twice, with two fixed questions:
 
 1. **Ground**: for each ground area (campus, lawns, outside grass, lots across the road), what is on it besides its colour? A plain area wider than about 15 m with no use is a finding.
 2. **Buildings**: for each building, including every neighbour house, does it have a door, windows, and something around it? A bare box is a finding.
@@ -93,24 +88,19 @@ Use `style` in `layout.json` (schema in `references/outlines-and-atmosphere.md`)
 
 ### 7. Implement
 
-Build it caller-first per the repo rules: engine pieces (first run), then `style`, then the ground pass (`patches`), then `props` area by area, starting with the focal area. After each area, reload and look at it at zoom 26. Fix before moving on: it is cheaper than a full redo at the end.
+Write any new engine piece first. Then write `style`, the ground pass (`patches`) and `props` in one edit of `layout.json`.
 
-### 8. Verify
+### 8. Check on paper
 
-1. Take the thirteen **after** screenshots (nine plus the four edges) at the same zooms and places. Compare each pair against the audit findings: every finding is fixed or explained.
-2. Run `.claude/skills/world-create/assets/verify-world.js` in the page: still 0 failures.
-3. Tap the focal building with a real click: she routes to its door and the HUD names it.
-4. Performance budget (from `renderer.info.render` at zoom 26 and 120):
-   - draw calls ≤ 2× the before value and ≤ 150;
-   - triangles ≤ 1.5 million;
-   - load time (until "Click where she should walk") ≤ 1 s more than before;
-   - smooth movement on the user's laptop (look at a dash: no stutter).
-   If over budget: merge prop colours into existing palette colours (each new colour costs a mesh and its outline), lower icosahedron detail, or space props wider at the margins.
-5. The page console shows no errors from the page (ignore `chrome-extension://`).
+1. Every audit finding is fixed or explained.
+2. `layout.json` parses, and no prop stands within 2 m of a door ring or a gate gap.
+3. Performance: reuse palette colours, because each new colour costs a mesh and its outline. If the user reports stutter, merge prop colours, lower icosahedron detail, or space props wider at the margins.
+
+Then stop: the user looks at it.
 
 ### 9. Hand over
 
-Report the audit findings and what fixed each, the palette sheet, the prop counts, the before/after numbers (draw calls, triangles, load time), and the screenshot paths in pairs. Name what you did not check (phones, slow machines) and any estimate (colours guessed without a photo).
+Report the audit findings and what fixed each, the palette sheet, the prop counts and the URL to open (`/worlds/<slug>/`). Say that frame rate and looks are not checked, and name any estimate (colours guessed without a photo).
 
 ## Taste checks (read before you call it done)
 

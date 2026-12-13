@@ -1,6 +1,6 @@
 ---
 name: characters-create-demon
-description: Make one Hashira demon game-ready from its design in story/OUTLINE.md — a Blender model in real metres beside her (POC shapes and palette, named body/head/legL/legR parts, extras like the Shutter Demon's photo cloak and third eye), exported and embedded as <slug>.json, plus its demon.js data (size, radius, fight camera, rounds, hello/banter/bye lines word for word, new blood arts with [kanji, English] names, idle extras), checked with preview renders and a headless fight in a copy of the POC. Use this whenever the user says "make the Chalk Demon", "build the Leftover Demons", "model the Shutter Demon", "add the Merfang", "create a demon", "the demon's attacks", or "/characters-create-demon". Not for placing demons in a world or wiring the story (implement-story), or for building places (world-create, world-add-details).
+description: Make one Hashira demon game-ready from its design in story/OUTLINE.md — a Blender model in real metres beside her (POC shapes and palette, named body/head/legL/legR parts, extras like the Shutter Demon's photo cloak and third eye), exported and embedded as <slug>.json, plus its demon.js data (size, radius, fight camera, rounds, hello/banter/bye lines word for word, new blood arts with [kanji, English] names, idle extras), checked with the build script and one preview render. Use this whenever the user says "make the Chalk Demon", "build the Leftover Demons", "model the Shutter Demon", "add the Merfang", "create a demon", "the demon's attacks", or "/characters-create-demon". Not for placing demons in a world or wiring the story (implement-story), or for building places (world-create, world-add-details).
 ---
 
 # characters-create-demon
@@ -20,7 +20,7 @@ characters/demons/
     build.py           the Blender script (from assets/build.template.py)
     <slug>.json        the model, .bin embedded (made by build.py; never edit by hand)
     demon.js           data, new arts, idle extras (from assets/demon.template.js)
-    preview/           front.png, side.png, game.png, fight-*.png
+    preview/           game.png
 ```
 
 Plus one line in `README.md` for `characters/demons/` (first demon only).
@@ -31,19 +31,20 @@ The slug is short, lowercase, with hyphens: `leftover`, `chalk`, `shutter`, `mer
 
 1. `story/OUTLINE.md`: Premise, Characters, and the demon's own section, word for word. Also its chapter's events, and the "Open" list at the end. This is the only source of story.
 2. `story/WORLDS.md` and the world where it fights: `worlds/<folder>/layout.json` (floor colour, room size, ceiling).
-3. `school/build_cast.py` (`build_demon`) and `school/game/index.html` (`buildThorn`, `buildMist`, `makeFoe`, `startFight`, `ARTS`, `bloodArt`, `playTechnique`, `tickFinal`). Read how the POC builds, moves and kills a demon. **Never edit `school/`.**
-4. `.claude/skills/implement-story/SKILL.md` and its `references/mechanics.md`: the field names the runtime reads and the shared `blind` helper.
-5. `.claude/skills/world-add-details/references/palette.md`: the POC palette.
-6. This skill's references, in this order: `design-template.md`, `modelling.md`, `arts-and-animation.md`. A full worked example is in `example-chalk-demon.md`.
+3. One finished demon of the nearest size class: its `build.py` and `demon.js` in `characters/demons/<slug>/`. This is the worked example. Do not read `example-chalk-demon.md`, the POC (`school/`) or other skills.
+4. `ARTS` in `worlds/engine/fight.js`: only when the demon needs a new art.
+5. This skill's references, each at its own step: `design-template.md` (step 2), `modelling.md` (step 4), `arts-and-animation.md` (step 5).
 
 ## Repo rules that apply
 
 - **Task brief first.** The user's CLAUDE.md requires a brief before any code, then a wait for "go". For a demon, the brief holds the filled design sheet, every kanji for the user to check, the files touched, done-when and every open question. End it with "Ready to implement, or do you have any questions?"
-- **Caller-first, one function per step.** Start from the real top (`characters/demons/index.js`), then `demon.js`, then `build.py`'s `build()`, then one part per step, depth-first. Calls to things that do not exist yet carry `# TODO: (what) name` in Python and `// TODO: (what) name` in JavaScript.
+- **No tests, no browser.** Do not write or run tests, use Playwright, open the game in a browser or take screenshots. The user fights the demon and sends comments. Use a browser only if the user asks for it in this conversation.
+- **Keep token use low.** Search for the function you need and read only those lines. Never print a model `.json` file. Do not load other skills or start agents.
+- **One whole file per edit.** The user approved this for this skill, in place of CLAUDE.md's one function per edit. Order: `characters/demons/index.js`, then `build.py`, then `demon.js`.
 - **Plain prose.** Short sentences, simple words, active voice (Simplified Technical English), in briefs, docstrings, `design.md` and reports.
 - **Privacy.** Never send the user's or their partner's names, photos or story to an outside service. Never put a real memory photo into a model or a texture.
 - **No invented story.** Names, lines, looks the outline describes, attacks, counts and what happens at death are story facts. If the outline does not give one, ask. Metres, colours, timings, hit counts and triangles are design numbers: propose them and mark them `proposal`.
-- **Never change `school/`.** Copy code out of it; `try-in-poc.py` patches a temporary copy.
+- **Never change `school/`.**
 
 ## Size classes
 
@@ -85,14 +86,12 @@ Write the brief (repo rules above) with the sheet in it. Wait for "go".
 Read `references/modelling.md`. In order, caller-first:
 
 1. On the first demon only: copy `assets/demon_kit.py` to `characters/demons/_kit.py`, and create `characters/demons/index.js` with the new slug.
-2. Copy `assets/demon.template.js` to `<slug>/demon.js`. Fill `id`, `name` and `model`; keep the other values as `// TODO:` lines for now.
-3. Copy `assets/build.template.py` to `<slug>/build.py`. Fill `HEIGHT` and `P` from the sheet.
-4. Write `build()` with one call per part, then each part as its own step: legs, body, head, then the extras the sheet names.
-5. Run `uv run --python 3.11 --with bpy python characters/demons/<slug>/build.py`. Fix every failure. Read the three preview PNGs and compare them with the sheet (`modelling.md` §9).
+2. Write `<slug>/build.py` from `assets/build.template.py` in one go: `HEIGHT` and `P` from the sheet, `build()` with one call per part, then the parts: legs, body, head, and the extras the sheet names.
+3. Run `uv run --python 3.11 --with bpy python characters/demons/<slug>/build.py`. Fix every failure. Read `preview/game.png` and compare it with the sheet (`modelling.md` §9). Fix everything you see in one pass, then look once more. Two looks is the limit: after that, hand over and name what is still off.
 
 ### 5. Data, arts and idle extras
 
-Read `references/arts-and-animation.md`. Fill `demon.js` from the sheet: the size fields, `tag` (the darkest main colour), `rounds`, `arts`, and the lines copied character for character (the same `...`, `—`, capitals and quotes). Then write each new art as its own step, then `animate`.
+Read `references/arts-and-animation.md`. Write `demon.js` from `assets/demon.template.js` and the sheet in one go: the size fields, `tag` (the darkest main colour), `rounds`, `arts`, the lines copied character for character (the same `...`, `—`, capitals and quotes), each new art, and `animate`.
 
 - Reuse a POC art (`lunge`, `sickles`, `thorns`, `mist`) only when the outline's attack is that thing.
 - Every art name is a `[kanji, English]` pair. A blood art starts with `["血鬼術", "Blood Demon Art"]`.
@@ -110,37 +109,30 @@ The story script decides these; the demon must support them (full table: `arts-a
 ### 7. Verify
 
 1. `build.py` prints the height, the triangle count, the materials and `headR`, all inside the sheet and the budget.
-2. The previews: right size beside her, the silhouette and signature feature read in `game.png`, eyes glow.
-3. `node --input-type=module -e "const d = (await import('./characters/demons/<slug>/demon.js')).default; console.log(Object.keys(d).join(' '))"` from the repo root. It loads, and it lists `id name model radius view headR speed tag rounds arts hello banter` (plus `bye`, `newArts`, `animate` when used).
-4. `uv run --with playwright python .claude/skills/characters-create-demon/assets/try-in-poc.py characters/demons/<slug>`. It copies the POC game to a temp folder, patches the copy to load only this demon, fights it headless in the installed Chrome, and saves `fight-size`, `fight-hello`, one `fight-art-<id>` per art, `fight-death` and `fight-bye` in `preview/`. It must print `all stages ran` and `0 errors`. Use `--at=X,Y` (POC Blender coordinates) if the demon stands in something; use `--headed` to watch.
-5. Read every screenshot: the hello tag and line, each art's banner and effect, the head in the air at death, the bye line.
-6. `shasum school/game/*` before you start and after you finish: no change.
+2. `node --input-type=module -e "const d = (await import('./characters/demons/<slug>/demon.js')).default; console.log(Object.keys(d).join(' '))"` from the repo root. It loads, and it lists `id name model radius view headR speed tag rounds arts hello banter` (plus `bye`, `newArts`, `animate` when used).
 
 ### 8. Hand over
 
-Report: the sheet's final numbers (measured column filled), the files, the build and try-in-poc output, the screenshot paths, the kanji for the user to check, and the open questions. Add the README line on the first demon.
+Report: the sheet's final numbers (measured column filled), the files, the build output, the path of `game.png`, the kanji for the user to check, and the open questions. Add the README line on the first demon.
 
 ## Done when
 
 - [ ] `design.md` has every row filled with a source; every `proposal` was in the brief.
 - [ ] `build.py` runs clean: every named part present, height within 10 %, triangles and materials inside the class budget.
 - [ ] `<slug>.json` exists, and no `.gltf` or `.bin` is left.
-- [ ] The previews show the right size beside her and the signature feature.
+- [ ] `game.png` shows the right size beside her and the signature feature, or the report names what is off.
 - [ ] `demon.js` loads; every line is word for word in OUTLINE.md; every attack is from the outline; every art has `[kanji, English]` names.
 - [ ] `index.js` lists the demon.
-- [ ] `try-in-poc.py` prints `all stages ran` and `0 errors`.
 - [ ] Nothing in `school/` changed.
 
 ## Pitfalls
 
 - **`mathutils` loads only after `bpy`.** `from _kit import *` already gives `Vector`. Do not add `from mathutils import Vector` to `build.py`.
 - **`build_cast.py` cannot be imported.** It rebuilds the whole cast and writes to `/home/claude/...` when it loads. Use the kit.
-- **The head takes too much or too little.** Everything above the neck goes in `head`; anything that should stay on the body (a lanyard, a collar, the cloak) goes in `body`. Look at `fight-death.png`.
+- **The head takes too much or too little.** Everything above the neck goes in `head`; anything that should stay on the body (a lanyard, a collar, the cloak) goes in `body`.
 - **A bent demon fails the height check.** `HEIGHT` is the bent height. The sheet gives both.
-- **Headless WebGL is slow without a GPU.** SwiftShader ran the POC at about 1 fps here, and every wait timed out. `try-in-poc.py` uses the installed Chrome (about 60 fps).
-- **A try-in-poc patch is not found.** The POC page changed. The script stops on purpose. Update the patch text in the script; never edit `school/`.
 - **Shared materials.** Every copy of a demon shares its materials. Clone a material before you change one copy's glow.
 - **`animate` moves the flying head.** Touch `f.head` only while `f.head.parent === f.obj`.
 - **Text is heavy.** Each mesh letter costs 100–300 triangles. Use a few short words.
 - **Big demons and fixed POC distances.** The POC lands her 2.4 m past the demon and coils dragons at 1.3 m around it. With a `radius` over about 1.6, the slashes pass through the body. Keep the boss's ground radius at 1.6 or less, and say so in the brief.
-- **Duplicate names.** Blender renames a second `head` to `head.001`, and the game cannot find it. `check()` and `try-in-poc.py` both fail on a missing name.
+- **Duplicate names.** Blender renames a second `head` to `head.001`, and the game cannot find it. `check()` fails on a missing name.

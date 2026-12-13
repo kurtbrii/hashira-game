@@ -23,21 +23,23 @@ worlds/<world-folder>/index.html  one change: runWorld({ ..., story: "../../stor
 
 The script schema, with examples, is in `references/script-schema.md`. Start new files from `assets/chapter.template.json` and `assets/world-script.template.json`. A full worked example (School → Canteen) is in `references/example-canteen.md`.
 
-On the first run only, the story runtime does not exist yet. You port it from the POC into `worlds/engine/story.js`, `fight.js` and `story.css` (see `references/runtime.md`). That is its own task with its own brief, before any chapter.
+The story runtime is already built: `worlds/engine/story.js`, `fight.js` and `story.css`. `references/runtime.md` is the old plan for porting it from the POC. Do not read it.
 
 ## Inputs (read before the brief)
 
 1. `story/OUTLINE.md`: read **only** Premise, Characters, Forms, and the section of your chapter. This is the only source of story. A line, a name or an event that is not in it does not go in the game.
 2. `story/WORLDS.md`: the places of your chapter and which world folder each one is.
 3. `worlds/<world>/layout.json` for each world of the chapter: `spawn`, the building ids with `door` and `enter`, the interiors' `exit`.
-4. The demons from `characters-create-demon`: `characters/demons/<slug>/demon.js`, listed in `characters/demons/index.js`. Each gives `id`, `name`, the model, `hello`, `banter`, `bye` (last words), `arts` and `newArts`, `rounds`, `radius`, `speed`, `tag` and `view`. Read its SKILL.md. Do not redo any of it here: a script only places a demon and may override `rounds`.
-5. `school/game/index.html`: the POC. Read it once in full so you know `show`, `advance`, `say`, `startFight`, `menu`, `pick`, `afterHit`, `winFight`, `playScene` and `SCENE`. **Never edit anything in `school/`.**
+4. The demons from `characters-create-demon`: `characters/demons/<slug>/demon.js`, listed in `characters/demons/index.js`. Each gives `id`, `name`, the model, `hello`, `banter`, `bye` (last words), `arts` and `newArts`, `rounds`, `radius`, `speed`, `tag` and `view`. Do not read that skill, and do not redo any of it here: a script only places a demon and may override `rounds`.
+5. `worlds/engine/story.js` and `fight.js`: only when the chapter needs a NEW mechanic, and only the functions it touches. Do not read the POC (`school/game/index.html`); its code is already in these two files.
 6. `story/chapters/<previous>/` if it exists: its `chapter.json` and its unlock steps give your chapter's `startForms`.
 
 ## Repo rules that apply
 
 - **Task brief first.** The user's CLAUDE.md requires a brief before any code, then wait for "go". The brief for a chapter has: the beat table (below), the circles and their order, the foes and where they stand, the forms at the start and every unlock, the NEW mechanics this chapter needs, the files touched, done-when, and every open question.
-- **Caller-first, one function per step.** Start from `runWorld` and go down. Use `# TODO:`-style comments (`// TODO: (what) function_name`) on calls to functions that do not exist yet.
+- **No tests, no browser.** Do not write or run tests, use Playwright, open the game in a browser or take screenshots. The user plays it and sends comments. Use a browser only if the user asks for it in this conversation.
+- **Keep token use low.** Search for the function you need and read only those lines. Never print a model `.json` file. Do not load other skills or start agents.
+- **One whole file per edit.** The user approved this for this skill, in place of CLAUDE.md's one function per edit. Plan caller-first, then write all of a file's changes in one edit.
 - **Plain prose.** Short sentences, simple words, active voice (Simplified Technical English). This applies to docstrings, briefs and reports.
 - **Privacy.** Never send the user's or their partner's names, photos or story to an outside service. Memory photos stay on disk.
 - **No invented story.** If the outline does not say who speaks a line, what a demon says, how many forms she gets or where a photo was taken, ask. Placement in metres and timing in seconds are yours to pick; words and events are not.
@@ -87,19 +89,16 @@ Copy every line from OUTLINE.md character for character: the same `...`, `—`, 
 ### 6. Check
 
 1. `node .claude/skills/implement-story/assets/check-story.mjs <NN>-<slug>` from the repo root. It checks step shapes, ids, forms, circle doors and photos, and that **every spoken line is word for word in OUTLINE.md**. Fix every FAIL. A `warn` for a photo the user has not added yet is fine; name it in the report.
-2. `python3 .claude/skills/implement-story/assets/test-story.py <NN>-<slug> <world-folder>` for each world. It plays the world headless with real taps and prints PASS when every beat is done. For a world that needs earlier progress, pass it: `... 01-school scihigh "scihigh/gate,scihigh-canteen/end"`. It needs Playwright (`pip install playwright && playwright install chromium`). `testsrv/test2.py` is the older POC test; its `/home/claude` paths do not run on this machine.
-3. Play the chapter once in Chrome with the checklist in `references/example-canteen.md` ("Playthrough checklist").
+2. Read your own diff once for softlocks (see Pitfalls). Then stop: the user plays it.
 
 ### 7. Hand over
 
-Report: the beats built, the NEW mechanics added, the check and test output, the screenshots, the photos still missing, and the open questions. Update `README.md` with one line for the chapter folder.
+Report: the beats built, the NEW mechanics added, the check output, the URL to play (`/worlds/<world>/?fresh`), the photos still missing, and the open questions. Update `README.md` with one line for the chapter folder.
 
 ## Done when
 
 - Every event of the chapter section maps to a beat, a circle, a foe or a step, and the brief's table shows which.
 - `check-story.mjs` prints `0 failures`.
-- `test-story.py` prints PASS for every world of the chapter, with no page errors.
-- The playthrough checklist passes in Chrome: from the first world's spawn to the chapter's last step, taps only.
 - The next chapter's `startForms` equal this chapter's start forms plus all its unlocks (the check script tests it when the next folder exists).
 - Nothing in `school/` changed.
 

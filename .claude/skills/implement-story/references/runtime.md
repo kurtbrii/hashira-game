@@ -26,8 +26,8 @@ The worlds in `worlds/` can only walk. Talk, fights and cutscenes live only in t
 | `CONFIG.foes`, `makeFoe`, the foe loop (`d < 2.2 && armed`) | `story.js` | bodies and data from `characters/demons/index.js`, whose shape is `export default { <slug>: demon }` (load each `model` with `GLTFLoader().parseAsync`, as `loadHero` does); 2.2 becomes `radius + 1.2` (plus 1.2 more for a group foe, whose bodies stand on a 1.2 m circle); the re-arm check `d > 3.5` becomes `d > radius + 2.5`; add `hidden`, `rush`, `count`, `fight`; run each demon's `animate(f, t, dt, g)` while alive; `#who.<id>` takes its `tag` colour |
 | `F`, `startFight`, `bossFight`, `menu`, `pick`, `afterHit`, `winFight`, `hits`, `moveList` | `fight.js` | moves = unlocked forms; `flees` / `drops`; no exit, she cannot lose |
 | test panel (`#panel`, `autoPick`) | `fight.js` | only with `?test`; `__story.auto = true` turns on auto-pick for tests |
-| `bloodArt`, `demonTurn`, `ARTS`, `hurt`, `CONFIG.bloodArts` | `fight.js` | keep the POC four as the base table; add each demon's `newArts` the way `characters-create-demon`'s `assets/try-in-poc.py` does (its `REGISTER` patch): `ARTS[id] = { dur, tick: (t, k) => a.tick(t, k, g) }`, with the same helpers object `g`, plus `g.blind` |
-| `playTechnique`, `SHAPES`, `STYLE`, `coil`, `along`, `across`, `impact`, `tickTech`, `tickFinal`, `ghost`, `bannerAt`, `bannerOff` | `fight.js` | `pos` → `mover.pos`; `ground(x, z)` → `walkable(x, z) ? heightAt(x, z) : null`; `me` → Brii. Replace the POC's fixed sizes with the demon's own, as `characters-create-demon`'s `assets/try-in-poc.py` `PATCHES` do: the fight zoom `V.override = 7.5` → `foe.view`; the strike close-up `V.override = 6` → `0.8 × foe.view`; the head rest `+ 0.25` in `tickFinal` → `foe.headR`; a lunge's `reach` stops at `foe.radius`, not 1.0 m |
+| `bloodArt`, `demonTurn`, `ARTS`, `hurt`, `CONFIG.bloodArts` | `fight.js` | keep the POC four as the base table; add each demon's `newArts`: `ARTS[id] = { dur, tick: (t, k) => a.tick(t, k, g) }`, with the same helpers object `g`, plus `g.blind` |
+| `playTechnique`, `SHAPES`, `STYLE`, `coil`, `along`, `across`, `impact`, `tickTech`, `tickFinal`, `ghost`, `bannerAt`, `bannerOff` | `fight.js` | `pos` → `mover.pos`; `ground(x, z)` → `walkable(x, z) ? heightAt(x, z) : null`; `me` → Brii. Replace the POC's fixed sizes with the demon's own: the fight zoom `V.override = 7.5` → `foe.view`; the strike close-up `V.override = 6` → `0.8 × foe.view`; the head rest `+ 0.25` in `tickFinal` → `foe.headR`; a lunge's `reach` stops at `foe.radius`, not 1.0 m |
 | `climax`, `CONFIG.cutscene`, `CONFIG.finalForm` | `fight.js` | cutscene from the foe's `cutscene`; final form from `game.json` |
 | `spawn`, `tickFx`, `rnd`, `animLegs`, `step` | `fight.js` (export the ones `story.js` needs) | |
 | `finish`, `#end` | `story.js` `STEPS.end` | text from the step |
@@ -41,7 +41,7 @@ Keep them small. Each is one call or one check.
 2. **`play.js` tap.** In `runWorld`'s `onTap`, call `story.tap()` first. When it returns true (a line, a photo or a menu took the tap), do not walk.
 3. **`play.js` `startLoop`.** Each frame: `const dt = rdt * story.timeScale`; skip `mover.update` while `story.busy` (talk, fight, scene); call `story.update(rdt, dt)`; let `story.camera()` return `{ focus, zoom }` or `null`, and use it in `followCamera` the way the POC used `focus` and `V.override`. Apply `story.shake` to the camera centre like the POC.
 4. **Doors.** No engine change. Story hides circles by setting `ring.visible` and `enter` on the `doors` entries (see `mechanics.md`). The Exit ring is the entry named `"Exit"`; hide it until every beat of the script is done.
-5. **`?test`.** Expose `window.__story = { ready, state, busy, progress, forms, foes, k, auto, tap }`. `state` is one of `"walk"`, `"talk"`, `"fight"`, `"scene"`, `"photo"`, `"end"`. Each foe has at least `id`, `pos`, `alive` (false while hidden) and `fight`. `assets/test-story.py` reads exactly these.
+5. **`?test`.** Expose `window.__story = { ready, state, busy, progress, forms, foes, k, auto, tap }`. `state` is one of `"walk"`, `"talk"`, `"fight"`, `"scene"`, `"photo"`, `"end"`. Each foe has at least `id`, `pos`, `alive` (false while hidden) and `fight`.
 
 ## Scale check
 
@@ -50,5 +50,4 @@ The POC island and the worlds both use her model at 0.85 and the same camera ang
 ## Done when (runtime task)
 
 - `worlds/scihigh/?test` still walks and opens doors exactly as before when the page has no `story` option.
-- A throwaway chapter `story/chapters/00-test/` (a `chapter.json` and a `scihigh.json` with two lines, one foe and one `on: { win }` beat) plays through `test-story.py scihigh` with PASS. Delete the folder after.
 - Nothing in `school/` changed: run `shasum school/game/*` before you start and after you finish, and compare.

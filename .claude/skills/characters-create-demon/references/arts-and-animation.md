@@ -21,7 +21,7 @@ How a demon moves and attacks. Most motion is the engine's (the POC code, ported
 | head off, arc, bounce at `headR` | engine | `impact`, `tickFinal` |
 | body and head fade to ash (1.5 s) | engine | `tickFinal` |
 | new attacks | `demon.js` `newArts` | runs inside `bloodArt` like `ARTS` |
-| idle extras, a flinch, a walk with no legs | `demon.js` `animate` | runs once a frame in the foe loop (try-in-poc's patch) |
+| idle extras, a flinch, a walk with no legs | `demon.js` `animate` | runs once a frame in the foe loop |
 
 ## 2. The five motions
 

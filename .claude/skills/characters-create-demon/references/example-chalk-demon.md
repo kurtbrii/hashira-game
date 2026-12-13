@@ -116,7 +116,7 @@ No `lunge`: the outline lists three attacks, and an attack is a story fact.
 
 ## 4. The brief (short form)
 
-Follows the user's CLAUDE.md brief sections. "What it's for": the Classroom Wing fight needs its demon. "Where the data comes from": OUTLINE.md (quoted above), the world's layout, the POC shapes. "Example": the preview PNGs expected (front, side, game) and one fight shot. "Terms": `part()`, `headR`, `newArts`, `g.blind`. "How": design sheet → model → data → arts → try in the POC copy. "Data flow" below. "Files touched" below. "Done when": the SKILL.md list. "Open questions": the list above. End with "Ready to implement, or do you have any questions?" and wait.
+Follows the user's CLAUDE.md brief sections. "What it's for": the Classroom Wing fight needs its demon. "Where the data comes from": OUTLINE.md (quoted above), the world's layout, the POC shapes. "Example": the preview expected (`game.png`). "Terms": `part()`, `headR`, `newArts`, `g.blind`. "How": design sheet → model → data → arts. "Data flow" below. "Files touched" below. "Done when": the SKILL.md list. "Open questions": the list above. End with "Ready to implement, or do you have any questions?" and wait.
 
 Data flow:
 
@@ -127,7 +127,7 @@ story/OUTLINE.md (Chalk Demon)
   → chalk.json (embed.py)            the model the game loads
   → demon.js                         data + newArts + animate
   → characters/demons/index.js       { chalk }
-  → story runtime / try-in-poc.py    the fight
+  → story runtime                    the fight
 ```
 
 ## 5. The files
@@ -139,7 +139,7 @@ characters/demons/chalk/design.md  the sheet above
 characters/demons/chalk/build.py   from assets/build.template.py
 characters/demons/chalk/chalk.json made by build.py
 characters/demons/chalk/demon.js   from assets/demon.template.js
-characters/demons/chalk/preview/   front, side, game, fight-*.png
+characters/demons/chalk/preview/   game.png
 ```
 
 `characters/demons/index.js`:
@@ -283,20 +283,10 @@ export default {
 
 ```bash
 uv run --python 3.11 --with bpy python characters/demons/chalk/build.py
-uv run --with playwright python .claude/skills/characters-create-demon/assets/try-in-poc.py characters/demons/chalk
 ```
 
-Expected from `build.py`: `height 2.8x m (1.8x × her 1.54 m), <n> triangles, 9 materials, headR 0.3x m`, then `embedded chalk` and three preview paths. Put the printed `headR` into `demon.js`.
+Expected from `build.py`: `height 2.8x m (1.8x × her 1.54 m), <n> triangles, 9 materials, headR 0.3x m`, then `embedded chalk` and the preview path. Put the printed `headR` into `demon.js`.
 
-Expected from `try-in-poc.py`: `saved fight-size.png`, `fight-hello.png`, `fight-art-needles.png`, `fight-art-dust.png`, `fight-art-screech.png`, `fight-death.png`, `fight-bye.png`, then `all stages ran` and `0 errors`.
-
-Look at each picture:
-
-1. `preview/game.png`: bent, thin, taller than her by about 1.8 ×; the red rings and the chalk fingers read at this angle.
-2. `fight-size.png`: it fits the frame next to her at the POC camera.
-3. `fight-hello.png`: the talk box tag says "Chalk Demon" in navy; the line is word for word.
-4. `fight-art-dust.png`: the screen is white (the blind).
-5. `fight-death.png`: the head is in the air; the body turns to ash; nothing of the head stays on the body.
-6. `fight-bye.png`: the last words show after the ash.
+Look at `preview/game.png`: bent, thin, taller than her by about 1.8 ×; the red rings and the chalk fingers read at this angle.
 
 Then update the design sheet's "measured" column, add one README line for `characters/demons/`, and hand over.

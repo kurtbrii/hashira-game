@@ -1,6 +1,6 @@
 # Modelling a demon in Blender
 
-How to turn a design sheet into `<slug>.json`: the frame, the kit, the named parts, the palette, the budget and the export. The reference shapes are in `school/build_cast.py` (`build_demon`, the POC oni) and in `school/game/index.html` (`buildThorn`, `buildMist`). Read both before the first part. **Never edit `school/`.**
+How to turn a design sheet into `<slug>.json`: the frame, the kit, the named parts, the palette, the budget and the export. For reference shapes, read the `build.py` of one finished demon in `characters/demons/`. **Never edit `school/`.**
 
 ## Contents
 1. Frame and scale
@@ -32,7 +32,7 @@ How to turn a design sheet into `<slug>.json`: the frame, the kit, the named par
 | `with part(name, pivot):` | every shape made inside becomes one object called `name`, origin at `pivot` |
 | `check(required, HEIGHT)` | fails on a missing part or a height more than 10 % off; prints triangles, materials and `headR` |
 | `export(path)` | `.gltf` + `.bin`, then `school/embed.py` makes `<slug>.json` and removes both |
-| `render_previews(dir)` | `front.png`, `side.png`, `game.png` with her standing beside it |
+| `render_previews(dir)` | `game.png`, with her standing beside it |
 
 `from _kit import *` also gives `bpy`, `math`, `os` and `Vector`. Do not import `mathutils` yourself: it only loads after `bpy`.
 
@@ -51,7 +51,7 @@ The game finds parts by name. Each part is one joined object; its origin is the 
 
 - The neck height matters: the slash aims at the `head` origin (`playTechnique` reads its world height).
 - Anything that should stay with the body when the head flies (a lanyard, a collar, a cloak) is in `body`, not `head`.
-- No legs (Merfang stands on its tail, the Supertree crawls on roots): leave `legL` and `legR` out. `try-in-poc.py` prints a note, and `animate` must show the walk (see `arts-and-animation.md`).
+- No legs (Merfang stands on its tail, the Supertree crawls on roots): leave `legL` and `legR` out. `animate` must show the walk (see `arts-and-animation.md`).
 - A part inside another part (the Shutter Demon's `eye3` flies off with the head): make it first with its own `part()`, then parent it, so the head's `part()` does not swallow it:
   ```python
   eye3.parent = head; eye3.matrix_parent_inverse = head.matrix_world.inverted()
@@ -117,7 +117,7 @@ Characters have no ink outlines. The world's outline pass (`worlds/engine/detail
 
 1. `check([...every part name...], HEIGHT)`. Copy the printed `headR` into `demon.js`.
 2. `export(<folder>/<slug>.gltf)`. The host serves no `.glb` or `.bin`, so `school/embed.py` puts the buffer into `<slug>.json`. Only the `.json` stays.
-3. `render_previews(<folder>/preview)`. Read the three PNGs. Her model stands to its left at her real height. Check:
+3. `render_previews(<folder>/preview)`. Read `game.png`. Her model stands to its left at her real height. Check:
    - the silhouette matches the sheet's one line;
    - the height next to her matches the sheet's ratio;
    - the signature feature reads in `game.png` (the game camera angle);

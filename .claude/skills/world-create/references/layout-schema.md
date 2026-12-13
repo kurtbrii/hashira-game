@@ -78,7 +78,7 @@ A thin rectangle: `d: 0.3` for a fence running along x, `w: 0.3` for one along z
 
 ## Checks a good layout passes
 
-`assets/verify-world.js` checks the machine-checkable parts. You check the rest against the satellite crop:
+Check the layout against the satellite crop:
 
 - Every roof on the satellite has a building; every building has a roof on the satellite (or a reason, like newer Street View).
 - Sizes match the scale bar within about 1 m; floor counts match Street View.

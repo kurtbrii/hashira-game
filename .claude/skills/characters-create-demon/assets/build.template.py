@@ -1,10 +1,10 @@
-"""Build the {{NAME}} in Blender: the model in metres, the glTF export, and preview renders beside her.
+"""Build the {{NAME}} in Blender: the model in metres, the glTF export, and a preview render beside her.
 
 {{WHY: which chapter and place; story/OUTLINE.md → {{SECTION}}; design sheet: design.md.}}
 Blender's front is -Y and up is +Z; the export turns that into the game's +z front and +y up.
 
 Called from: shell → uv run --python 3.11 --with bpy python characters/demons/{{SLUG}}/build.py
-  → {{SLUG}}.json (via school/embed.py) and preview/front.png, side.png, game.png
+  → {{SLUG}}.json (via school/embed.py) and preview/game.png
 """
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
