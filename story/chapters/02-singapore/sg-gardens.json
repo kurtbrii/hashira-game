@@ -1,0 +1,39 @@
+{
+  "brii": "gone",
+  "foes": [
+    { "id": "supertree", "demon": "supertree", "at": [-10, 4], "rounds": [5, 5], "talk": {
+      "1": [
+        { "who": "supertree", "text": "Stay a while... forever, in my roots!" },
+        { "who": "j", "text": "I have a date to finish." }
+      ],
+      "3": [
+        { "who": "supertree", "text": "My thorns never let go!" },
+        { "who": "j", "text": "Neither do I." }
+      ],
+      "4": [
+        { "who": "supertree", "text": "He's... with the lion... the one that spits water..." },
+        { "who": "j", "text": "The Merlion. Got it." }
+      ]
+    } }
+  ],
+  "hearts": [
+    { "at": [20, -9], "text": "I remember watching the light show here with you. All the trees lit up at once, and we just kept looking up." },
+    { "at": [-4, -4], "text": "We took our picture right here, under the big purple tree." }
+  ],
+  "beats": [
+    { "id": "arrival", "on": "start", "steps": [
+      { "photo": "story/photos/clues/by_the_bay.jpg", "back": "Catch me, Hashira." },
+      { "who": "j", "text": "Gardens by the Bay... he's here." },
+      { "who": "j", "text": "I can sniff Brii... and the demon." }
+    ] },
+    { "id": "meet", "on": { "near": [-10, 4], "r": 6 }, "after": ["sg-gardens/arrival"], "steps": [
+      { "who": "supertree", "text": "Shh... the garden is sleeping." },
+      { "who": "j", "text": "Then wake up. I want Brii back." },
+      { "who": "supertree", "text": "He's close. You'll never reach him." },
+      { "who": "j", "text": "Watch me." }
+    ] },
+    { "id": "end", "on": { "win": "supertree" }, "steps": [
+      { "unlock": ["raging-sun"] }
+    ] }
+  ]
+}

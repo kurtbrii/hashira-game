@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+Walk around the Supertree Grove of Gardens by the Bay (Singapore) at night (1 unit = 1 metre).
+
+Chapter 2, place 1: the world where J meets the Supertree Demon, and where they took their photo under the big purple tree.
+The place itself is layout.json; the shared engine draws it at night (style.night). The trees, the Skyway, Marina Bay
+Sands and the pavilions are drawn by landmarks.js.
+Real: the positions of the trees, paths, Skyway and food hall. Made smaller: the Supertrees and the Skyway are half as
+high as the real ones, and Marina Bay Sands is a small backdrop at the west edge, much nearer than the real one.
+Map data: © OpenStreetMap contributors, ODbL (reference/osm-supertree-grove.json, trimmed).
+
+Story spots (Chapter 2, place 1), for implement-story, in metres [x, z]. She walks from east to west:
+  J's spawn [56, -10], on the ring path of the east Supertree; she comes from the Visitor Centre side. 67 m from the demon.
+  Heart 1 [20, -9], "in the open middle of the grove", on the paving between the first trees and the tall one.
+  Heart 2 [-4, -4], "under the tall Supertree", on the paving at its foot, under its canopy.
+  Supertree Demon [-10, 4], on the open paving 17 m south-west of the tall Supertree; 8 m around it is flat and clear.
+  Exit to the Merlion [-94, -34], on the west path at the edge of the map, beside Marina Bay Sands. No door ring yet.
+
+Called from: browser → /worlds/sg-gardens/ (serve the repo root) → engine/world.js runWorld
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gardens by the Bay</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">Gardens by the Bay<small id="hint">Loading the garden…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addSupertree, addSkyway, addSands, addPavilion } from "./landmarks.js";
+
+runWorld({ builders: { supertree: addSupertree, skyway: addSkyway, sands: addSands, pavilion: addPavilion },
+  story: "../../story/chapters/02-singapore/sg-gardens.json" });
+</script>
+</body>
+</html>
