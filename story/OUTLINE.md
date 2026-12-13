@@ -37,9 +37,9 @@
 | Gardens by the Bay | none | Raging Sun | 4 / 3 |
 | Merlion | Sixth Form: Whirlpool | none | 5 / 3 |
 | Marina Bay | none | Fire Wheel | 5 / 4 |
-| Grand Palace | Seventh Form: Drop Ripple Thrust | none | 6 / 4 |
+| Cruise | Seventh Form: Drop Ripple Thrust | none | 6 / 4 |
 | Zoo | none | Sunflower Thrust | 6 / 5 |
-| Cruise | Tenth Form: Constant Flux | none | 7 / 5 |
+| Grand Palace | Tenth Form: Constant Flux | none | 7 / 5 |
 | Cu Chi Tunnels | none | Fake Rainbow | 7 / 6 |
 | Mekong River | Eleventh Form: Dead Calm | Dragon Sun Halo Head Dance | 8 / 7 |
 | Shifen and Jiufen | none (she knows all) | none | 8 / 7 |
@@ -256,7 +256,7 @@ Every place in every chapter has hearts. They work as in School: Brii talks to J
 4. Short fight (2 hits).
    - After hit 1: Shutter Demon: "Careful! You'll ruin my collection!" / J: "That's the plan."
    - Hit 2: a photo falls off its cloak. Shutter Demon: "Keep that one. I have more." Memory photo: a real photo of Brii and J at Marina Bay.
-5. FLASH. Brii is gone. Clue photo: a real photo of Brii and J at the Grand Palace.
+5. FLASH. Brii is gone. Clue photo: a real photo of Brii and J on the cruise in Thailand (the first stage of chapter 3).
 
 **Gardens by the Bay: the Supertree Demon**
 
@@ -311,7 +311,8 @@ Every place in every chapter has hearts. They work as in School: Brii talks to J
 
 - Chapters 3–5: the story in each country.
 - Final chapter: after J defeats the Shutter Demon, a lot of pictures show, maybe 10, in random order. Not decided: which photos, how they show, and if they come before or after the "Untie Brii" button.
-- Thailand demons: draft only, not decided (Grand Palace: Yaksha Demon; Zoo: Beast Demon; Cruise: Naga Demon).
+- Thailand order: the Cruise is first (decided). Zoo second and Grand Palace last (boss fight) is a proposal, not decided.
+- Thailand demons: draft only, not decided (Cruise: Naga Demon; Zoo: Beast Demon; Grand Palace: Yaksha Demon).
 - J's name on screen: "J" or another name. (Him: Brii.)
 - The final boss (12 hits): its lines during the fight. The POC's conversation covers only the talk before it.
 - Thailand demons: their talk before and during the fight, and their hits, once the demons are decided.

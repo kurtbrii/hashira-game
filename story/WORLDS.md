@@ -27,9 +27,9 @@ The reference for every chapter's places. One chapter = one country. Each place 
 
 ### 3. Thailand
 
-- The Grand Palace
+- Cruise (first stage, at night). Reference: `refs/thailand-cruise.png`. The player can go up and down between the decks.
 - Zoo
-- Cruise. Reference: `refs/thailand-cruise.png`. The player can go up and down between the decks.
+- The Grand Palace (last stage, the boss fight: proposed, not decided)
 
 ### 4. Vietnam
 
