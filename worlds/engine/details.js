@@ -6,6 +6,7 @@
  *
  * Called from: worlds/<world>/index.html → runWorld → addDetails
  *              worlds/<world>/index.html → runWorld → buildWorld → addIsland, addProps
+ *              worlds/sg-gardens/landmarks.js → addHider, lightPools, addGroundShape
  */
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -21,17 +22,22 @@ export const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 4
  * Add the atmosphere and outlines that `layout.style` asks for, after the world is drawn.
  * Args: stage: from makeStage. ex: { scene, camera, view }
  *       layout: the parsed layout.json. ex: { size: [200, 170], style: { sky: "#4a9792", clouds: 9, haze: 0.75 } }
+ *       (style.night: true makes it night, see addNight)
  * Returns: what the frame loop calls each frame. ex: { update(dt, pos) {} }
  */
 export function addDetails(stage, layout) {
   const style = layout.style;
   if (!style) return { update() {} };
   addSky(stage.scene, style);
+  const lantern = style.night ? addNight(stage, layout.props) : null;
   const clouds = addClouds(stage.scene, layout.size, style.clouds ?? 9);
   const lines = addOutlines(stage.scene, style.outline);
+  const hiders = stage.scene.children.filter((o) => o.userData.hider);
   return {
     update(dt, pos) {
       driftClouds(clouds, dt, pos, stage.camera, layout.size);
+      fadeHiders(hiders, pos, stage.camera);
+      lantern?.position.set(pos.x + 1.6, pos.y + 4, pos.z + 2);  // between her and the camera, so it lights the side we see
       lines.opacity = lines.userData.base * THREE.MathUtils.clamp((90 - stage.view.cur) / 60, 0.25, 1);  // full at zoom ≤ 30, 25 % at 75+
     },
   };
@@ -63,15 +69,17 @@ const GROUND = {
   dirt: { blotches: 24, marks: 700, mark: [4, 3], tone: 0.26 },
   concrete: { blotches: 14, marks: 1600, mark: [2, 2], tone: 0.14 },
   asphalt: { blotches: 12, marks: 2400, mark: [2, 2], tone: 0.26 },
+  slabs: { blotches: 14, marks: 1200, mark: [2, 2], tone: 0.2, stones: 6 },
 };
 
 /**
  * Paint one tiling ground tile in greys just under white: soft light and dark blotches (drawn 9 times, wrapped, so the
- * tile has no seam) and then the small marks. The position hash places everything, so reloads match.
+ * tile has no seam) and then the small marks, plus the joints when the kind is made of `stones`.
+ * The position hash places everything, so reloads match.
  * Args: recipe: one GROUND entry. ex: { blotches: 14, marks: 2200, mark: [1, 4], tone: 0.16 }
  * Returns: the 256 × 256 canvas. ex: HTMLCanvasElement
  */
-function paintGround({ blotches, marks, mark: [mw, mh], tone }) {
+function paintGround({ blotches, marks, mark: [mw, mh], tone, stones }) {
   const S = 256, c = Object.assign(document.createElement("canvas"), { width: S, height: S }), g = c.getContext("2d");
   const grey = (v, a = 1) => `rgba(${255 * v}, ${255 * v}, ${255 * v}, ${a})`;
   g.fillStyle = grey(1 - tone / 2);
@@ -90,7 +98,24 @@ function paintGround({ blotches, marks, mark: [mw, mh], tone }) {
     g.fillStyle = grey(1 - tone * hash(i, 7));
     g.fillRect(hash(i, 5) * S, hash(i, 6) * S, mw, mh);
   }
+  if (stones) paintJoints(g, S, stones);
   return c;
+}
+
+/**
+ * Draw dark joints between irregular paving stones: a pixel about as near to a second stone centre as to its own is a
+ * joint. Distances wrap around the tile, so it has no seam.
+ * Args: g: the tile's 2D context. S: tile size in px. ex: 256. stones: how many along one side. ex: 6 (about 1.3 m wide each)
+ */
+function paintJoints(g, S, stones) {
+  const centres = Array.from({ length: stones ** 2 }, (_, i) =>
+    [(i % stones + hash(i, 8) * 0.8) * S / stones, (Math.floor(i / stones) + hash(i, 9) * 0.8) * S / stones]);
+  const wrapped = (d) => Math.min(Math.abs(d), S - Math.abs(d));
+  g.fillStyle = "rgba(0, 0, 0, 0.35)";
+  for (let x = 0; x < S; x += 2) for (let y = 0; y < S; y += 2) {
+    const [own, next] = centres.map(([cx, cy]) => Math.hypot(wrapped(x - cx), wrapped(y - cy))).sort((a, b) => a - b);
+    if (next - own < 4) g.fillRect(x, y, 2, 2);
+  }
 }
 
 /**
@@ -108,19 +133,19 @@ export function addProps(kit, props = []) {
 }
 
 /**
- * Where each copy of a prop stands: `at` is one spot, `from` / `to` / `step` is a row (spread like treeRows),
+ * Where each copy of a prop stands: `at` is one spot or a list of spots, `from` / `to` / `step` is a row (spread like treeRows),
  * anything else is a rectangle placed by its own `x` / `z`.
  * Args: p: one layout prop. ex: { type: "lamp", from: [-46, 28], to: [24, 28], step: 14 }
  * Returns: [x, z] per copy. ex: [[-46, 28], [-32, 28], [-18, 28], [-4, 28], [10, 28], [24, 28]]
  */
 function propPoints({ at, from, to, step, x, z }) {
-  if (at) return [at];
+  if (at) return Array.isArray(at[0]) ? at : [at];
   if (!step) return [[x, z]];
   const n = Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / step);
   return Array.from({ length: n + 1 }, (_, i) => [from[0] + (to[0] - from[0]) * i / n, from[1] + (to[1] - from[1]) * i / n]);
 }
 
-const PROPS = { lamp: addLamp, bench: addBench, planter: addPlanter, flowerbed: addFlowerbed, bin: addBin, paving: addPaving, bollard: addBollard, bikerack: addBikeRack, bush: addBush, autumnTree: addAutumnTree, dash: addDash, curb: addCurb, crossing: addCrossing };
+const PROPS = { lamp: addLamp, bench: addBench, planter: addPlanter, flowerbed: addFlowerbed, bin: addBin, paving: addPaving, bollard: addBollard, bikerack: addBikeRack, bush: addBush, autumnTree: addAutumnTree, dash: addDash, curb: addCurb, crossing: addCrossing, ground: addGroundShape, palm: addPalm };
 export const GLOW = "#ffe2a8";  // the POC lamp colour; the kit gives this one colour a glow (build.js makeKit)
 const METAL = "#3b3f44", WOOD = "#9a6a45", BRICK = "#a8473a", LEAVES = ["#4f7d3a", "#5e8f44"], AUTUMN = ["#e0902a", "#d9622b"];
 const FLOWERS = { pink: "#e48aa6", yellow: "#f2c84b", white: "#f7f1e3", violet: "#9b7bc4" };
@@ -265,6 +290,45 @@ function addPaving(kit, { x, z, w, d, tile = 2, colors = ["#e6d8bf", "#dccbad"] 
 }
 
 /**
+ * Flat ground in a free shape, for places that are not square: a winding path (`w` = its width, `points` = its middle
+ * line) or a filled area (no `w`, `points` = its outline).
+ * Args: kit: the engine's shape kit. p: ex: { points: [[57, -10], [77, -9]], w: 3, color: "#a396a3", y: 0.05 }
+ *       (y = height in metres, under the paving at 0.09; give a shape that lies over another one a higher y)
+ */
+export function addGroundShape(kit, { points, w, color, y = 0.05 }) {
+  const outline = w ? pathOutline(points, w) : points;
+  const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, -z)));  // rotateX(-90°) turns (x, -z) back into (x, z)
+  kit.add(new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2).translate(0, y, 0), color);
+}
+
+/**
+ * The outline of a path: down its left side, then back up its right side.
+ * Args: points: the middle line. ex: [[0, 0], [10, 0]]. w: width in metres. ex: 3
+ * Returns: ex: [[0, 1.5], [10, 1.5], [10, -1.5], [0, -1.5]]
+ */
+function pathOutline(points, w) {
+  const side = (s) => points.map(([x, z], i) => {
+    const [ax, az] = points[Math.max(0, i - 1)], [bx, bz] = points[Math.min(points.length - 1, i + 1)];
+    const len = Math.hypot(bx - ax, bz - az);
+    return [x - s * (bz - az) / len * w / 2, z + s * (bx - ax) / len * w / 2];
+  });
+  return [...side(1), ...side(-1).reverse()];
+}
+
+/**
+ * A tropical palm, about 7 m tall at scale 1: a thin trunk, a ring of raised fronds and a wider ring of drooping ones.
+ * Args: kit: the engine's shape kit. p: ex: { x: 92, z: 10, s: 1.1 } (s = size; default 0.8–1.2 by position)
+ */
+function addPalm(kit, { x, z, s = 0.8 + hash(x, z) * 0.4 }) {
+  const h = 5.6 * s, leaf = LEAVES[Math.floor(hash(z, x) * 2)];
+  kit.add(new THREE.CylinderGeometry(0.13 * s, 0.24 * s, h, 7).translate(x, h / 2, z), "#6b4a33");
+  for (const [n, tilt, reach] of [[7, 0.35, 1.2], [9, -0.45, 1.5]]) for (let i = 0; i < n; i++) {
+    const frond = new THREE.OctahedronGeometry(1).scale(reach * s, 0.06 * s, 0.38 * s).translate(reach * s, 0, 0);
+    kit.add(frond.rotateZ(tilt).rotateY(i / n * Math.PI * 2 + hash(x, z) * 6).translate(x, h, z), leaf);
+  }
+}
+
+/**
  * Turn a prop part built facing +z toward `face`, then move it to the prop's spot.
  * Args: geo: the part, built around (0, 0). p: ex: { x: 40, z: 13, face: "n" } ("s" +z, "n" −z, "e" +x, "w" −x; default "s")
  * Returns: the same geometry, turned and moved. ex: BoxGeometry
@@ -325,12 +389,13 @@ function addClouds(scene, [W, D], count) {
 /**
  * Soft ink lines on every edge sharper than `angle`, so shapes read like a drawn illustration. Only meshes the
  * kit marked get lines: not the hero, door rings, signs, water or clouds.
- * Args: scene: the three.js scene. outline: ex: { color: "#3a2a20", opacity: 0.55, angle: 30 }
+ * Args: scene: the three.js scene. outline: ex: { color: "#3a2a20", opacity: 0.55, angle: 30, skip: ["#b44cf5"] }
+ *       (skip = colours that get no lines, such as lights)
  * Returns: the shared line material, for fading with zoom. ex: LineBasicMaterial (userData.base = 0.55)
  */
-function addOutlines(scene, { color = "#3a2a20", opacity = 0.55, angle = 30 } = {}) {
+function addOutlines(scene, { color = "#3a2a20", opacity = 0.55, angle = 30, skip = [] } = {}) {
   const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity, userData: { base: opacity } });
-  const soft = [...LEAVES, ...AUTUMN];  // foliage is round (no edge passes 30°) but costs ~40 % of the outline time
+  const soft = [...LEAVES, ...AUTUMN, ...skip];  // foliage is round (no edge passes 30°) but costs ~40 % of the outline time
   const hard = scene.children.filter((o) => o.userData.outline && !soft.includes("#" + o.material.color.getHexString()));
   const edges = hard.map((m) => new THREE.EdgesGeometry(m.geometry, angle));
   scene.add(new THREE.LineSegments(mergeGeometries(edges), mat));  // one draw call for every line in the world
@@ -352,6 +417,92 @@ function driftClouds(clouds, dt, pos, camera, [W]) {
     const miss = Math.hypot(c.position.x - (pos.x + toCam.x * t), c.position.z - (pos.z + toCam.z * t));
     c.material.opacity = THREE.MathUtils.clamp((miss - 8) / 10, 0.15, 1);
   }
+}
+
+/**
+ * Add one glowing thing that hangs high over the ground (a canopy, a bridge) and fades before it can hide her.
+ * It is one mesh with its own material, so it fades alone. It shines by itself, so it needs no lights.
+ * Args: kit: the engine's shape kit.
+ *       parts: [geometry, colour, top colour (optional: the part blends from bottom to top)].
+ *       ex: [[funnelGeo, "#ff9cf0", "#a455f0"], [rodGeo, "#b44cf5"]]
+ */
+export function addHider(kit, parts) {
+  const geo = mergeGeometries(parts.map(([g, low, high = low]) => paintByHeight(g.index ? g.toNonIndexed() : g, low, high)));
+  geo.computeBoundingSphere();
+  const { x, y, z } = geo.boundingSphere.center;
+  geo.translate(-x, -y, -z);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide }));
+  mesh.position.set(x, y, z);  // its real centre: fadeHiders measures from it, and see-through things are drawn in its order
+  mesh.userData.hider = true;
+  kit.extra.push(mesh);
+}
+
+/**
+ * Colour a geometry's vertices from its lowest point to its highest.
+ * Args: geo: ex: LatheGeometry. low, high: ex: "#ff9cf0", "#a455f0"
+ * Returns: the same geometry, with a `color` attribute. ex: LatheGeometry
+ */
+function paintByHeight(geo, low, high) {
+  geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox, p = geo.attributes.position, from = new THREE.Color(low), to = new THREE.Color(high);
+  const colors = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) from.clone().lerp(to, (p.getY(i) - min.y) / (max.y - min.y || 1)).toArray(colors, i * 3);
+  return geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+}
+
+/**
+ * Fade every hider (addHider) that comes near the line from her to the camera: 12 % when it covers her, solid again
+ * when its edge is 5 m off that line. The room around her also keeps a fight or a heart beside her clear.
+ * Args: hiders: the hider meshes. pos: her position. ex: Vector3(4, 0, 4). camera: the stage camera.
+ */
+function fadeHiders(hiders, pos, camera) {
+  const sight = new THREE.Ray(pos, camera.getWorldDirection(new THREE.Vector3()).negate());
+  for (const h of hiders) {
+    const gap = sight.distanceToPoint(h.position) - h.geometry.boundingSphere.radius;
+    h.material.opacity = THREE.MathUtils.clamp((gap - 1) / 4, 0.12, 1);
+  }
+}
+
+/**
+ * Turn the day into night: blue moonlight instead of the sun, violet light from below, dark screen edges, a warm pool
+ * of light under every lamp, and one warm lantern that stays with her, so she and the demon she fights are easy to see.
+ * The story's "dark" steps lower the sky light and the moon from these values; the lantern stays on.
+ * Args: stage: from makeStage. ex: { scene, sun }. props: layout.props. ex: [{ type: "lamp", at: [64, -5] }]
+ * Returns: the lantern, to move with her. ex: PointLight
+ */
+function addNight({ scene, sun }, props = []) {
+  const sky = scene.children.find((o) => o.isHemisphereLight);
+  sky.color.set("#c9cdf5");
+  sky.groundColor.set("#8a6fb5");
+  sky.intensity = 1.9;
+  sun.color.set("#cfd6ff");
+  sun.intensity = 1.4;
+  document.getElementById("haze").className = "night";
+  const lamps = props.filter((p) => p.type === "lamp").flatMap(propPoints);
+  const lantern = new THREE.PointLight("#ffdcae", 48, 16);
+  scene.add(lantern, lightPools(lamps.map(([x, z]) => ({ x, z, r: 5, color: "#6e4a24" }))));
+  return lantern;
+}
+
+/**
+ * Soft round pools of light on the ground, as if a lamp above lit it. They only look like light (one draw call for
+ * all of them), because real lights would slow the game down.
+ * Args: spots: r = radius in metres, color = the light it adds. ex: [{ x: 64, z: -5, r: 5, color: "#8a5a26" }]
+ * Returns: the mesh to add to the scene. ex: InstancedMesh
+ */
+export function lightPools(spots) {
+  const c = Object.assign(document.createElement("canvas"), { width: 128, height: 128 }), g = c.getContext("2d");
+  const fade = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  fade.addColorStop(0, "#ffffff"); fade.addColorStop(0.4, "#666666"); fade.addColorStop(1, "#000000");
+  g.fillStyle = fade; g.fillRect(0, 0, 128, 128);
+  const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), mat, spots.length);
+  spots.forEach(({ x, z, r, color }, i) => {
+    pools.setMatrixAt(i, new THREE.Matrix4().makeScale(r, 1, r).setPosition(x, 0.1, z));  // above paving (0.09), under door rings (0.12)
+    pools.setColorAt(i, new THREE.Color(color));
+  });
+  pools.renderOrder = -1;  // before the hiders, so a faded canopy does not cut a hole in the light
+  return pools;
 }
 
 /**

@@ -31,7 +31,7 @@ heartShape.moveTo(0, -0.35); heartShape.bezierCurveTo(-0.55, 0.05, -0.35, 0.5, 0
 const heartGeo = new THREE.ExtrudeGeometry(heartShape, { depth: 0.12, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 }).center();
 const heartMat = new THREE.MeshStandardMaterial({ color: "#e8576a", emissive: "#e8576a", emissiveIntensity: 0.6, roughness: 0.4 });
 
-let W, pos, name, script, chapter, game, key, done, learned, foes, hearts, brii, lights;
+let W, pos, name, script, chapter, game, key, done, learned, foes, hearts, brii, briiState, lights;
 let beat = null, busy = false, pending = null, card = null, line = null, typing = null, white = null, memoT = 0, t = 0;
 
 /**
@@ -365,9 +365,10 @@ function rush(f, d, dt) {
  * Args: f: the foe. first: the opening tap picks her first form. ex: false. then: continues a beat (a choice's attack). ex: () => go()
  */
 function fight(f, first = false, then = null) {
-  busy = true; W.mover.goTo([]); animLegs(f.legs, 0, 0); brii.fightStance(f.pos);
+  busy = true; W.mover.goTo([]); animLegs(f.legs, 0, 0);
+  if (briiState === "follow") brii.fightStance(f.pos);  // a kidnapped or tied Brii stays as he is
   startFight(f, () => {
-    done.add(`${name}/won:${f.id}`); save(); brii.follow();
+    done.add(`${name}/won:${f.id}`); save(); setBrii(briiState);
     const after = () => { if (then) then(); else busy = false; };
     if (f.drops) dropPhoto({ photo: f.drops, at: dropSpot(f) }, after); else after();
   }, first);
@@ -413,7 +414,7 @@ function jump(f, [x, z], go) {
 }
 
 /** Brii's state from a script value. Args: v: ex: "follow" | "gone" | { tied: [x, z] } */
-function setBrii(v) { if (v === "follow") brii.follow(); else if (v === "gone") brii.gone(); else brii.tied(v.tied); }
+function setBrii(v) { briiState = v; if (v === "follow") brii.follow(); else if (v === "gone") brii.gone(); else brii.tied(v.tied); }
 
 /**
  * Add forms and show the "You learned new skills!" card: one card per form (short name only); a click shows what it

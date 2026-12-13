@@ -24,7 +24,7 @@ const NO_STORY = { timeScale: 1, shake: 0, tap: () => false, update() {}, camera
 export async function runWorld({ builders = {}, layoutUrl = "./layout.json", story: storyUrl } = {}) {
   try {
     const layout = await (await fetch(layoutUrl)).json();
-    const stage = makeStage();
+    const stage = makeStage(layout);
     const doors = buildWorld(stage.scene, layout, builders);
     const details = addDetails(stage, layout);
     const walkable = makeWalkable(layout);

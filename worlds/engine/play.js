@@ -16,9 +16,11 @@ const RIGHT = new THREE.Vector3().crossVectors(FWD, new THREE.Vector3(0, 1, 0)).
 
 /**
  * Make the renderer, sky, lights and the isometric camera.
+ * Args: layout: `view` = metres of world the screen shows top to bottom at the start (default 26; 22 on a phone), for a
+ *       place with tall things to see. ex: { view: 38 }
  * Returns: the pieces the loop needs. ex: { renderer, scene, camera, sun, view: { user: 26, cur: 26, min: 8, max: 120 } }
  */
-export function makeStage() {
+export function makeStage(layout) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight);
@@ -40,7 +42,7 @@ export function makeStage() {
   scene.add(sun, sun.target);
 
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 500);
-  const view = { user: innerWidth < 600 ? 22 : 26, cur: 26, min: 8, max: 120 };
+  const view = { user: layout.view ?? (innerWidth < 600 ? 22 : 26), cur: 26, min: 8, max: 120 };
   addEventListener("resize", () => renderer.setSize(innerWidth, innerHeight));
   return { renderer, scene, camera, sun, view };
 }

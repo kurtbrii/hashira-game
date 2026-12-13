@@ -21,7 +21,7 @@ export const FLOOR = 3.2;  // metres per storey
  */
 export function buildWorld(scene, layout, builders = {}) {
   const kinds = { block: addBlock, court: addCourt, ...builders };
-  const kit = makeKit(groundTextures(layout.style?.ground));
+  const kit = makeKit(groundTextures(layout.style?.ground), layout.style?.glow);
   addGround(kit, layout);
   for (const b of layout.buildings) {
     const build = kinds[b.kind ?? "block"];
@@ -78,9 +78,10 @@ export function makeHeight(layout) {
  * A bag of shapes grouped by colour. flush() merges each colour into one mesh (one draw call per colour).
  * A colour in `textures` also gets that texture, laid by world position (one repeat per 8 m) so it never stretches.
  * Args: textures: ground colour → texture, from groundTextures. ex: Map { "#7fa34f" → CanvasTexture (grass) }
+ *       glow: the colours that shine, besides the lamp colour. ex: ["#b44cf5"]
  * Returns: ex: kit.box(0, 1, 0, 2, 2, 2, "#efe2b8"); kit.add(geometry, "#3f8a4a"); kit.extra.push(signMesh); kit.flush(scene)
  */
-function makeKit(textures) {
+function makeKit(textures, glow = []) {
   const byColor = new Map(), extra = [];
   const add = (geo, color) => {
     if (!byColor.has(color)) byColor.set(color, []);
@@ -92,13 +93,13 @@ function makeKit(textures) {
     box: (x, y, z, w, h, d, color) => add(new THREE.BoxGeometry(w, h, d).translate(x, y, z), color),
     flush(scene) {
       for (const [color, geos] of byColor) {
-        const glow = color === GLOW ? { emissive: color, emissiveIntensity: 1.2 } : {};  // lamp heads shine without real lights
+        const shine = [GLOW, ...glow].includes(color) ? { emissive: color, emissiveIntensity: 1.2 } : {};  // lamp heads shine without real lights
         const geo = mergeGeometries(geos), map = textures.get(color);
         if (map) {  // one texture repeat every 8 m of ground, whatever the patch size (4 m showed as a grid)
           const { position: p, uv } = geo.attributes;
           for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 8, p.getZ(i) / 8);
         }
-        const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.85, map, ...glow }));
+        const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.85, map, ...shine }));
         geo.computeBoundingBox();
         m.castShadow = geo.boundingBox.max.y > 0.35;  // flat ground colours (patches, paving, road lines) skip the shadow pass
         m.receiveShadow = true;

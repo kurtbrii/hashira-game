@@ -6,6 +6,7 @@ canvas{display:block;cursor:pointer}
 #hud{position:fixed;left:14px;top:14px;background:rgba(244,236,221,.92);border-radius:14px;padding:8px 14px;font-weight:700;z-index:3;box-shadow:0 6px 18px rgba(40,30,20,.15)}
 #hud small{display:block;font-weight:500;color:var(--muted);font-size:13px}
 #haze{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(225deg,rgba(236,226,208,.75) 0%,rgba(236,226,208,.25) 16%,rgba(236,226,208,0) 30%),radial-gradient(ellipse 80% 75% at 48% 55%,rgba(232,222,204,0) 60%,rgba(232,222,204,.7) 100%)}
+#haze.night{background:radial-gradient(ellipse 85% 80% at 50% 52%,rgba(8,8,26,0) 55%,rgba(8,8,26,.75) 100%)}
 #tools{position:fixed;right:16px;bottom:18px;display:flex;flex-direction:column;gap:10px;z-index:3}
 #tools button{width:46px;height:46px;border:0;border-radius:50%;background:var(--paper);font-size:24px;cursor:pointer;box-shadow:0 3px 0 #cdbca1}
 #tools button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
