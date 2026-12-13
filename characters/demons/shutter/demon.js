@@ -6,9 +6,7 @@
  * The model is shutter.json (made by build.py). Placement, flee, photo drop and the final fight's hits are the
  * story script's job (foe keys flees, drops, rounds), not this file's.
  *
- * Called from: the story runtime (worlds/engine/story.js, fight.js) → characters/demons/index.js → this file
- *   (until that runtime exists: .claude/skills/characters-create-demon/assets/try-in-poc.py, in a patched copy of the POC page)
- */
+ * Called from: the story runtime (worlds/engine/story.js, fight.js) → characters/demons/index.js → this file */
 export default {
   id: "shutter",
   name: "Shutter Demon",

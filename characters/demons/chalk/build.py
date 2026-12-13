@@ -5,7 +5,7 @@ It is built bent (2.8 m), as the outline has it bend to fit under the classroom 
 Blender's front is -Y and up is +Z; the export turns that into the game's +z front and +y up.
 
 Called from: shell → uv run --python 3.11 --with bpy python characters/demons/chalk/build.py
-  → chalk.json (via school/embed.py) and preview/front.png, side.png, game.png
+  → chalk.json (via school/embed.py) and preview/game.png
 """
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

@@ -4,9 +4,7 @@
  * Chapter 1, Canteen; story/OUTLINE.md → "Canteen" and "The Leftover Demons". Its design sheet is design.md next to this file.
  * The model is leftover.json (made by build.py). Placement (where, how many, rush) is the story script's job, not this file's.
  *
- * Called from: the story runtime (worlds/engine/story.js, fight.js) → characters/demons/index.js → this file
- *   (until that runtime exists: .claude/skills/characters-create-demon/assets/try-in-poc.py, in a patched copy of the POC page)
- */
+ * Called from: the story runtime (worlds/engine/story.js, fight.js) → characters/demons/index.js → this file */
 export default {
   id: "leftover",
   name: "Leftover Demon",
