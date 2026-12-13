@@ -9,5 +9,6 @@ import leftover from "./leftover/demon.js";
 import chalk from "./chalk/demon.js";
 import shutter from "./shutter/demon.js";
 import supertree from "./supertree/demon.js";
+import merfang from "./merfang/demon.js";
 
-export default { leftover, chalk, shutter, supertree };
+export default { leftover, chalk, shutter, supertree, merfang };
