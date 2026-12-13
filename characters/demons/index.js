@@ -10,5 +10,6 @@ import chalk from "./chalk/demon.js";
 import shutter from "./shutter/demon.js";
 import supertree from "./supertree/demon.js";
 import merfang from "./merfang/demon.js";
+import lightShow from "./light-show/demon.js";
 
-export default { leftover, chalk, shutter, supertree, merfang };
+export default { leftover, chalk, shutter, supertree, merfang, "light-show": lightShow };
