@@ -11,5 +11,9 @@ import shutter from "./shutter/demon.js";
 import supertree from "./supertree/demon.js";
 import merfang from "./merfang/demon.js";
 import lightShow from "./light-show/demon.js";
+import naga from "./naga/demon.js";
+import beast from "./beast/demon.js";
+import tunnel from "./tunnel/demon.js";
+import catfish from "./catfish/demon.js";
 
-export default { leftover, chalk, shutter, supertree, merfang, "light-show": lightShow };
+export default { leftover, chalk, shutter, supertree, merfang, "light-show": lightShow, naga, beast, tunnel, catfish };
