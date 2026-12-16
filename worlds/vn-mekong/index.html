@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+Walk around the Mekong Delta at Thoi Son island, My Tho, by day (1 unit = 1 metre).
+
+Chapter 4, place 2, the last one: J fights the Catfish Demon and the Shutter Demon here and finds Brii tied up on a boat.
+The place itself is layout.json; the shared engine draws it and runs the walking. landmarks.js draws the boats,
+water palms, bridges and the two tables. The story's `sunset` steps turn the day into evening.
+Real: the brown river, narrow canals, water coconut palms, sampans and monkey bridges of this area.
+Made up: the layout. It is five islands on a 140 m map, not a copy of the real island.
+Map data: © OpenStreetMap contributors, ODbL. Looks: reference/.
+
+Story spots (the script comes later), in metres [x, z]. She walks from front right to back left:
+  J's spawn [46, 60], on the jetty.
+  Heart, fruit table [-6, 22]. Heart, lambanog jar [30, -16.5]. Heart, moored boat [-50, 47].
+  Catfish Demon [-40, -34], the sand circle; 10 m around it is flat and clear. It is 127 m from the spawn.
+  Brii wiggles on the beached sampan [-55, -30], 15 m left of the fight.
+
+Called from: browser → /worlds/vn-mekong/ (serve the repo root) → engine/world.js runWorld
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mekong River</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">Mekong River<small id="hint">Pushing off the boats…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addBoats, addSampan, addHeartBoat, addNipa, addRails, addMonkeyBridge, addSignpost, addFruitStall, addJarStall } from "./landmarks.js";
+
+runWorld({ builders: { boats: addBoats, sampan: addSampan, heartboat: addHeartBoat, nipa: addNipa, rails: addRails,
+  monkeybridge: addMonkeyBridge, signpost: addSignpost, fruit: addFruitStall, jar: addJarStall } });
+</script>
+</body>
+</html>

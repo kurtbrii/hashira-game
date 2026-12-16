@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--
+Walk through the Cu Chi Tunnels in Vietnam, seen from the inside (1 unit = 1 metre).
+
+Chapter 4, place 1: J starts at the foot of the earth steps and looks for the Tunnel Demon. The heart of the place is the
+low arch where J and Brii took their photo (story/photos/clues/cu_chi_tunnels.jpg).
+The passages are `land` in layout.json. landmarks.js fills the rest with earth and cuts it open from above, with low walls
+on the camera's side, so the camera always sees J.
+Real: the clay, the low arches, the oil lamps on the walls, the earth steps (reference/). Changed: the passages are about 4 m wide
+(really about 1 m), so J can walk and find routes. Invented: the plan of the passages and rooms.
+Only earth, roots and lamps: no war imagery.
+
+Story spots (Chapter 4, place 1), for implement-story, in metres [x, z]:
+  J's spawn [-42, 17], at the foot of the steps, in the daylight.
+  Heart [-6, -26], in front of the photo's arch, in the quiet room north of the loop.
+  Heart [3, 20], beside the earth bench, in the quiet room south of the loop.
+  Side room [-27, 28], full of roots, empty for now.
+  Tunnel Demon [38, -14], in the round cave. No solid thing stands within 9.9 m of the cave's middle [37, -14].
+  The last passage ends at the cave's mouth, [28, -12.5]. The demon is about 95 m of walking from the spawn.
+  The way on to the Mekong River has no ring yet: that world does not exist.
+
+Called from: browser → /worlds/vn-cu-chi/ (serve the repo root) → engine/world.js runWorld
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cu Chi Tunnels</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">Cu Chi Tunnels<small id="hint">Lighting the lamps…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addEarth, addSteps, addVault, addBench, addRib } from "./landmarks.js";
+
+runWorld({ builders: { earth: addEarth, steps: addSteps, vault: addVault, bench: addBench, rib: addRib },
+  story: "../../story/chapters/04-vietnam/vn-cu-chi.json" });
+</script>
+</body>
+</html>

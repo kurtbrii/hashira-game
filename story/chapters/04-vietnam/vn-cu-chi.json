@@ -1,0 +1,39 @@
+{
+  "brii": "gone",
+  "foes": [
+    { "id": "tunnel", "demon": "tunnel", "at": [38, -14], "rounds": [7, 7], "talk": {
+      "2": [
+        { "who": "tunnel", "text": "Lost yet, little one?" },
+        { "who": "j", "text": "I'm just small enough to fit." }
+      ],
+      "4": [
+        { "who": "tunnel", "text": "I'll bury you!" },
+        { "who": "j", "text": "Not after our date!" }
+      ]
+    } }
+  ],
+  "hearts": [
+    { "at": [-28, 21.5], "text": "We almost got suffocated in there!" },
+    { "at": [3, 20], "text": "So much walking... my legs almost gave up." },
+    { "at": [-6, -26], "text": "It's amazing how the Vietnamese dug all of this." }
+  ],
+  "beats": [
+    { "id": "arrival", "on": "start", "steps": [
+      { "photo": "story/photos/clues/cu_chi_tunnels.jpg" },
+      { "who": "j", "text": "The Cu Chi Tunnels... he's here." },
+      { "who": "j", "text": "I can sniff Brii... and a lot of dirt." }
+    ] },
+    { "id": "meet", "on": { "near": [38, -14], "r": 8 }, "after": ["vn-cu-chi/arrival"], "steps": [
+      { "who": "tunnel", "text": "Who is stomping on my roof?" },
+      { "who": "j", "text": "Someone looking for Brii." },
+      { "who": "tunnel", "text": "Down here, nobody finds anybody." },
+      { "who": "j", "text": "Good thing I have a good nose." }
+    ] },
+    { "id": "end", "on": { "win": "tunnel" }, "steps": [
+      { "who": "tunnel", "text": "He's... where the water is brown... and the boats are small..." },
+      { "who": "j", "text": "The Mekong." },
+      { "unlock": ["fake-rainbow"] },
+      { "next": true }
+    ] }
+  ]
+}
