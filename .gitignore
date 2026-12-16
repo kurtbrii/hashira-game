@@ -3,3 +3,6 @@ __pycache__/
 .codegraph/
 # full-size phone photos: they hold the GPS location; the game uses the cropped copies
 story/photos/originals/
+# real photos of us stay local: the repo is public
+story/photos/*.jpg
+story/photos/clues/*.jpg
