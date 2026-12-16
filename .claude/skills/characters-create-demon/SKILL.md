@@ -103,7 +103,7 @@ The story script decides these; the demon must support them (full table: `arts-a
 
 - **Demons that run at J** (`rush`): give `speed` (her walk is 5 m/s; 3–4 m/s lets her see them come). The engine swings `legL`/`legR`; a demon with no legs shows its walk in `animate`.
 - **One-splash minis** (`count`, `rounds: [1, 1]`): model one body and set `rounds: [1, 1]`. The script makes the group. Keep each body small (`count` × triangles).
-- **Shutter Demon, country fights:** it flees (`flees: true`) and drops exactly one memory photo per fight (`drops: "story/photos/<country>-<place>.<ext>"`). Both are story-script keys, not `demon.js` keys. The model has the photo cloak (plain coloured cards) and still needs a `head`, for the final fight in Taiwan. Whether it dies there is open in OUTLINE.md: ask.
+- **Shutter Demon, country fights:** it flees (`flees: true`) and leaves exactly one photo, the next country's clue photo (a `photo` step). Both belong to the story script; they are not `demon.js` keys. The model has the photo cloak (plain coloured cards) and still needs a `head`, for the final fight in Taiwan. Whether it dies there is open in OUTLINE.md: ask.
 - **The flash:** the story's `{ "flash": seconds }` step uses the shared blind. The model gives the Shutter Demon an `eye3` part in its head, so an art or `animate` can light it white first.
 
 ### 7. Verify

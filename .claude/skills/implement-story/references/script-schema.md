@@ -75,10 +75,10 @@ Each chapter keeps one list of finished beats in `sessionStorage` under `hashira
 
 | key | meaning |
 |-----|---------|
-| `brii` | Brii when the page opens: `"follow"`, `"gone"`, or `{ "tied": [x, z] }`. Steps change it later. |
+| `brii` | Brii when the page opens: `"follow"`, `"gone"`, `{ "tied": [x, z] }` or `{ "hung": [x, z] }`. Steps change it later. |
 | `foes` | the demons placed in this world (may be empty) |
 | `circles` | story doors in this world (only worlds that have them). Door rings not listed stay as the engine draws them. |
-| `hearts` | NEW. Heart memories: `[{ "at": [x, z], "text": "…" }]`. A floating red heart (the POC's). Put it where the camera sees it: the camera looks from +x +z, so a building hides about 1.3 × its height of ground on its −z side and 1 × on its −x side. She walks into it, and the POC `#memo` card shows "A memory" and `text`. Optional, any order, never blocks the story. Saved as picked up. |
+| `hearts` | NEW. Heart memories: `[{ "at": [x, z], "text": "…" }]`. A floating red heart (the POC's). Put it where the camera sees it: the camera looks from +x +z, so a building hides about 1.3 × its height of ground on its −z side and 1 × on its −x side. She walks into it, and the POC `#memo` card shows "A memory" and `text`. With `"photo": "story/photos/thailand-zebra.jpg"` in place of `text`, the photo shows full size in its polaroid until a tap. Optional, any order, never blocks the story. Saved as picked up. |
 | `beats` | the story, in play order |
 
 ### Foe
@@ -97,6 +97,7 @@ Each chapter keeps one list of finished beats in `sessionStorage` under `hashira
 | `hidden` | false | NEW. Not in the world until a `spawn` step. If that beat is already done, it shows on load. |
 | `fight` | true | false = never opens a fight (a crowd, or the Shutter Demon in the green building) |
 | `rounds` | from demon | `[min, max]` hits, when the story needs a different count (one splash = `[1, 1]`). The story always uses a fixed count (`[n, n]`, OUTLINE.md "Fights"). |
+| `arts` | from demon | the attacks it may use in this fight. The Shutter Demon's country fights use `["lunge"]`: its Demon Flash attack right before the story's flash looks like the flash plays twice. |
 | `talk` | — | NEW. The fight's static talk: `{ "<hit number>": [steps] }`, the steps that run right after that hit (the demon's line, then J's answer). Hits not listed have no talk. The runtime never picks a random `banter` line. Every hit number is below the hit count, so every line is said before the demon dies. ex: `{ "2": [{ "who": "chalk", "text": "Detention!" }, { "who": "j", "text": "I never got detention. I won't start now." }] }`. When the lines depend on J's form for that hit, give one list per element, always both: `{ "2": { "water": [steps], "fire": [steps] } }` (the Merfang Demon). |
 | `flees` | false | NEW. The last hit does not kill: no head off, no ash. The `on.win` beat still runs. |
 | `drops` | — | NEW. A photo path. On the last hit, the photo falls and shows (see the `photo` step). |
@@ -129,6 +130,7 @@ A hidden circle has no ring and does not open its page. Two circles with the sam
 | `on` | when it starts: `"start"` (the page opens), `{ "near": [x, z], "r": 3 }` (she comes within `r` m), or `{ "win": "<foe id>" }` (that fight is won) |
 | `after` | other beats that must be done first (any script of the chapter) |
 | `foe` | the foe that `{ "attack": true }` fights in this beat |
+| `guide` | true = while this `near` beat waits for her, a red arrow beside her points to its place and a red ring marks it. Use it when the place is off screen. |
 | `steps` | what happens, in order |
 
 A beat runs once per chapter. It is saved as done when its last step ends. While a beat runs she cannot walk, and foes do not move.
@@ -142,7 +144,7 @@ From the POC (same shapes, same behaviour):
 | step | does |
 |------|------|
 | `{ "who": "j", "text": "Shall we?" }` | one line in the talk box, typed out; a tap shows it all, the next tap goes on. `who`: a key of `names` or a foe id (the tag shows that demon's `name` in its `tag` colour). |
-| `{ "choices": [{ "label": "…", "go": "<beat id>" }, { "attack": true }] }` | buttons. `go` plays another beat of this script. `attack` starts the fight with the beat's `foe`; its button shows her first form's name. |
+| `{ "choices": [{ "label": "…", "go": "<beat id>" }, { "attack": true }] }` | buttons. `go` plays another beat of this script. `attack` starts the fight with the beat's `foe`; its button shows her first form's name. `{ "label": "Continue to The Cruise", "next": true }` opens the next chapter, like the `next` step but only when the player taps it. |
 | `{ "pose": "kneel" }` / `{ "pose": "stand" }` | she kneels; stand also gives the close-up camera |
 | `{ "card": "…" }` | flashback text on a sepia world, 2.6 s |
 | `{ "shout": "…" }` | big slammed text with a shake, 1.6 s |
@@ -155,13 +157,19 @@ NEW (see `mechanics.md` for how each is built):
 | step | does |
 |------|------|
 | `{ "spawn": "<foe id>" }` | a hidden foe comes: the ground shakes, black smoke as big as the foe rises just behind its `at`, then it steps out of the smoke (2.4 s) |
-| `{ "brii": "follow" }`, `{ "brii": "gone" }`, `{ "brii": { "tied": [x, z] } }` | Brii follows her, is gone, or is tied at a spot |
+| `{ "brii": "follow" }`, `{ "brii": "gone" }`, `{ "brii": { "tied": [x, z] } }`, `{ "brii": { "hung": [x, z] } }` | Brii follows her, is gone, is tied at a spot, or hangs there from a rope (he swings, kicks and panics) |
 | `{ "unlock": ["water-wheel"] }` | adds forms and shows one card, "You learned new skills!", with one clickable card per new form (blue water, red fire, short name only). A click opens that form's detail (water or fire, what the move does; never the full title). The step ends when the player closes it. |
 | `{ "photo": "story/photos/clues/by_the_bay.jpg", "at": [x, z], "back": "Catch me, Hashira." }` | a photo falls at `at`, a few metres from her (OUTLINE.md "Photos"), and glows like a heart. She can walk again; the beat waits until she walks into it. Then it shows full size; a tap turns it to `back` (if any), the next tap closes it. Without `at`, she already holds the photo: it shows at once (a country's start). |
 | `{ "jump": "<foe id>", "to": [x, z] }` | the foe leaps from where it stands to `to` (an arc, about 0.8 s), and the ground shakes when it lands (the POC `S.shake`). Its `at` becomes `to`. The Chalk Demon drops from the landing to the courtyard this way. |
 | `{ "flash": 2 }` | the screen goes white and stays white for that many seconds (and while a line is showing), then fades. The next step starts on the white, so its line shows before the fade. The flash takes every demon in the world: none is left when the white fades. Add `"from": "<foe id>"` to light that foe's `eye3` white for 0.5 s first (the Shutter Demon's third eye). |
 | `{ "dark": true }` / `{ "dark": false }` | the light goes down or comes back |
+| `{ "sunset": 0.5 }` | the light, sky and sea turn toward sunset over 4 s: 0.5 = golden, 1 = deep orange. It stays after a reload. Day worlds only. |
 | `{ "wait": 2 }` | nothing for that many seconds (a quiet moment) |
+| `{ "fall": "bulb", "from": "<foe id>" }` | every part of the foe's model whose name starts with `bulb` drops, bounces and breaks into sparks (1.4 s) |
+| `{ "sink": "<foe id>", "to": [x, z] }` | the foe topples over the side in an arc and lands in the water at `to` with a splash (1.6 s), then it is gone. The foe needs `flees: true`, so the last hit leaves its head on. |
+| `{ "technique": "<form id>", "on": "<foe id>" }` | she performs that form on the foe by herself, full title and all. It is not a hit, and the foe stays. She lands beside it, so its fight opens when the beat ends. |
+| `{ "lights": "<building id>" }` | coloured beams sweep the sky from that building's roof until she leaves the world |
+| `{ "look": [x, z], "zoom": 85 }` | the camera looks at that spot and shows `zoom` metres from top to bottom, until the next `look` or the end of the beat |
 | `{ "next": true }` | goes to `chapter.json` `next`, and clears this chapter's progress. With `next: null` it shows "To be continued". |
 | `{ "end": "…" }` | the POC ending card with that text and "Play again" |
 

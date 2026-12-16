@@ -12,7 +12,7 @@ const read = (p) => JSON.parse(readFileSync(p, "utf8"));
 const outline = readFileSync("story/OUTLINE.md", "utf8");
 const game = read("story/game.json");
 const meta = read(`${dir}/chapter.json`);
-const ACTIONS = ["who", "choices", "pose", "card", "shout", "aura", "spawn", "jump", "brii", "unlock", "photo", "flash", "dark", "wait", "next", "end"];
+const ACTIONS = ["who", "choices", "pose", "card", "shout", "aura", "spawn", "jump", "brii", "unlock", "photo", "flash", "dark", "sunset", "wait", "fall", "sink", "technique", "lights", "look", "next", "end"];
 const out = [];
 const fail = (msg) => out.push("FAIL " + msg);
 const warn = (msg) => out.push("warn " + msg);
@@ -58,7 +58,8 @@ for (const [name, s] of Object.entries(scripts)) {
   }
   for (const h of s.hearts ?? []) {
     if (!Array.isArray(h.at)) fail(`${name} heart: needs 'at'`);
-    inOutline(h.text, `${name} heart`);
+    if (!h.photo) inOutline(h.text, `${name} heart`);
+    else if (!existsSync(h.photo)) warn(`${name} heart: photo ${h.photo} is not there yet`);
   }
   for (const b of s.beats) {
     const at = `${name}/${b.id}`;
@@ -74,10 +75,16 @@ for (const [name, s] of Object.entries(scripts)) {
     if (keys.length !== 1) return fail(`${at}: needs exactly one of ${ACTIONS.join(", ")}; has ${keys.join(", ") || "none"}`);
     const [key] = keys;
     if (key === "who") { if (!speakers.has(st.who)) fail(`${at}: unknown speaker '${st.who}'`); inOutline(st.text, at); }
-    if (key === "choices") st.choices.forEach((c) => c.attack || (inOutline(c.label, at), beats.has(c.go) || fail(`${at}: choice goes to unknown beat '${c.go}'`)));
+    if (key === "choices") st.choices.forEach((c) => c.attack || (inOutline(c.label, at), c.next || beats.has(c.go) || fail(`${at}: choice goes to unknown beat '${c.go}'`)));
     if (["card", "shout", "end"].includes(key)) inOutline(st[key], at);
     if (key === "spawn" && !foes.has(st.spawn)) fail(`${at}: spawn names unknown foe '${st.spawn}'`);
     if (key === "jump" && (!foes.has(st.jump) || !Array.isArray(st.to))) fail(`${at}: jump needs a known foe and 'to'`);
+    if (key === "fall" && !foes.has(st.from)) fail(`${at}: fall names unknown foe '${st.from}'`);
+    if (key === "sink" && !(s.foes?.find((f) => f.id === st.sink)?.flees && Array.isArray(st.to))) fail(`${at}: sink needs a foe that flees and 'to'`);
+    if (key === "technique" && (!formIds.has(st.technique) || !foes.has(st.on))) fail(`${at}: technique needs a known form and a known foe in 'on'`);
+    if (key === "lights" && !layout.buildings.some((b) => b.id === st.lights)) fail(`${at}: lights names unknown building '${st.lights}'`);
+    if (key === "sunset" && !(st.sunset > 0 && st.sunset <= 1)) fail(`${at}: sunset needs a number above 0, up to 1`);
+    if (key === "look" && !(Array.isArray(st.look) && st.zoom > 0)) fail(`${at}: look needs [x, z] and 'zoom'`);
     if (key === "photo" && "at" in st && !Array.isArray(st.at)) fail(`${at}: photo 'at' must be [x, z] (leave it out when she already holds the photo)`);
     if (key === "unlock") st.unlock.forEach((id) => formIds.has(id) ? forms.add(id) : fail(`${at}: unknown form '${id}'`));
     if (key === "photo") { if (!existsSync(st.photo)) warn(`${at}: photo ${st.photo} is not there yet`); if (st.back) inOutline(st.back, at); }

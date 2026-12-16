@@ -35,8 +35,14 @@ Every event in OUTLINE.md uses one of these. **POC** means the POC (`school/game
 | "I can sniff Brii… and the demon." | `{ who: "j", text }` | `show` | POC |
 | One demon per place | one foe per world script | `CONFIG.foes` | POC |
 | Cute scene with Brii | lines + `{ pose: "stand" }` close-up + `{ wait }` | `SCENE.pose` | POC + NEW `wait` |
-| Brii hangs from something at the place in the boss fight (Singapore: a palm tree at Marina Bay; OUTLINE.md "Hanging Brii") | `{ brii: { tied: [x, z] } }` | — | NOT BUILT: `tied` only stands him still; he needs the rope, the swing and the panicked face |
-| Short Shutter Demon fight; one memory photo falls | foe `flees: true`, `drops: "story/photos/…"` | `winFight` always killed | NEW: flee + drop |
+| Brii hangs from something at the place in the boss fight (Singapore: a palm tree at Marina Bay; OUTLINE.md "Hanging Brii") | `{ brii: { hung: [x, z] } }` | — | built (Marina Bay): rope, swing, kicking legs, panicked face. The rope's knot is 6.6 m up (`ROPE_TOP` in `characters/brii.js`) |
+| The sun sets over the place (the Zoo) | `{ sunset: 0.5 }`, later `{ sunset: 1 }` | — | built (Zoo) |
+| A light show over the place | `{ lights: "<building id>" }` | — | built (Marina Bay) |
+| "Look up, J.": the camera shows something else | `{ look: [x, z], zoom }`, then `{ wait }` | — | built (Marina Bay) |
+| Parts fall off a demon in the fight (the Light Show Demon's bulbs) | `{ fall: "bulb", from }` in its `talk` | — | built (Marina Bay); the parts need their own names in the model (`bulb1`…) |
+| A demon falls into the water (the Naga Demon) | foe `flees: true` + `{ sink, to }` in its `on: { win }` beat | — | built (Cruise) |
+| J performs her latest Hinokami Kagura form before the short Shutter fight | `{ technique: "fire-wheel", on: "shutter" }` | `playTechnique` | built (Marina Bay) |
+| Short Shutter Demon fight; it flees, and only the clue photo falls | foe `flees: true`; its last lines, the `flash` and one `photo` step in the `on: { win }` beat | `winFight` always killed | built (Marina Bay) |
 | Flash; Shutter takes Brii to the next country | `{ flash }`, `{ brii: "gone" }`, `{ photo }` (clue), `{ next: true }` | — | NEW: chapter hand-off |
 | Final fight in Taiwan, many slashes | foe `boss: true`, `cutscene`, high `rounds` | `bossFight`, `climax`, `CONFIG.cutscene`, `finalForm` | POC |
 | "Untie Brii" button after the Shutter Demon disappears (Taiwan) | `{ choices: [{ label: "Untie Brii", go }] }` | `show` choices | the button exists; the untie animation is NOT BUILT |
