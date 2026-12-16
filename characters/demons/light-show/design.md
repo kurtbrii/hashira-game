@@ -37,6 +37,7 @@ The design sheet for the Light Show Demon. Every row names its source. The user 
 | part | pivot | moved by |
 |------|-------|----------|
 | body | (0, 0, 0) | engine |
+| bulb1 to bulb4 | each bulb's centre, on the deck | the story's `fall` step, after hit 4 |
 | head | the neck, (0, 0, 2.8) | engine (death) |
 | legL / legR | each hip, (±0.4, 0, 1.5) | engine (walk) |
 | spotL / spotR | (0, 0, 0) | `animate` sweeps them and hides them at death |

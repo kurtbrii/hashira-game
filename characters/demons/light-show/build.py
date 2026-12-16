@@ -22,9 +22,10 @@ P = {  # design.md palette; every colour is one more material
 
 
 def build():
-    """Build every named part the game reads, caller-first: body, head, legs, spotlight patches."""
+    """Build every named part the game reads, caller-first: body, bulbs, head, legs, spotlight patches."""
     reset()
     body()
+    bulbs()
     head()
     for name, sx in (("legL", 1), ("legR", -1)):
         leg(name, sx)
@@ -41,10 +42,15 @@ def body():
             rim = [Vector((x, -width * math.sqrt(1 - (x / 1.3) ** 2), z)) for x in (-1.24, -0.9, -0.45, 0, 0.45, 0.9, 1.24)]
             for a, b in zip(rim, rim[1:]):
                 rod(a, b, 0.035, paint)
-        for x in (-1.0, -0.65, 0.65, 1.0):  # the bulbs on the deck
-            ball((x, -0.02, 2.81), (0.07,) * 3, segments=10, rings=6, **P["pink"])
         for sx in (-1, 1):
             arm(sx)
+
+
+def bulbs():
+    """bulb1 to bulb4: the bulbs on the deck, each its own part, because they fall off after hit 4."""
+    for i, x in enumerate((-1.0, -0.65, 0.65, 1.0), 1):
+        with part(f"bulb{i}", (x, -0.02, 2.81)):
+            ball((x, -0.02, 2.81), (0.07,) * 3, segments=10, rings=6, **P["pink"])
 
 
 def arm(sx):

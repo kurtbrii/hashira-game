@@ -166,10 +166,11 @@ def export(path):
     subprocess.run([sys.executable, os.path.join(ROOT, "school", "embed.py"), name], cwd=folder, check=True)
 
 
-def render_previews(out_dir, size=900):
+def render_previews(out_dir, size=900, span=1.35):
     """Render game.png with her model beside the demon for scale. Call after export().
 
     The camera is orthographic and uses the game's camera direction.
+    Args: span: how much fits in the frame, in demon heights; a long demon needs more. ex: 2.4
     Returns: the PNG path. ex: ".../preview/game.png"
     """
     os.makedirs(out_dir, exist_ok=True)
@@ -195,7 +196,7 @@ def render_previews(out_dir, size=900):
     except TypeError:
         pass
     bpy.ops.object.camera_add(); cam = bpy.context.active_object; scene.camera = cam
-    cam.data.type = "ORTHO"; cam.data.ortho_scale = max(3.0, top * 1.35); cam.data.clip_end = 500
+    cam.data.type = "ORTHO"; cam.data.ortho_scale = max(3.0, top * span); cam.data.clip_end = 500
     aim = Vector(((lo - 1.6) / 2, 0, top / 2))
     d = Vector((0.522, -0.668, 0.53))  # three.js CAM_DIR
     cam.location = aim + d.normalized() * 60

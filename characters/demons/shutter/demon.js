@@ -18,9 +18,8 @@ export default {
   tag: "#55514f",                 // ash_dk
   rounds: [2, 2],                 // a country fight; the Taiwan story script sets its own 12
   arts: ["lunge", "flash"],       // POC Clawing Lunge (its long claws) and the third-eye flash
-  hello: "What a sweet moment. Let me keep it.",
+  // no `hello`: its first line differs per country, so the story script says it
   banter: ["Careful! You'll ruin my collection!"],  // after hit 1, in hit order
-  bye: "Keep that one. I have more.",
 
   newArts: {
     flash: {  // the demon flash: the third eye glows white and grows, then her view goes white

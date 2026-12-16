@@ -72,12 +72,12 @@ All hex values are `proposal` except where a POC colour is named.
 | field | value | source |
 |-------|-------|--------|
 | rounds | [2, 2] | OUTLINE Fights: "Shutter Demon, short fight at the end of a country: 2". The Taiwan script sets its own 12 |
-| hello | "What a sweet moment. Let me keep it." | OUTLINE Singapore End, step 3 |
+| hello | none: its first line differs per country, so the story script says it | approved Zoo brief |
 | banter | ["Careful! You'll ruin my collection!"] (after hit 1, in hit order) | OUTLINE Singapore End, step 4 |
-| bye | "Keep that one. I have more." | OUTLINE Singapore End, step 4 (hit 2) |
+| bye | none: its last lines differ per country, so the story script says them | user |
 | other lines | the green-building lines, "I already have the photo. Smile!", every J and Brii answer | story script, not demon.js (user) |
 | idle extra | the photo cloak flaps: two slow swings around the shoulders (±0.05 and ±0.015 rad) | proposal |
-| story mechanics | flees (`flees: true`) and drops one memory photo (`drops`) per country fight; the flash from `eye3`; the final fight in Taiwan | OUTLINE; story-script keys, not demon.js. Whether it dies in Taiwan: open. The model has a real `head`, so both work |
+| story mechanics | flees (`flees: true`) and leaves one clue photo (a `photo` step) per country fight; the flash from `eye3`; the final fight in Taiwan | OUTLINE; story-script keys, not demon.js. Whether it dies in Taiwan: open. The model has a real `head`, so both work |
 
 ## Attacks
 | id | English name | kanji | blood art? | POC art reused or new | what it looks like | hits when | extra effect | dur (s) | source |
