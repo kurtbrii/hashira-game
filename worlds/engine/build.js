@@ -26,7 +26,7 @@ export function buildWorld(scene, layout, builders = {}) {
   for (const b of layout.buildings) {
     const build = kinds[b.kind ?? "block"];
     if (!build) throw new Error(`No builder for kind '${b.kind}' (building '${b.id}')`);
-    build(kit, b);
+    build(kit, b, layout);  // layout: for a builder that shapes itself around the `land` (the tunnels' earth)
   }
   layout.fences.forEach((f) => addFence(kit, f));
   treePoints(layout).forEach(([x, z, s]) => addTree(kit, x, z, s));
@@ -291,12 +291,12 @@ function addHouse(kit, [x, z, w, d, roof, face = "s"]) {
 function addDoorMarkers(scene, layout) {
   const geo = new THREE.RingGeometry(0.6, 0.85, 40).rotateX(-Math.PI / 2);
   const mat = new THREE.MeshBasicMaterial({ color: "#ff1f1f", toneMapped: false });  // bright red: pale yellow got lost on the paving
-  const { exit } = layout;
+  const { exit } = layout, heightAt = makeHeight(layout);
   const exits = exit ? [{ name: "Exit", door: exit.at, enter: `${exit.to}?at=${exit.door}` }] : [];
   return [...layout.buildings.filter((b) => b.door && b.enter), ...exits].map(  // a ring only where a door opens something
     ({ name, door: [x, z], enter }) => {
     const ring = new THREE.Mesh(geo, mat);
-    ring.position.set(x, 0.12, z);  // above paving (top 0.09)
+    ring.position.set(x, heightAt(x, z) + 0.12, z);  // above paving (top 0.09), also on a raised floor
     scene.add(ring);
     return { name, x, z, ring, enter };
   });

@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import demons from "../../characters/demons/index.js";
 import { loadBrii, makeBriiFollower } from "../../characters/brii.js";
-import { initFight, startFight, tickFight, run, spawn, rnd, animLegs, S, F, C } from "./fight.js";
+import { initFight, startFight, tickFight, playTechnique, run, spawn, rnd, animLegs, S, F, C } from "./fight.js";
 
 const $ = (id) => document.getElementById(id);
 const ROOT = new URL("../../", import.meta.url);  // story paths are from the repo root
@@ -32,6 +32,9 @@ const heartGeo = new THREE.ExtrudeGeometry(heartShape, { depth: 0.12, bevelEnabl
 const heartMat = new THREE.MeshStandardMaterial({ color: "#e8576a", emissive: "#e8576a", emissiveIntensity: 0.6, roughness: 0.4 });
 
 let W, pos, name, script, chapter, game, key, done, learned, foes, hearts, brii, briiState, lights;
+let beams = [], shot = null;  // the bay's light show; the camera shot a `look` step holds
+let dusk = null, sunk = 0;  // what the sunset colours; how far the sun is down, 0 to 1
+let arrow, spot;  // the red guide: an arrow beside her and a ring at the place it points to
 let beat = null, busy = false, pending = null, card = null, line = null, typing = null, white = null, memoT = 0, t = 0;
 
 /**
@@ -47,10 +50,19 @@ export async function startStory(url, world) {
   loadProgress(url);
   foes = await Promise.all((script.foes ?? []).map(makeFoe));
   hearts = makeHearts();
+  const red = new THREE.MeshBasicMaterial({ color: "#ff2f45" });
+  arrow = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.4, 4).rotateX(Math.PI / 2).scale(1, 0.3, 1), red);  // its tip points to +z
+  spot = new THREE.Mesh(new THREE.RingGeometry(1.5, 2, 40).rotateX(-Math.PI / 2), red);
+  W.stage.scene.add(arrow, spot);
   brii = makeBriiFollower(await loadBrii(W.stage.scene), W, [pos.x + 1.2, pos.z]);
-  setBrii(script.brii ?? "follow");
+  const past = script.beats.filter((b) => has(`${name}/${b.id}`)).flatMap((b) => b.steps);  // what the finished beats left behind, for a reload
+  setBrii(past.findLast((s) => s.brii)?.brii ?? script.brii ?? "follow");
+  const lit = past.find((s) => s.lights);
+  if (lit) addBeams(lit.lights);  // the light show is still on after a reload
   lights = [W.stage.scene.children.find((o) => o.isHemisphereLight), W.stage.sun];
   lights.forEach((l) => { l.userData.base = l.intensity; });
+  const low = past.findLast((s) => s.sunset);
+  if (low) setDusk(low.sunset);
   initFight({ scene: W.stage.scene, camera: W.stage.camera, hero: W.hero, pos, heightAt: W.heightAt, walkable: W.walkable, foes,
     say, runSteps, blind, forms, finalForm: game.finalForm });
   $("talk").onclick = advance;
@@ -212,7 +224,9 @@ function update(rdt, dt) {
   foes.forEach((f, i) => tickFoe(f, i, dt));
   tickHearts(dt);
   tickPhoto(dt);
+  beams.forEach((m, i) => { m.rotation.z = Math.sin(t * 0.7 + i * 1.3) * 0.5; });
   if (!beat && !busy && !pending) nextBeat();
+  tickGuide();
   if (S.shake > 0) S.shake -= rdt;
   if ((memoT -= dt) <= 0) $("memo").classList.add("hidden");
   const m = W.hero.model;  // the fight moves her by pos; lift and kneel come on top of the mover's height
@@ -220,9 +234,10 @@ function update(rdt, dt) {
   if (S.kneel) m.rotation.x = 0.3;
 }
 
-/** Where the camera looks: the strike close-up, her close-up, the fight, or null for the player's view. ex: { focus: Vector3, zoom: 7.5 } */
+/** Where the camera looks: the strike close-up, a `look` step's shot, her close-up, the fight, or null for the player's view. ex: { focus: Vector3, zoom: 7.5 } */
 function camera() {
   if (C.on) return { focus: C.focus, zoom: 0.8 * C.foe.view };
+  if (shot) return shot;
   if (S.cam === "hero") return { focus: pos, zoom: 4.5 };
   if (F.foe) return { focus: pos.clone().lerp(F.foe.pos, 0.5), zoom: F.foe.view };
   return null;
@@ -240,6 +255,18 @@ function nextBeat() {
   if (b) playBeat(b);
 }
 
+/** While she is free and a `guide` beat waits for her, a red arrow beside her points to its place, where a red ring pulses. */
+function tickGuide() {
+  const b = !busy && !pending && script.beats.find((b) => b.guide && !has(`${name}/${b.id}`) && (b.after ?? []).every(has));
+  arrow.visible = spot.visible = !!b;
+  if (!b) return;
+  const [x, z] = b.on.near, a = Math.atan2(x - pos.x, z - pos.z), out = 2 + Math.sin(t * 5) * 0.25;
+  arrow.position.set(pos.x + Math.sin(a) * out, W.heightAt(pos.x, pos.z) + 0.5, pos.z + Math.cos(a) * out);
+  arrow.rotation.y = a;
+  spot.position.set(x, W.heightAt(x, z) + 0.12, z);
+  spot.scale.setScalar(1 + Math.sin(t * 4) * 0.12);
+}
+
 /** Args: on: a beat's trigger. ex: "start" | { near: [0, 3], r: 3 } | { win: "chalk" }. Returns: true when it fires now. */
 function triggered(on) {
   return on === "start" || (on.near && Math.hypot(pos.x - on.near[0], pos.z - on.near[1]) < (on.r ?? 3)) || (on.win && has(`${name}/won:${on.win}`));
@@ -248,7 +275,7 @@ function triggered(on) {
 /** Play one beat: she stops, its steps run, then it is saved as done and the circles update. Args: b: ex: { id: "gate", steps: [...] } */
 function playBeat(b) {
   beat = b; busy = true; W.mover.goTo([]);
-  runSteps(b.steps, () => { done.add(`${name}/${b.id}`); save(); beat = null; busy = false; refreshDoors(); });
+  runSteps(b.steps, () => { done.add(`${name}/${b.id}`); save(); beat = null; busy = false; shot = null; refreshDoors(); });
 }
 
 /**
@@ -282,7 +309,13 @@ const STEPS = {
   photo: (s, go) => s.at ? dropPhoto(s, go) : showPhoto(s, go),
   flash: (s, go) => flash(s, go),
   dark: (s, go) => dark(s.dark, go),
+  sunset: (s, go) => { const from = sunk; run(4, (t) => setDusk(from + (s.sunset - from) * Math.min(1, t / 4)), go); },
   wait: (s, go) => run(s.wait, () => {}, go),
+  fall: (s, go) => fall(foe(s.from), s.fall, go),
+  sink: (s, go) => sink(foe(s.sink), s.to, go),
+  technique: (s, go) => playTechnique(game.forms.find((f) => f.id === s.technique), foe(s.on), {}, go),
+  lights: (s, go) => { addBeams(s.lights); go(); },
+  look: (s, go) => { const [x, z] = s.look; shot = { focus: new THREE.Vector3(x, W.heightAt(x, z), z), zoom: s.zoom }; go(); },
   next: () => nextChapter(),
   end: (s) => endCard("You saved him.", s.end),
 };
@@ -310,7 +343,7 @@ function advance() {
 }
 
 /**
- * Choice buttons: one plays another beat's steps, `attack` fights the beat's foe with her first form.
+ * Choice buttons: one plays another beat's steps, `attack` fights the beat's foe with her first form, `next` opens the next chapter.
  * Args: choices: ex: [{ label: "…", go: "talk" }, { attack: true }]. go: after the choice's steps or the won fight.
  */
 function choose(choices, go) {
@@ -319,7 +352,8 @@ function choose(choices, go) {
   for (const c of choices) {
     const b = document.createElement("button");
     if (c.attack) { b.className = "atk"; b.textContent = forms()[0].name[1]; b.onclick = () => { $("talk").classList.add("hidden"); fight(foe(beat.foe), true, go); }; }
-    else { b.textContent = c.label; b.onclick = () => runSteps(script.beats.find((x) => x.id === c.go).steps, go); }
+    else if (c.next) { b.textContent = c.label; b.onclick = () => { $("talk").classList.add("hidden"); nextChapter(); }; }
+    else { b.textContent = c.label; b.onclick = () =>runSteps(script.beats.find((x) => x.id === c.go).steps, go); }
     $("choices").append(b);
   }
   $("talk").classList.remove("hidden");
@@ -342,7 +376,7 @@ function tickFoe(f, i, dt) {
   if (d < 12) f.obj.rotation.y = Math.atan2(pos.x - f.pos.x, pos.z - f.pos.z);
   if (f.rush) rush(f, d, dt);
   if (d > reach + 1.3) f.armed = true;
-  if (f.fight !== false && f.armed && d < reach) fight(f);
+  if (f.fight !== false && f.armed && d < reach && !has(`${name}/won:${f.id}`)) fight(f);  // a foe that fled still stands there
 }
 
 /**
@@ -366,7 +400,7 @@ function rush(f, d, dt) {
  */
 function fight(f, first = false, then = null) {
   busy = true; W.mover.goTo([]); animLegs(f.legs, 0, 0);
-  if (briiState === "follow") brii.fightStance(f.pos);  // a kidnapped or tied Brii stays as he is
+  if (briiState === "follow") brii.fightStance(f.pos);  // a kidnapped, tied or hanging Brii stays as he is
   startFight(f, () => {
     done.add(`${name}/won:${f.id}`); save(); setBrii(briiState);
     const after = () => { if (then) then(); else busy = false; };
@@ -413,8 +447,59 @@ function jump(f, [x, z], go) {
     () => { f.pos.copy(b); f.jumping = false; S.shake = 0.6; puff(b, "#d9d4c7"); go(); });
 }
 
-/** Brii's state from a script value. Args: v: ex: "follow" | "gone" | { tied: [x, z] } */
-function setBrii(v) { briiState = v; if (v === "follow") brii.follow(); else if (v === "gone") brii.gone(); else brii.tied(v.tied); }
+/**
+ * Parts come off a foe: each one named `prefix…` drops, bounces (1.4 s) and breaks into sparks.
+ * Args: f: the foe. prefix: ex: "bulb" → bulb1, bulb2, … go: next step.
+ */
+function fall(f, prefix, go) {
+  const parts = [];
+  f.obj.traverse((o) => { if (o.name.startsWith(prefix)) parts.push({ o, v: rnd(3) }); });
+  parts.forEach(({ o }) => W.stage.scene.attach(o));
+  run(1.4, (_, rdt) => parts.forEach(({ o, v }) => {
+    const floor = W.heightAt(o.position.x, o.position.z) + 0.07;  // 0.07: a bulb's radius
+    v.y -= 9.8 * rdt; o.position.addScaledVector(v, rdt);
+    if (o.position.y < floor) { o.position.y = floor; v.y *= -0.45; }
+  }), () => {
+    for (const { o } of parts) { for (let i = 0; i < 8; i++) spawn(o.position, "#ff4fd8", 0.6, 1, rnd(3)); W.stage.scene.remove(o); }
+    go();
+  });
+}
+
+/**
+ * The foe topples over the ship's side in an arc (1.6 s), hits the river with a splash and is gone.
+ * Args: f: the foe; its `flees` kept it whole. to: where it lands, [x, z] on the water. ex: [18.5, 14]. go: next step.
+ */
+function sink(f, [x, z], go) {
+  const a = f.pos.clone(), sea = -1.1;  // details.js addSky puts the water at -1.1
+  f.jumping = true; f.obj.rotation.y = Math.atan2(x - a.x, z - a.z);
+  run(1.6, (t) => {
+    const u = Math.min(1, t / 1.6);
+    f.lean = 1.2 * u;  // the demon's animate bends its neck by this
+    f.pos.lerpVectors(a, new THREE.Vector3(x, a.y, z), u).y += Math.sin(Math.PI * u) * 2.5 - (a.y - sea + 4.5) * u ** 4;  // clears the rail, ends 4.5 m under water
+  }, () => {
+    f.alive = f.obj.visible = false; S.shake = 0.8;
+    for (let i = 0; i < 40; i++) spawn(new THREE.Vector3(x, sea, z).add(rnd(3)), i % 2 ? "#bff0ff" : "#4aa8e8", 1.2, 3, rnd(8));
+    go();
+  });
+}
+
+/** The bay's light show: eight coloured beams that sweep the sky from a building's roof. Args: id: a layout building. ex: "sands" */
+function addBeams(id) {
+  const b = W.layout.buildings.find((b) => b.id === id), geo = new THREE.ConeGeometry(2.2, 48, 16, 1, true).rotateX(Math.PI).translate(0, 24, 0);  // the tip is on the roof
+  beams = [...Array(8)].map((_, i) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: ["#b44cf5", "#2fa8ff", "#ff4fd8", "#8fe07a"][i % 4], transparent: true, opacity: 0.35,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    m.position.set(b.x + ((i + 0.5) / 8 - 0.5) * b.w, b.height, b.z);
+    W.stage.scene.add(m);
+    return m;
+  });
+}
+
+/** Brii's state from a script value. Args: v: ex: "follow" | "gone" | { tied: [x, z] } | { hung: [x, z] } */
+function setBrii(v) {
+  briiState = v;
+  if (v === "follow") brii.follow(); else if (v === "gone") brii.gone(); else if (v.hung) brii.hung(v.hung); else brii.tied(v.tied);
+}
 
 /**
  * Add forms and show the "You learned new skills!" card: one card per form (short name only); a click shows what it
@@ -513,6 +598,18 @@ function dark(on, go) {
 }
 
 /**
+ * Colour the day's light, sky and sea for a sunset. Shadows keep their direction.
+ * Args: u: how far the sun is down, 0 = day, 1 = deep orange. ex: 0.5
+ */
+function setDusk(u) {
+  const { scene, sun } = W.stage, sky = lights[0];
+  dusk ??= [[sun.color, "#ff8a45"], [sky.color, "#ffb48a"], [sky.groundColor, "#7a5a78"], [scene.background, "#d9825a"], [scene.getObjectByName("sea").material.color, "#c9744f"]]
+    .map(([color, low]) => ({ color, day: color.clone(), low: new THREE.Color(low) }));
+  dusk.forEach(({ color, day, low }) => color.lerpColors(day, low, u));
+  sunk = u;
+}
+
+/**
  * Hand over to the next chapter: clear this chapter's progress, then open its first world, or show "To be continued".
  */
 function nextChapter() {
@@ -528,7 +625,7 @@ function endCard(title, text) {
   $("end").classList.remove("hidden");
 }
 
-/** Hearts spin and bob; walking into one shows the "A memory" card with its text for 5 s and saves it as picked up. */
+/** Hearts spin and bob; walking into one saves it as picked up and shows its photo until a tap, or the "A memory" card with its text for 5 s. */
 function tickHearts(dt) {
   hearts.forEach((h, i) => { h.m.rotation.y += dt * 1.6; h.m.position.y = h.y + 1 + Math.sin(t * 2 + i) * 0.15; });
   if (busy) return;
@@ -536,5 +633,6 @@ function tickHearts(dt) {
   if (!h) return;
   hearts.splice(hearts.indexOf(h), 1); W.stage.scene.remove(h.m); done.add(h.id); save();
   for (let i = 0; i < 10; i++) spawn(h.m.position.clone(), "#ff9fb0", 0.8, 2, new THREE.Vector3(0, 1.5, 0));
+  if (h.photo) { busy = true; W.mover.goTo([]); return showPhoto(h, () => { busy = false; }); }
   $("memotext").textContent = h.text; $("memo").classList.remove("hidden"); memoT = 5;
 }

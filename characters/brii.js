@@ -1,5 +1,6 @@
 /**
- * Brii, J's partner: loading his model and making him follow her, step back in fights, vanish, or stand tied at a spot.
+ * Brii, J's partner: loading his model and making him follow her, step back in fights, vanish, stand tied at a
+ * spot, or hang from a rope.
  *
  * The player controls only her; without this he would stand where he spawned. He never opens doors or starts fights:
  * only her mover does that, and this module never touches doors except to keep off their rings.
@@ -12,6 +13,7 @@
  *   follower.fightStance(foePos);            // 3 m behind her, away from the demon, facing it
  *   follower.gone();                         // hidden (the flash takes him)
  *   follower.tied([x, z]);                   // stands still at the spot (the model has no arm pivots)
+ *   follower.hung([x, z]);                   // hangs there on a rope: he swings, kicks and panics (OUTLINE.md "Hanging Brii")
  *   follower.pos;                            // his position, a Vector3
  *
  * Called from: worlds/engine (engine-core task, not wired yet) → loadBrii, makeBriiFollower; frame loop → follower.update
@@ -25,31 +27,39 @@ const NEAR = 1.5, FAR = 2.5, FIGHT = 3;  // metres from her: where he stands, wh
 const CATCH_UP = 5;                  // he dashes on routes over 5 m: her dash opens that gap at once, her walk never does
 const DOOR = 1.2;                  // the radius at which a stop opens a door (play.js goThroughDoor); he keeps out of it
 const REPLAN = 0.5;                  // seconds between routes while she moves; A* on the school grid takes a few ms
+const ROPE_TOP = 6.6, FEET = 2.2;    // metres above the floor: the rope's knot under the palm's leaves, and his feet
+const ROPE_Z = -0.33;                // the rope goes up 0.33 m behind him, clear of his hair
 
 /**
- * Move him every frame by mode: follow her, hold his place in a fight, or nothing (gone, tied).
+ * Move him every frame by mode: follow her, hold his place in a fight, swing on a rope (hung), or nothing (gone, tied).
  * Args: brii: from loadBrii. ex: { model, legs }
  *       world: grid: from makeGrid. findPath: from path.js. heightAt: floor height. ex: (x, z) => 0
  *              doors: rings to keep off, from buildWorld. ex: [{ x: 32, z: 3.8 }]
  *       spawn: start [x, z] in metres. ex: [-41, 50]
- * Returns: the follower. ex: { pos: Vector3, update(dt, herPos, herFacing), follow(), fightStance(foePos), gone(), tied([x, z]) }
+ * Returns: the follower. ex: { pos: Vector3, update(dt, herPos, herFacing), follow(), fightStance(foePos), gone(), tied([x, z]), hung([x, z]) }
  */
 export function makeBriiFollower(brii, { grid, findPath, heightAt = () => 0, doors = [] }, [x, z]) {
   const world = { grid, heightAt, doors };
   const pos = new THREE.Vector3(x, heightAt(x, z), z);
   const spray = makeSpray(brii.model.parent);  // the scene loadBrii put him in
   let mode = "follow", foe = null, route = [], timer = 0, t = 0, phase = "walk", breath = 0;
-  const show = (on) => { brii.model.visible = on; route = []; timer = 0; };
+  const hanging = addHanging(brii.model);
+  const show = (on) => {
+    brii.model.visible = on; route = []; timer = 0; brii.model.rotation.z = 0;
+    hanging.forEach((o) => { o.visible = mode === "hung"; });
+  };
   return {
     pos,
     follow() { mode = "follow"; show(true); },
     fightStance(foePos) { mode = "fight"; foe = { x: foePos.x, z: foePos.z }; show(true); },
     gone() { mode = "gone"; show(false); },
     tied([tx, tz]) { mode = "tied"; show(true); pos.set(tx, heightAt(tx, tz), tz); },
+    hung([hx, hz]) { mode = "hung"; show(true); pos.set(hx, heightAt(hx, hz), hz); brii.model.rotation.y = 0.66; },  // 0.66: he faces the camera
     update(dt, herPos, herFacing) {
       t += dt;
       timer -= dt;
       spray.update(dt);
+      if (mode === "hung") return swingOnRope(brii, pos, t);
       let look = foe;
       if (mode === "follow" || mode === "fight") {
         const goal = mode === "fight" ? fightGoal(pos, herPos, foe) : followGoal(pos, herPos, herFacing, world);
@@ -68,6 +78,49 @@ export function makeBriiFollower(brii, { grid, findPath, heightAt = () => 0, doo
       if (brii.legs[0]) { brii.legs[0].rotation.x = swing; brii.legs[1].rotation.x = -swing; }
     },
   };
+}
+
+/**
+ * Swing him on the rope and kick his legs. He turns around the rope's knot, not around his feet.
+ * Args: brii: ex: { model, legs }. pos: the floor point under the knot. ex: Vector3(-37, 0, 15.3). t: seconds. ex: 12.3
+ */
+function swingOnRope({ model, legs }, pos, t) {
+  model.rotation.z = Math.sin(t * 1.8) * 0.14;
+  model.position.set(0, FEET - ROPE_TOP, -ROPE_Z).applyEuler(model.rotation).add(pos).y += ROPE_TOP;
+  legs.forEach((l, i) => { l.rotation.x = Math.sin(t * 11 + i * Math.PI) * 0.8; });
+}
+
+/**
+ * Build what shows only while he hangs: the rope around his chest and arms (never his neck), and the panicked face:
+ * big round eyes with tiny pupils, a small open mouth and sweat drops. The user found the outline's red veins and teeth
+ * ugly, so they are left out. The big shapes cover his normal face.
+ * Args: model: his Group, whose `head` turns at the neck (1.02 m up).
+ * Returns: the two groups, hidden. ex: [rope, face]
+ */
+function addHanging(model) {
+  const rope = new THREE.Group(), face = new THREE.Group();
+  const add = (group, geo, color, at) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.6 }));
+    m.position.set(...at); group.add(m);
+  };
+  const ball = (color, at, size) => add(face, new THREE.SphereGeometry(1, 24, 16).scale(...size), color, at);
+
+  const long = ROPE_TOP - FEET - 0.8;  // from his chest (0.8 m up the model) to the knot
+  for (const y of [0.72, 0.775, 0.83]) add(rope, new THREE.TorusGeometry(0.33, 0.028, 8, 28).rotateX(Math.PI / 2).scale(1, 1, 0.74), "#c9a36a", [0, y, 0]);
+  add(rope, new THREE.CylinderGeometry(0.03, 0.03, long, 8), "#c9a36a", [0, 0.8 + long / 2, ROPE_Z]);
+
+  for (const side of [-1, 1]) {
+    ball("#2a1e2a", [side * 0.1, 0.265, 0.247], [0.08, 0.09, 0.03]);  // the dark rim of the eye
+    ball("#ffffff", [side * 0.1, 0.265, 0.252], [0.07, 0.08, 0.035]);
+    ball("#2a1e2a", [side * 0.09, 0.265, 0.285], [0.018, 0.022, 0.008]);
+    ball("#8fd0f5", [side * 0.235, 0.33, 0.17], [0.022, 0.036, 0.022]);  // sweat
+  }
+  ball("#9b4a45", [0, 0.152, 0.265], [0.058, 0.052, 0.04]);  // the open mouth, then its tongue
+  ball("#f2a39a", [0, 0.128, 0.29], [0.034, 0.02, 0.016]);
+
+  model.add(rope); model.getObjectByName("head").add(face);
+  rope.visible = face.visible = false;
+  return [rope, face];
 }
 
 /**

@@ -8,6 +8,8 @@
  *              worlds/<world>/index.html → runWorld → buildWorld → addIsland, addProps
  *              worlds/sg-gardens/landmarks.js → addHider, lightPools, addGroundShape
  *              worlds/sg-merlion/landmarks.js → alongPath, landOutline, slab
+ *              worlds/th-zoo/landmarks.js → addGroundShape, addHider, paintByHeight
+ *              worlds/vn-cu-chi/landmarks.js → addHider, groundTextures, landOutline, lightPools, paintByHeight
  */
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -34,8 +36,12 @@ export function addDetails(stage, layout) {
   const clouds = addClouds(stage.scene, layout.size, style.clouds ?? 9);
   const lines = addOutlines(stage.scene, style.outline);
   const hiders = stage.scene.children.filter((o) => o.userData.hider);
+  const movers = stage.scene.children.filter((o) => o.userData.move);  // a landmark's own moving things. ex: the zoo's animals
+  let t = 0;
   return {
     update(dt, pos) {
+      t += dt;
+      movers.forEach((o) => o.userData.move(t, dt));
       driftClouds(clouds, dt, pos, stage.camera, layout.size);
       fadeHiders(hiders, pos, stage.camera);
       lantern?.position.set(pos.x + 1.6, pos.y + 4, pos.z + 2);  // between her and the camera, so it lights the side we see
@@ -443,7 +449,10 @@ function addOutlines(scene, { color = "#3a2a20", opacity = 0.55, angle = 30, ski
   const soft = [...LEAVES, ...AUTUMN, ...skip];  // foliage is round (no edge passes 30°) but costs ~40 % of the outline time
   const hard = scene.children.filter((o) => o.userData.outline && !soft.includes("#" + o.material.color.getHexString()));
   const edges = hard.map((m) => new THREE.EdgesGeometry(m.geometry, angle));
-  scene.add(new THREE.LineSegments(mergeGeometries(edges), mat));  // one draw call for every line in the world
+  scene.add(new THREE.LineSegments(mergeGeometries(edges), mat));  // one draw call for every line in the world that stands still
+  const inked = [];  // parts of moving things carry their own lines
+  scene.traverse((o) => { if (o.userData.outline && o.parent !== scene) inked.push(o); });
+  inked.forEach((o) => o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, angle), mat)));
   return mat;
 }
 
@@ -487,7 +496,7 @@ export function addHider(kit, parts) {
  * Args: geo: ex: LatheGeometry. low, high: ex: "#ff9cf0", "#a455f0"
  * Returns: the same geometry, with a `color` attribute. ex: LatheGeometry
  */
-function paintByHeight(geo, low, high) {
+export function paintByHeight(geo, low, high) {
   geo.computeBoundingBox();
   const { min, max } = geo.boundingBox, p = geo.attributes.position, from = new THREE.Color(low), to = new THREE.Color(high);
   const colors = new Float32Array(p.count * 3);
@@ -560,6 +569,7 @@ function addSky(scene, { water = "#4a9792", sky = water, haze = 0.75 }) {
   scene.children.find((o) => o.isHemisphereLight).groundColor.set("#5a8f8a");
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: water, roughness: 0.35 }));
   sea.position.y = -1.1;
+  sea.name = "sea";  // story.js setDusk colours it
   sea.receiveShadow = true;
   scene.add(sea);
   const div = Object.assign(document.createElement("div"), { id: "haze" });

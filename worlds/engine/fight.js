@@ -6,7 +6,7 @@
  * from each demon (view, radius, headR), and the moves are the forms she has learned so far.
  *
  * Called from: worlds/<world>/index.html → runWorld → startStory → initFight; story.js fight → startFight;
- *              story.js steps → run, spawn; story.update → tickFight
+ *              story.js steps → run, spawn, playTechnique; story.update → tickFight
  */
 import * as THREE from "three";
 import demons from "../../characters/demons/index.js";
@@ -287,7 +287,7 @@ function across(p0, d) {
  * a final blow adds head-off and ash.
  * Args: tech: a form. foe: the fighting foe. opts: ex: { final: true, miss: false }. done: ex: () => afterHit(false)
  */
-function playTechnique(tech, foe, { final = false, miss = false }, done) {
+export function playTechnique(tech, foe, { final = false, miss = false }, done) {
   const p0 = W.pos.clone(), d = foe.pos.clone(), e = across(p0, d);
   const dir = e.clone().sub(p0).setY(0).normalize();
   const k = { tech, p0, d, e, dir, side: new THREE.Vector3(-dir.z, 0, dir.x), gy: ground(d.x, d.z) ?? d.y, neck: foe.head.getWorldPosition(new THREE.Vector3()).y };
