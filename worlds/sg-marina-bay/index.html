@@ -16,9 +16,9 @@ Story spots (Chapter 2, place 3), for implement-story, in metres [x, z]. She wal
   Heart [32, -14], "Remember that escalator?", at the foot of the escalator.
   Heart [34, -50], "It was too high and too confusing", on the terrace, 9.6 m up, at the mall entrance.
   Light Show Demon [10, 10], on the open plaza; 10 m around it is flat and clear.
-  Brii's palm [-38, 14], by the water. Marina Bay Sands is straight behind it on the screen, but mostly above the normal
-  view: the scene needs a wide shot (about 85 m, aimed 35 m up the screen), which story.js cannot do yet.
-  Shutter Demon [-27, 6], on the open plaza; 10 m around it is flat and clear.
+  Brii's palm [-38, 14], by the water; he hangs at [-37, 15.3], on the camera's side of the trunk. Marina Bay Sands is
+  straight behind it on the screen, but mostly above the normal view, so the scene cuts to a wide shot (a `look` step).
+  Shutter Demon [-36, 7], on the open plaza, close enough to the palm that Brii stays on screen in the fight.
 
 Called from: browser → /worlds/sg-marina-bay/ (serve the repo root) → engine/world.js runWorld
              worlds/sg-merlion/ → the ring at the jetty
@@ -44,7 +44,8 @@ import { addSands, addDeck, addMall, addEntrance, addEscalator, addTerrace, addR
 
 runWorld({ builders: { sands: addSands, deck: addDeck, mall: addMall, entrance: addEntrance, escalator: addEscalator, terrace: addTerrace,
   rail: addRail, oculus: addOculus, garden: addGarden, crystal: addCrystal, dome: addDome, pavilion: addPavilion,
-  floor() {} } });  // floor: only the walk test uses it (the escalator's ramp and sides), nothing to draw
+  floor() {} },  // floor: only the walk test uses it (the escalator's ramp and sides), nothing to draw
+  story: "../../story/chapters/02-singapore/sg-marina-bay.json" });
 </script>
 </body>
 </html>

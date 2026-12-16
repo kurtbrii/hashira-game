@@ -1,0 +1,76 @@
+{
+  "brii": { "hung": [-37, 15.3] },
+  "foes": [
+    { "id": "light-show", "demon": "light-show", "at": [10, 10], "rounds": [7, 7], "talk": {
+      "2": [
+        { "who": "light-show", "text": "Enjoy the show... it's your last!" },
+        { "who": "j", "text": "I've seen better shows." }
+      ],
+      "4": [
+        { "fall": "bulb", "from": "light-show" },
+        { "who": "light-show", "text": "My bulbs! My beautiful bulbs!" },
+        { "who": "j", "text": "Lights out." }
+      ]
+    } },
+    { "id": "shutter", "demon": "shutter", "at": [-36, 7], "hidden": true, "rounds": [2, 2], "flees": true, "arts": ["lunge"], "talk": {
+      "1": [
+        { "who": "shutter", "text": "Careful! You'll ruin my collection!" },
+        { "who": "j", "text": "That's the plan." },
+        { "who": "shutter", "text": "Do you know how long these took me? Years!" },
+        { "who": "j", "text": "We were in those years. You only watched." }
+      ]
+    } }
+  ],
+  "hearts": [
+    { "at": [32, -14], "text": "Remember that escalator? It was so, so high." },
+    { "at": [34, -50], "text": "God, I thought we were lost! It was too high and too confusing." }
+  ],
+  "beats": [
+    { "id": "meet", "on": { "near": [10, 10], "r": 6 }, "steps": [
+      { "who": "light-show", "text": "Ladies and gentlemen... the main event!" },
+      { "who": "j", "text": "Where is Brii?" },
+      { "who": "light-show", "text": "Buy a ticket first. It costs... your life!" },
+      { "who": "j", "text": "Then no refunds for you." }
+    ] },
+    { "id": "end", "on": { "win": "light-show" }, "steps": [
+      { "who": "light-show", "text": "He's... right there... look up..." },
+      { "who": "j", "text": "Thank you." },
+      { "unlock": ["fire-wheel"] },
+      { "look": [-37, 14], "zoom": 14 },
+      { "wait": 3 }
+    ] },
+    { "id": "find", "guide": true, "on": { "near": [-38, 14], "r": 4 },"after": ["sg-marina-bay/end"], "steps": [
+      { "lights": "sands" },
+      { "look": [-36, 14], "zoom": 12 },
+      { "who": "brii", "text": "You came." },
+      { "who": "j", "text": "Of course I came. Who else will buy me pineapple juice?" },
+      { "who": "brii", "text": "Look up, J." },
+      { "look": [-78, -38], "zoom": 85 },
+      { "wait": 5 },
+      { "look": [-36, 14], "zoom": 12 },
+      { "who": "brii", "text": "Even kidnapped... I still got to see this with you." },
+      { "look": [-36, 11], "zoom": 18 },
+      { "spawn": "shutter" },
+      { "who": "shutter", "text": "What a sweet moment. Let me keep it." },
+      { "who": "j", "text": "You won't take him again." },
+      { "who": "shutter", "text": "But he looks so good up there. Like a postcard!" },
+      { "who": "j", "text": "Give him back. He still owes me a date." },
+      { "who": "shutter", "text": "I already have the photo. Smile!" },
+      { "who": "j", "text": "Not without my make up on!" },
+      { "technique": "fire-wheel", "on": "shutter" },
+      { "who": "shutter", "text": "Hey! You ruined the shot!" },
+      { "who": "j", "text": "Then delete it." }
+    ] },
+    { "id": "flash", "on": { "win": "shutter" }, "steps": [
+      { "who": "shutter", "text": "Ha ha ha! Nice try!" },
+      { "flash": 2, "from": "shutter" },
+      { "brii": "gone" },
+      { "wait": 2.6 },
+      { "who": "j", "text": "I failed to save him again..." },
+      { "who": "shutter", "text": "Keep that one, I have more..." },
+      { "photo": "story/photos/clues/cruise.jpg", "at": [-33, 13] },
+      { "who": "j", "text": "The cruise, then..." },
+      { "choices": [{ "label": "Continue to The Cruise", "next": true }] }
+    ] }
+  ]
+}
