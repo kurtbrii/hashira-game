@@ -37,8 +37,8 @@ The reference for every chapter's places. One chapter = one country. Each place 
 
 ### 5. Taiwan
 
-- Shifen and Jiufen
-- Taipei 101
+- Yehliu Geopark (first stage, by day, by the sea)
+- Shifen and Jiufen (last stage, at night: the final fight)
 
 ## Open
 

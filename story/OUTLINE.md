@@ -41,8 +41,8 @@
 | Zoo | Tenth Form: Constant Flux | Sunflower Thrust | 7 / 5 |
 | Cu Chi Tunnels | none | Fake Rainbow | 7 / 6 |
 | Mekong River | Eleventh Form: Dead Calm | Dragon Sun Halo Head Dance | 8 / 7 |
-| Shifen and Jiufen | none (she knows all) | none | 8 / 7 |
-| Final stage (Taiwan) | Final Form: 9 Years of Love (water and fire as one) | | all + final |
+| Yehliu | none (she knows all) | none | 8 / 7 |
+| Final stage (Shifen and Jiufen) | Final Form: 9 Years of Love (water and fire as one) | | all + final |
 
 - **The final stage** is the last place in Taiwan. J has the POC's conversation with the Shutter Demon (`CONFIG.dialog` and `CONFIG.talk`), then the POC's climax cutscene (`CONFIG.cutscene`). After it, she unleashes the Final Form: 9 Years of Love (`CONFIG.finalForm`).
 
@@ -64,12 +64,16 @@
 | Light Show Demon (Marina Bay) | 7 |
 | Naga Demon (Cruise) | 6 |
 | Beast Demon (Zoo) | 7 |
+| Tunnel Demon (Cu Chi Tunnels) | 7 |
+| Catfish Demon (Mekong River) | 8 |
+| Rock Queen Demon (Yehliu) | 8 |
+| Lantern Demon (Shifen and Jiufen) | 9 |
 | Shutter Demon, short fight at the end of a country's last stage | 2 |
 | Shutter Demon, final boss (Taiwan) | 12 |
 
 ## Photos
 
-Every photo that falls (a memory photo or a clue photo) lands a few metres away from J, not at her feet. It glows like a heart. J walks to it and picks it up, and then the game shows the photo. So J still walks at the end of each chapter.
+Every photo that falls lands a few metres away from J, not at her feet. It glows like a heart. J walks to it and picks it up, and then the game shows the photo. So J still walks at the end of each chapter.
 
 ## Chapters
 
@@ -196,7 +200,7 @@ The main villain of the whole game. It looks like a demon first; the photos are 
 - Big, but not super tall: about 5 m, about three times J's height.
 - Long, thin arms that reach the ground, like a gorilla's, with claw-tipped fingers.
 - A cloak of thousands of stolen photos that flap in the wind. Some are photos of Brii and J.
-- **Falling photos:** J fights it in a short fight at the end of every country. Each fight drops exactly one photo from its cloak, a few metres away; J walks to it and picks it up (see Photos). The final fight in Taiwan takes 12 hits but still drops only one photo. They are real photos of Brii and J, in `story/photos/` (the user adds them later).
+- **Falling photos:** J fights it in a short fight at the end of every country. Each fight leaves exactly one photo, a few metres away; J walks to it and picks it up (see Photos). The final fight in Taiwan takes 12 hits but still drops only one photo. They are real photos of Brii and J, in `story/photos/` (the user adds them later).
 - A real demon, not a camera: ash-gray skin, two curved black horns, a wide mouth full of sharp teeth, and long claws.
 - Two red demon eyes, plus a third eye in the middle of its forehead. The third eye glows white before it opens; the demon flash comes from it.
 - An old travel trunk on its back, covered in stickers: Singapore, Thailand, Vietnam, Taiwan.
@@ -215,9 +219,7 @@ The main villain of the whole game. It looks like a demon first; the photos are 
   2. He stands up, with his normal face again, as if nothing happened.
   3. Brii: "Now that the demons are dead, we can continue our date. Shall we?"
 - School has no hanging scene: the Shutter Demon only steals Brii there.
-- Two kinds of photo, never mixed up. J picks up both the same way (see Photos):
-  - **Memory photo:** a real photo of Brii and J from that country. It falls off the Shutter Demon's cloak in the fight.
-  - **Clue photo:** a real photo of Brii and J in the next country, best at its first place (the user adds it). The Shutter Demon leaves it after the flash, so J knows where to go.
+- Only one photo falls at the end of a country: the **clue photo**. It is a real photo of Brii and J in the next country, best at its first place (the user adds it), so J knows where to go.
 
 ### 2. Singapore
 
@@ -252,12 +254,26 @@ Every place in every chapter has hearts. They work as in School: Brii talks to J
 3. The Shutter Demon steps out of the dark. Before the fight:
    - Shutter Demon: "What a sweet moment. Let me keep it."
    - J: "You won't take him again."
+   - Shutter Demon: "But he looks so good up there. Like a postcard!"
+   - J: "Give him back. He still owes me a date."
    - Shutter Demon: "I already have the photo. Smile!"
+   - J: "Not without my make up on!"
    - **Cutscene:** before it can take the photo, J performs her latest Hinokami Kagura form (here: Fire Wheel, which she just learned from the Light Show Demon's stage). It plays by itself; the player does not pick a move.
+   - Shutter Demon: "Hey! You ruined the shot!"
+   - J: "Then delete it."
 4. Short fight (2 hits).
-   - After hit 1: Shutter Demon: "Careful! You'll ruin my collection!" / J: "That's the plan."
-   - Hit 2: a photo falls off its cloak. Shutter Demon: "Keep that one. I have more." Memory photo: a real photo of Brii and J at Marina Bay.
-5. FLASH. Brii is gone. Clue photo: a real photo of Brii and J on the cruise in Thailand (the first stage of chapter 3).
+   - After hit 1:
+     - Shutter Demon: "Careful! You'll ruin my collection!"
+     - J: "That's the plan."
+     - Shutter Demon: "Do you know how long these took me? Years!"
+     - J: "We were in those years. You only watched."
+   - Hit 2: the Shutter Demon does not fall. Shutter Demon: "Ha ha ha! Nice try!"
+5. FLASH. Brii and the Shutter Demon are gone.
+   - J: "I failed to save him again..."
+   - Shutter Demon (only its voice): "Keep that one, I have more..."
+   - One photo falls, the only one in this stage. It is the clue photo: a real photo of Brii and J on the cruise in Thailand (the first stage of chapter 3).
+   - After J sees the photo: J: "The cruise, then..."
+   - A button shows: **"Continue to The Cruise"**. It opens chapter 3.
 
 **Gardens by the Bay: the Supertree Demon**
 
@@ -323,8 +339,11 @@ New in this chapter: the Shutter Demon gets annoyed, because its stolen photos d
 | Cruise: at the buffet, on the lower deck | "We ate so much at this buffet, we could barely stand up!" |
 | Cruise: at the rail, on the top deck | "Remember the wind up here? I thought it would blow us away." |
 | Cruise: in the open middle of the top deck | "The music played, the ship kept moving, and we just danced." |
-| Zoo: by the capybaras | "So many animals here... and we never got to feed the capybara. I'm still sad about it." |
+| Zoo: by the capybaras | "So many animals here... and we never got to feed the capybara... Brii is still sad about it." |
 | Zoo: at the elephant show | "Remember the elephant that could paint? And then it danced, too!" |
+| Zoo: at the tiger cub corner | no text; shows the real photo |
+| Zoo: at the giraffe terrace | no text; shows the real photo |
+| Zoo: at the zebra field | no text; shows the real photo |
 
 **End (Zoo, at sunset, after the Beast Demon falls)**
 
@@ -339,6 +358,7 @@ New in this chapter: the Shutter Demon gets annoyed, because its stolen photos d
    - Shutter Demon: "I took your photos. Why do you still remember?!"
    - J: "Because I was there. You only have the paper."
    - Shutter Demon: "Then I'll take a better one. Smile!"
+   - J: "Oh no, you don't!"
    - **Cutscene:** before it can take the photo, J performs her latest Hinokami Kagura form (here: Sunflower Thrust, which she just learned at the Zoo). It plays by itself, as in Singapore.
 4. Short fight (2 hits).
    - After hit 1: Shutter Demon: "Watch the lens!" / J: "Watch the sword."
@@ -377,9 +397,126 @@ New in this chapter: the Shutter Demon gets annoyed, because its stolen photos d
   - After hit 4: Beast: "Feeding time!" / J: "Kitchen's closed."
   - Hit 7: the Beast falls. Its last words: "He's... by the pond... with the capybaras..." / J: "Good boy."
 
+### 4. Vietnam
+
+Order: Cu Chi Tunnels → Mekong River. One demon for each place. Each demon is a twisted version of its place.
+
+**Start (Cu Chi Tunnels)**
+
+- J holds the clue photo. J: "The Cu Chi Tunnels... he's here."
+- J: "I can sniff Brii... and a lot of dirt."
+
+**Heart memories**
+
+| where | text |
+|-------|------|
+| Cu Chi Tunnels: inside a narrow tunnel | "We almost got suffocated in there!" |
+| Cu Chi Tunnels: on the long walk | "So much walking... my legs almost gave up." |
+| Cu Chi Tunnels: in front of the photo's arch | "It's amazing how the Vietnamese dug all of this." |
+| Mekong River: on the boat | "Remember our little boat? We just sat close and watched the river go by." |
+| Mekong River: at the fruit table | "You loved those fruits so much. You just kept eating!" |
+| Mekong River: at the lambanog jar | "I tried the lambanog with the serpent inside... Yuck." |
+
+**End (Mekong River, at sunset, after the Catfish Demon falls)**
+
+1. J finds Brii hanging under a bamboo monkey bridge, his feet just above the water (see "Hanging Brii").
+   - Brii: "J! Something keeps nibbling my shoes!"
+   - J: "Then lift your feet."
+   - Brii: "I've been lifting them for an hour!"
+2. Cute scene, on a small boat.
+   - Brii: "Three countries, and you still came."
+   - J: "I'd come for a hundred."
+3. The Shutter Demon steps out, desperate. Before the fight:
+   - Shutter Demon: "New plan. If you won't forget him, I'll keep him forever."
+   - J: "You can't even keep a photo."
+   - **Cutscene:** before it can take the photo, J performs her latest Hinokami Kagura form (here: Dragon Sun Halo Head Dance, which she just learned at the Mekong). It plays by itself, as in Singapore.
+4. Short fight (2 hits).
+5. FLASH. Brii and the Shutter Demon are gone. One photo falls: the clue photo, a real photo of Brii and J at Yehliu, Taiwan.
+   - J: "Taiwan. This ends there."
+
+**Cu Chi Tunnels: the Tunnel Demon**
+
+- A huge mole-centipede made of red clay and roots, with glowing eyes and shovel claws. Only about the earth: no war imagery.
+- J fights it inside the tunnels.
+- Attacks: Cave In, Root Grab.
+- Before the fight:
+  - Tunnel Demon: "Who is stomping on my roof?"
+  - J: "Someone looking for Brii."
+  - Tunnel Demon: "Down here, nobody finds anybody."
+  - J: "Good thing I have a good nose."
+- Fight (7 hits). No talk after hits 1, 3, 5 and 6.
+  - After hit 2: Tunnel Demon: "Lost yet, little one?" / J: "I'm just small enough to fit."
+  - After hit 4: Tunnel Demon: "I'll bury you!" / J: "Not after our date!"
+  - Hit 7: the Tunnel Demon falls. Its last words: "He's... where the water is brown... and the boats are small..." / J: "The Mekong."
+
+**Mekong River: the Catfish Demon**
+
+- A giant muddy catfish with long whiskers and a broken boat stuck on its back.
+- Attacks: Whisker Lash, Mud Wave.
+- Before the fight:
+  - Catfish Demon: "No boat crosses my river."
+  - J: "I'm not crossing. I'm collecting my boyfriend."
+  - Catfish Demon: "The noisy one? He scared away my dinner."
+  - J: "..."
+  - J: "Yeah... That's him."
+- Fight (8 hits). No talk after hits 1, 3, 4, 6 and 7.
+  - After hit 2: Catfish Demon: "You're getting wet!" / J: "I use Water Breathing."
+  - After hit 5: Catfish Demon: "My whiskers! I just grew those!" / J: "Wait until I cut your head."
+  - Hit 8: the Catfish Demon falls. Its last words: "He's... under the little bridge..." / J: "Thanks. Stay down."
+
+### 5. Taiwan
+
+Order: Yehliu (day, by the sea) → Shifen and Jiufen (night, final stage). One demon for each place. Each demon is a twisted version of its place.
+
+**Start (Yehliu)**
+
+- J holds the clue photo. J: "Yehliu... he's here."
+- J: "I can sniff Brii... and the sea."
+
+**Yehliu: the Rock Queen Demon**
+
+- A twisted version of the Queen's Head rock, with a stone crown and mushroom-rock fists.
+- Attacks: Stone Fists, Sea Spray.
+- Before the fight:
+  - Rock Queen: "Bow to the queen."
+  - J: "I only came for my boyfriend."
+  - Rock Queen: "I've waited thousands of years. He can wait too."
+  - J: "He really can't. He gets hungry."
+- Fight (8 hits). No talk after hits 1, 3, 4, 6 and 7.
+  - After hit 2: Rock Queen: "Careful, my neck is delicate!" / J: "Thanks for telling me."
+  - After hit 5: Rock Queen: "You're ruining a national treasure!" / J: "You started it."
+  - Hit 8: the Rock Queen falls. Its last words: "He's... where the wishes fly..." / J: "Shifen."
+
+**Shifen and Jiufen: the Lantern Demon**
+
+- J arrives. J: "Shifen... the last one. I can feel it."
+- A giant torn sky lantern with a burning mouth and long paper arms.
+- Attacks: Falling Embers, Paper Storm.
+- Before the fight:
+  - Lantern Demon: "Make a wish, little swordswoman."
+  - J: "I wish you'd move."
+  - Lantern Demon: "Wishes here go up... and never come back."
+  - J: "Then I'll go up and get him."
+- Fight (9 hits). No talk after hits 1, 3, 4, 6, 7 and 8.
+  - After hit 2: Lantern Demon: "You're burning with worry!" / J: "I've got water for that."
+  - After hit 5: Lantern Demon: "My paper! You tore my paper!" / J: "Should've used thicker paper."
+  - Hit 9: the Lantern Demon falls. Its last words: "He's... up there... with the one who takes pictures..." / J: "Then that's where I'm going."
+
+**Final fight (Shifen and Jiufen): the Shutter Demon**
+
+1. Brii hangs from a giant sky lantern, just high enough to keep him kicking (see "Hanging Brii").
+2. The talk before the fight: the POC's conversation (see "The final stage").
+3. Fight (12 hits).
+   - After hit 2: Shutter Demon: "I have every memory of you!" / J: "You have pictures. I have him."
+   - After hit 4: Shutter Demon: "Nine years? I'll erase every one!" / J: "Try."
+   - After hit 6: Brii: "J! I'm getting dizzy up here!" / J: "Almost done!"
+   - After hit 8: Shutter Demon: "Why won't you give up?!" / J: "You watched us. You should know."
+   - After hit 11: J falls to her knees, the POC's cutscene plays, and she uses the Final Form: 9 Years of Love (hit 12).
+4. The Shutter Demon breaks apart, and about 10 photos float down one by one.
+5. The "Untie Brii" button shows (see "Hanging Brii").
+
 ## Open
 
-- Chapters 4–5: the story in each country.
-- Final chapter: after J defeats the Shutter Demon, a lot of pictures show, maybe 10, in random order. Not decided: which photos, how they show, and if they come before or after the "Untie Brii" button.
+- Yehliu, Shifen and Jiufen: the heart memories.
+- Final chapter: which of the photos (about 10) show after the Shutter Demon dies.
 - J's name on screen: "J" or another name. (Him: Brii.)
-- The final boss (12 hits): its lines during the fight. The POC's conversation covers only the talk before it.
