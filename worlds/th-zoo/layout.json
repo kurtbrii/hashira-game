@@ -1,0 +1,74 @@
+{
+  "size": [200, 170],
+  "grass": "#9fb46a",
+  "spawn": [72, 67],
+  "view": 30,
+  "style": { "water": "#4a9792", "haze": 0.75, "clouds": 6, "edge": 2.2,
+             "outline": { "color": "#3a2a20", "opacity": 0.55, "angle": 30, "skip": ["#7d9a45", "#93a955"] },
+             "ground": { "grass": ["#9fb46a", "#7fa34f", "#8fb840", "#7fb52e", "#6f9f45"], "dirt": ["#d8c398", "#cdb68c"], "concrete": ["#e0cda6", "#cbbd9c", "#e6d8bf"], "asphalt": ["#5f6267"] } },
+  "patches": [
+    { "name": "Panya Indra road", "x": 0, "z": 79, "w": 198, "d": 9, "color": "#5f6267" },
+    { "name": "sidewalk", "x": 0, "z": 73, "w": 198, "d": 3, "color": "#cbbd9c" },
+    { "name": "gate forecourt", "x": 72, "z": 65, "w": 26, "d": 13, "color": "#cbbd9c" },
+    { "name": "ground in front of the elephant stage", "x": 40, "z": 15, "w": 31, "d": 14, "color": "#cdb68c" }
+  ],
+  "buildings": [
+    { "id": "gate", "kind": "gate", "name": "Safari World", "x": 72, "z": 57, "w": 16, "d": 3, "top": 0, "sign": "SAFARI WORLD", "sub": "Since 1988" },
+    { "id": "gate-foot-w", "kind": "solid", "name": "Gate foot", "x": 65.5, "z": 57, "w": 3, "d": 3, "floors": 0 },
+    { "id": "gate-foot-e", "kind": "solid", "name": "Gate foot", "x": 78.5, "z": 57, "w": 3, "d": 3, "floors": 0 },
+    { "id": "hedge-w", "kind": "hedge", "name": "Hedge", "x": -17, "z": 57, "w": 162, "d": 1.6, "floors": 0 },
+    { "id": "hedge-e", "kind": "hedge", "name": "Hedge", "x": 89, "z": 57, "w": 18, "d": 1.6, "floors": 0 },
+    { "id": "tickets", "name": "Ticket office", "x": 88, "z": 46, "w": 11, "d": 7, "floors": 1, "wall": "#efe2c4", "roof": "#8a4a38", "sign": "TICKETS" },
+    { "id": "eggs", "name": "Eggs World", "x": 72, "z": 8, "w": 20, "d": 9, "floors": 1, "wall": "#e6d8b4", "roof": "#b8ab7c", "sign": "EGGS WORLD" },
+    { "id": "restaurant", "name": "Savanna Grand Buffet Restaurant", "x": 66, "z": -24, "w": 28, "d": 13, "floors": 2, "wall": "#efe6d6", "roof": "#7f97a8", "sign": "SAVANNA GRAND" },
+
+    { "id": "elephants", "kind": "elephants", "name": "Elephant Show", "x": 40, "z": 1.5, "w": 27, "d": 13, "floors": 0, "sign": "SAFARI WORLD", "sub": "ELEPHANT SHOW" },
+    { "id": "benches-w", "kind": "benches", "name": "Elephant Show benches", "x": 32, "z": 15.5, "w": 10, "d": 5, "floors": 0 },
+    { "id": "benches-e", "kind": "benches", "name": "Elephant Show benches", "x": 48, "z": 15.5, "w": 10, "d": 5, "floors": 0 },
+
+    { "id": "tiger-cub", "kind": "tigercub", "name": "Tiger cub corner", "x": 34, "z": 45, "w": 14, "d": 7, "floors": 0 },
+    { "id": "giraffes", "kind": "giraffes", "name": "Giraffes", "x": 2, "z": -14, "w": 32, "d": 36, "floors": 0 },
+    { "id": "terrace", "kind": "terrace", "name": "Giraffe Terrace", "x": -17, "z": -8, "w": 6, "d": 12, "top": 0 },
+    { "id": "zebras", "kind": "zebras", "name": "Zebra field", "x": -38, "z": 44.5, "w": 44, "d": 21, "floors": 0 },
+    { "id": "capybaras", "kind": "capybaras", "name": "Capybara pond", "x": -68, "z": 9, "w": 19.6, "d": 18, "floors": 0, "hang": [-60.5, 10.5] }
+  ],
+  "fences": [],
+  "trees": [
+    [-30, 5, 1.2], [-34, -2, 1.3], [-27, -3, 1.1], [-38, -9, 1.3], [-29, -11, 1.2], [-26, 30.5, 1.1], [-34, 30.5, 1.2], [-42, 31, 1.1],
+    [-50, -12, 1.2], [-57, -8, 1.1], [-66, -6, 1.2], [-74, -5, 1.1], [-46, -18, 1.3], [-68, 32, 1.2], [-74, 38, 1.1], [-66, 45, 1.2], [-76, 50, 1.3],
+    [22, 2, 1.1], [22, -8, 1.3], [58, -4, 1.2], [58, 4, 1.1], [86, 30, 1.2], [88, 20, 1.1], [86, 2, 1.2],
+    [46, 37, 1.1], [56, 38, 1.2], [14, 50, 1.2], [4, 51, 1.1], [-6, 49, 1.2], [62, 48, 1.1]
+  ],
+  "treeRows": [
+    { "from": [-94, -79], "to": [94, -79], "step": 9 },
+    { "from": [-90, -71], "to": [90, -71], "step": 9 },
+    { "from": [-94, -63], "to": [94, -63], "step": 9 },
+    { "from": [-90, -55], "to": [90, -55], "step": 9 },
+    { "from": [-94, -47], "to": [94, -47], "step": 9 },
+    { "from": [-90, -38], "to": [90, -38], "step": 9 },
+    { "from": [-93, -30], "to": [-93, 50], "step": 8 },
+    { "from": [-85, -26], "to": [-85, 46], "step": 8 },
+    { "from": [-78, -24], "to": [-24, -27], "step": 9 },
+    { "from": [94, -30], "to": [94, 38], "step": 8 },
+    { "from": [-94, 64], "to": [52, 64], "step": 9 }
+  ],
+  "houses": [],
+  "props": [
+    { "type": "ground", "w": 7, "y": 0.052, "color": "#e0cda6", "points": [[72, 60], [72, 46], [69, 36], [60, 29], [44, 26], [24, 26], [0, 26]] },
+    { "type": "ground", "w": 6, "y": 0.054, "color": "#e0cda6", "points": [[0, 26], [-16, 22], [-30, 15], [-42, 9], [-48, 8]] },
+    { "type": "ground", "w": 4, "y": 0.056, "color": "#e0cda6", "points": [[72, 47], [60, 50.5], [48, 51.5], [26, 51.5]] },
+    { "type": "ground", "w": 4, "y": 0.056, "color": "#e0cda6", "points": [[-18, 22], [-19, 10], [-18, -2]] },
+    { "type": "ground", "w": 4, "y": 0.056, "color": "#e0cda6", "points": [[-50, 14], [-57, 21], [-68, 21.5], [-80, 21]] },
+    { "type": "ground", "w": 4, "y": 0.056, "color": "#e0cda6", "points": [[40, 26], [40, 9]] },
+    { "type": "ground", "y": 0.06, "color": "#e6d8bf", "points": [[10, 26], [9.2, 29.8], [7.1, 33.1], [3.8, 35.2], [0, 36], [-3.8, 35.2], [-7.1, 33.1], [-9.2, 29.8], [-10, 26], [-9.2, 22.2], [-7.1, 18.9], [-3.8, 16.8], [0, 16], [3.8, 16.8], [7.1, 18.9], [9.2, 22.2]] },
+    { "type": "ground", "y": 0.06, "color": "#e6d8bf", "points": [[-38, 8], [-38.8, 11.8], [-40.9, 15.1], [-44.2, 17.2], [-48, 18], [-51.8, 17.2], [-55.1, 15.1], [-57.2, 11.8], [-58, 8], [-57.2, 4.2], [-55.1, 0.9], [-51.8, -1.2], [-48, -2], [-44.2, -1.2], [-40.9, 0.9], [-38.8, 4.2]] },
+    { "type": "dash", "from": [-96, 79], "to": [96, 79], "step": 6 },
+    { "type": "palm", "at": [[27, 41.5], [29.5, 40.5], [32.5, 41], [35.5, 40.5], [38.5, 41], [41, 41.5], [60, 59.5], [84, 59.5], [58, 18], [84, 14]] },
+    { "type": "bush", "at": [[28.5, 42.5], [31, 42.2], [34, 42], [37, 42.2], [39.5, 42.5], [25.5, 9.5], [54.5, 9.5], [-24, 8], [-25, 12], [-34, 23], [-30, 24]] },
+    { "type": "lamp", "at": [[67, 52], [64, 25.5], [52, 22], [28, 22], [14, 31], [-13, 15], [-25, 22.5], [-36, 18], [-60, 25], [48, 54.5]] },
+    { "type": "bench", "at": [[60, 33.5], [24, 30.5], [-72, 24.5]], "face": "n" },
+    { "type": "flowerbed", "x": 60, "z": 62, "w": 1.6, "d": 5, "colors": ["pink", "yellow"] },
+    { "type": "flowerbed", "x": 84, "z": 62, "w": 1.6, "d": 5, "colors": ["pink", "yellow"] },
+    { "type": "bin", "at": [[56, 21.5], [-28, 20], [76.5, 50]] }
+  ]
+}

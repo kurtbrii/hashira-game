@@ -1,0 +1,43 @@
+{
+  "brii": "gone",
+  "foes": [
+    { "id": "naga", "demon": "naga", "at": [18.5, 0], "rounds": [6, 6], "flees": true, "talk": {
+      "2": [
+        { "who": "naga", "text": "I will pull thisss ship under!" },
+        { "who": "j", "text": "Not before dessert." }
+      ],
+      "4": [
+        { "who": "naga", "text": "Ssstop rocking the boat!" },
+        { "who": "j", "text": "You're the one hugging it." }
+      ]
+    } }
+  ],
+  "circles": [
+    { "door": "zoo", "after": ["th-cruise/end"] }
+  ],
+  "hearts": [
+    { "at": [-15, -5.8], "text": "We ate so much at this buffet, we could barely stand up!" },
+    { "at": [8, -7.4], "text": "Remember the wind up here? I thought it would blow us away." },
+    { "at": [12.5, 0], "text": "The music played, the ship kept moving, and we just danced." }
+  ],
+  "beats": [
+    { "id": "arrival", "on": "start", "steps": [
+      { "photo": "story/photos/clues/cruise.jpg" },
+      { "who": "j", "text": "A dinner cruise... he's here." },
+      { "who": "j", "text": "I can sniff Brii... and the demon. And the buffet." }
+    ] },
+    { "id": "meet", "on": { "near": [18.5, 0], "r": 4.5 }, "after": ["th-cruise/arrival"], "steps": [
+      { "who": "naga", "text": "Good evening. Table for one?" },
+      { "who": "j", "text": "Table for two. He's just late." },
+      { "who": "naga", "text": "He isssn't coming. You are the dinner." },
+      { "who": "j", "text": "I hope you like it spicy." }
+    ] },
+    { "id": "end", "on": { "win": "naga" }, "steps": [
+      { "look": [18.5, 6], "zoom": 18 },
+      { "sink": "naga", "to": [18.5, 14] },
+      { "who": "naga", "text": "He's... with the animalsss... behind the barsss..." },
+      { "who": "j", "text": "The zoo. Enjoy your swim." },
+      { "unlock": ["drop-ripple-thrust"] }
+    ] }
+  ]
+}

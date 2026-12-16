@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!--
+Walk around Safari World, the zoo in Bangkok, by day (1 unit = 1 metre).
+
+Chapter 3, place 2, the last one: J fights the Beast Demon here and finds Brii over the capybara pond.
+The place itself is layout.json; the shared engine draws it and runs the walking. The gate, the elephant show, the
+animals and the pond are drawn by landmarks.js. The story's `sunset` steps turn the day into evening.
+Real: the look of the gate, the elephant show, the giraffe terrace, the zebra field and the tiger cub corner.
+Changed: the real spots are hundreds of metres apart and stand much closer here, in a new order; the elephant show has no
+roof over its seats, because the roof would hide the stage.
+Guessed: where the capybara pond is (no map shows it), its tree, the ticket office, and the sizes of the animal areas.
+Map data: © OpenStreetMap contributors, ODbL. Looks: reference/, and the user's photos (story/photos/originals/zoo_*.jpg).
+
+Story spots (Chapter 3, place 2; the script is th-zoo.json), in metres [x, z]. She walks from right to left:
+  J's spawn [72, 67], in front of the red gate.
+  Heart [40, 10.5], "Remember the elephant that could paint?", between the benches and the stage.
+  Beast Demon [-2, 26], on the round plaza; 10 m around [0, 26] is flat and clear.
+  Heart [-66, 19.3], "we never got to feed the capybara", at the pond's near fence, outside the spot that starts Brii's scene.
+  Photo hearts: tiger cub [34, 50.3], giraffes [-18, 0.5], zebra [-14, 38], each on the path beside its animals.
+  Brii hangs at [-60.5, 10.5] (`hang` in layout.json), over the water, under the tree's branch. It is 61 m from the Beast.
+  She can zoom out far enough to see it, so he is `gone` until the Beast falls. His scene starts 3 m around [-56.5, 11].
+  Shutter Demon [-53, 3.5], 10 m from Brii, so he stays on screen in the fight; 10 m around [-48, 8] is flat and clear.
+
+Called from: browser → /worlds/th-zoo/ (serve the repo root) → engine/world.js runWorld
+             worlds/th-cruise/ → the ring on the top deck
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safari World</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">Safari World<small id="hint">Waking the animals…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addGate, addHedge, addElephantShow, addBenches, addTigerCub, addGiraffes, addTerrace, addZebras, addCapybaras } from "./landmarks.js";
+
+runWorld({ builders: { gate: addGate, hedge: addHedge, elephants: addElephantShow, benches: addBenches, tigercub: addTigerCub,
+  giraffes: addGiraffes, terrace: addTerrace, zebras: addZebras, capybaras: addCapybaras,
+  solid() {} },  // solid: only the walk test uses it (the feet of the gate), nothing to draw
+  story: "../../story/chapters/03-thailand/th-zoo.json" });
+</script>
+</body>
+</html>

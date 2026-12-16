@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+Walk around a dinner cruise on the Chao Phraya river in Bangkok at night (1 unit = 1 metre).
+
+Chapter 3, place 1: J starts at the dinner tables and climbs to the top deck, where the Naga Demon waits.
+The place itself is layout.json; the shared engine draws it at night (style.night), with the river wherever there is no `land`.
+The ship, ICONSIAM, Wat Arun, Rama VIII Bridge and the towers are drawn by landmarks.js.
+The two decks stand end to end, not one above the other: the lower deck is the open stern, and the top deck is the roof
+of the closed dining room. So no spot has two floors (the floor code keeps only the higher one), and the top deck never
+hides her from the camera.
+Real: the ship's look, 65 m length and ICONSIAM behind it. Changed: the ship is 18 m wide (really about 15 m), to keep the fight
+clear; the bank is 15 m from the ship, and its buildings are small and close together, so they show on the screen.
+Guessed: the tables, the buffet, the stairs and everything else on the decks. Looks: reference/thailand-cruise.png.
+
+Story spots (Chapter 3, place 1), for implement-story, in metres [x, z]:
+  J's spawn [-19.5, 3.75], between the dinner tables on the lower deck.
+  Heart [-15, -5.8], "We ate so much at this buffet", in front of the buffet.
+  Heart [8, -7.4], "Remember the wind up here?", at the far rail of the top deck.
+  Heart [12.5, 0], "we just danced", on the lit dance floor, the open middle of the top deck.
+  Naga Demon [18.5, 0], between the dance floor and the music stand. Its coils lie toward the bow, behind it, and go over
+  the sides through gaps in the two side rails, at x = 22 (far side) and x = 24 (near side). The edge of `land` still
+  stops her there. Move the Naga and the gaps together. It falls into the river on the near side.
+  Ring to the zoo [14, 5], on the top deck (`zoo` in layout.json). It opens when the Naga falls.
+
+Called from: browser → /worlds/th-cruise/ (serve the repo root) → engine/world.js runWorld
+             story/chapters/02-singapore/chapter.json → `next`, after the flash at Marina Bay
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaophraya Cruise</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">Chaophraya Cruise<small id="hint">Setting the tables…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addShip, addTopDeck, addStairs, addRail, addBuffet, addBar, addTable, addStage, addBank, addTower, addMall, addTemple, addBridge } from "./landmarks.js";
+
+runWorld({ builders: { ship: addShip, topdeck: addTopDeck, stairs: addStairs, rail: addRail, buffet: addBuffet, bar: addBar, table: addTable,
+  stage: addStage, bank: addBank, tower: addTower, mall: addMall, temple: addTemple, bridge: addBridge,
+  floor() {} },  // floor: nothing to draw (the sides of the stairs, the spot of the ring to the zoo)
+  story: "../../story/chapters/03-thailand/th-cruise.json" });
+</script>
+</body>
+</html>

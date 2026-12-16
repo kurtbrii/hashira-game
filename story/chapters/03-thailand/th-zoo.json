@@ -1,0 +1,74 @@
+{
+  "brii": "gone",
+  "foes": [
+    { "id": "beast", "demon": "beast", "at": [-2, 26], "rounds": [7, 7], "talk": {
+      "2": [
+        { "who": "beast", "text": "Bad human! Sit!" },
+        { "who": "j", "text": "You first." }
+      ],
+      "4": [
+        { "who": "beast", "text": "Feeding time!" },
+        { "who": "j", "text": "Kitchen's closed." }
+      ]
+    } },
+    { "id": "shutter", "demon": "shutter", "at": [-53, 3.5], "hidden": true, "rounds": [2, 2], "flees": true, "arts": ["lunge"], "talk": {
+      "1": [
+        { "who": "shutter", "text": "Watch the lens!" },
+        { "who": "j", "text": "Watch the sword." }
+      ]
+    } }
+  ],
+  "hearts": [
+    { "at": [40, 10.5], "text": "Remember the elephant that could paint? And then it danced, too!" },
+    { "at": [-66, 19.3], "text": "So many animals here... and we never got to feed the capybara... Brii is still sad about it." },
+    { "at": [34, 50.3], "photo": "story/photos/thailand-tiger_cub.jpg" },
+    { "at": [-18, 0.5], "photo": "story/photos/thailand-giraffes.jpg" },
+    { "at": [-14, 38], "photo": "story/photos/thailand-zebra.jpg" }
+  ],
+  "beats": [
+    { "id": "meet", "on": { "near": [-2, 26], "r": 5 }, "steps": [
+      { "who": "beast", "text": "Welcome! Please do not feed the humans." },
+      { "who": "j", "text": "Where's Brii?" },
+      { "who": "beast", "text": "The loud one? He kept waving at the animals." },
+      { "who": "j", "text": "...Yeah, that's him." },
+      { "who": "beast", "text": "I have an empty cage. Just your size." }
+    ] },
+    { "id": "end", "on": { "win": "beast" }, "steps": [
+      { "who": "beast", "text": "He's... by the pond... with the capybaras..." },
+      { "who": "j", "text": "Good boy." },
+      { "unlock": ["constant-flux", "sunflower-thrust"] },
+      { "brii": { "hung": [-60.5, 10.5] } },
+      { "look": [-60.5, 10], "zoom": 14 },
+      { "sunset": 0.5 },
+      { "wait": 1 }
+    ] },
+    { "id": "find", "guide": true, "on": { "near": [-56.5, 11], "r": 3 }, "after": ["th-zoo/end"], "steps": [
+      { "look": [-59.5, 10.5], "zoom": 12 },
+      { "who": "brii", "text": "J! The capybaras are judging me!" },
+      { "who": "j", "text": "You're hanging over their pond. I'd judge you too." },
+      { "who": "brii", "text": "...Did you bring them any food?" },
+      { "look": [-60.5, 10], "zoom": 18 },
+      { "sunset": 1 },
+      { "wait": 2 },
+      { "look": [-59.5, 10.5], "zoom": 12 },
+      { "who": "brii", "text": "Next time, we feed them. You and me." },
+      { "who": "j", "text": "Next time. It's a date." },
+      { "wait": 1.5 },
+      { "look": [-56, 7], "zoom": 18 },
+      { "spawn": "shutter" },
+      { "who": "shutter", "text": "I took your photos. Why do you still remember?!" },
+      { "who": "j", "text": "Because I was there. You only have the paper." },
+      { "who": "shutter", "text": "Then I'll take a better one. Smile!" },
+      { "who": "j", "text": "Oh no, you don't!" },
+      { "technique": "sunflower-thrust", "on": "shutter" }
+    ] },
+    { "id": "flash", "on": { "win": "shutter" }, "steps": [
+      { "who": "shutter", "text": "Take it! It's blurry anyway!" },
+      { "flash": 2, "from": "shutter" },
+      { "brii": "gone" },
+      { "wait": 2.6 },
+      { "photo": "story/photos/clues/cu_chi_tunnels.jpg", "at": [-50, 12] },
+      { "next": true }
+    ] }
+  ]
+}
