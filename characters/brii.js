@@ -1,6 +1,6 @@
 /**
  * Brii, J's partner: loading his model and making him follow her, step back in fights, vanish, stand tied at a
- * spot, or hang from a rope.
+ * spot, hang from a rope, or flop on a deck like a fish.
  *
  * The player controls only her; without this he would stand where he spawned. He never opens doors or starts fights:
  * only her mover does that, and this module never touches doors except to keep off their rings.
@@ -14,7 +14,8 @@
  *   follower.gone();                         // hidden (the flash takes him)
  *   follower.tied([x, z]);                   // stands still at the spot (the model has no arm pivots)
  *   follower.hung([x, z]);                   // hangs there on a rope: he swings, kicks and panics (OUTLINE.md "Hanging Brii")
- *   follower.pos;                            // his position, a Vector3
+ *   follower.flop([x, z]);                   // lies there and flops like a fish, with the panicked face
+ *   follower.pos;                           // his position, a Vector3
  *
  * Called from: worlds/engine (engine-core task, not wired yet) → loadBrii, makeBriiFollower; frame loop → follower.update
  *              testsrv/brii-test.html (test page)
@@ -31,12 +32,12 @@ const ROPE_TOP = 6.6, FEET = 2.2;    // metres above the floor: the rope's knot 
 const ROPE_Z = -0.33;                // the rope goes up 0.33 m behind him, clear of his hair
 
 /**
- * Move him every frame by mode: follow her, hold his place in a fight, swing on a rope (hung), or nothing (gone, tied).
+ * Move him every frame by mode: follow her, hold his place in a fight, swing on a rope (hung), flop, or nothing (gone, tied).
  * Args: brii: from loadBrii. ex: { model, legs }
  *       world: grid: from makeGrid. findPath: from path.js. heightAt: floor height. ex: (x, z) => 0
  *              doors: rings to keep off, from buildWorld. ex: [{ x: 32, z: 3.8 }]
  *       spawn: start [x, z] in metres. ex: [-41, 50]
- * Returns: the follower. ex: { pos: Vector3, update(dt, herPos, herFacing), follow(), fightStance(foePos), gone(), tied([x, z]), hung([x, z]) }
+ * Returns: the follower. ex: { pos: Vector3, update(dt, herPos, herFacing), follow(), fightStance(foePos), gone(), tied([x, z]), hung([x, z]), flop([x, z]) }
  */
 export function makeBriiFollower(brii, { grid, findPath, heightAt = () => 0, doors = [] }, [x, z]) {
   const world = { grid, heightAt, doors };
@@ -45,8 +46,9 @@ export function makeBriiFollower(brii, { grid, findPath, heightAt = () => 0, doo
   let mode = "follow", foe = null, route = [], timer = 0, t = 0, phase = "walk", breath = 0;
   const hanging = addHanging(brii.model);
   const show = (on) => {
-    brii.model.visible = on; route = []; timer = 0; brii.model.rotation.z = 0;
-    hanging.forEach((o) => { o.visible = mode === "hung"; });
+    brii.model.visible = on; route = []; timer = 0; brii.model.rotation.x = brii.model.rotation.z = 0;
+    const [rope, face] = hanging;
+    rope.visible = mode === "hung"; face.visible = mode === "hung" || mode === "flop";
   };
   return {
     pos,
@@ -55,11 +57,13 @@ export function makeBriiFollower(brii, { grid, findPath, heightAt = () => 0, doo
     gone() { mode = "gone"; show(false); },
     tied([tx, tz]) { mode = "tied"; show(true); pos.set(tx, heightAt(tx, tz), tz); },
     hung([hx, hz]) { mode = "hung"; show(true); pos.set(hx, heightAt(hx, hz), hz); brii.model.rotation.y = 0.66; },  // 0.66: he faces the camera
+    flop([fx, fz]) { mode = "flop"; show(true); pos.set(fx, heightAt(fx, fz), fz); },
     update(dt, herPos, herFacing) {
       t += dt;
       timer -= dt;
       spray.update(dt);
       if (mode === "hung") return swingOnRope(brii, pos, t);
+      if (mode === "flop") return flopOnDeck(brii, pos, t);
       let look = foe;
       if (mode === "follow" || mode === "fight") {
         const goal = mode === "fight" ? fightGoal(pos, herPos, foe) : followGoal(pos, herPos, herFacing, world);
@@ -87,6 +91,17 @@ export function makeBriiFollower(brii, { grid, findPath, heightAt = () => 0, doo
 function swingOnRope({ model, legs }, pos, t) {
   model.rotation.z = Math.sin(t * 1.8) * 0.14;
   model.position.set(0, FEET - ROPE_TOP, -ROPE_Z).applyEuler(model.rotation).add(pos).y += ROPE_TOP;
+  legs.forEach((l, i) => { l.rotation.x = Math.sin(t * 11 + i * Math.PI) * 0.8; });
+}
+
+/**
+ * Flop him like a fish: he lies along x, hops, seesaws from head to feet, rolls face up and back, and kicks.
+ * Args: brii: ex: { model, legs }. pos: the deck point under his middle. ex: Vector3(0, 0, -27.5). t: seconds. ex: 12.3
+ */
+function flopOnDeck({ model, legs }, pos, t) {
+  const hop = Math.abs(Math.sin(t * 5));
+  model.rotation.set(Math.sin(t * 2.5) * 0.9 - 0.6, 0, Math.PI / 2 + Math.sin(t * 10) * 0.3 * hop);
+  model.position.set(0, -0.75, 0).applyEuler(model.rotation).add(pos).y += 0.35 + hop * 0.45;  // he turns around his middle, 0.75 m up
   legs.forEach((l, i) => { l.rotation.x = Math.sin(t * 11 + i * Math.PI) * 0.8; });
 }
 

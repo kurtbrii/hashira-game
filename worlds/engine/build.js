@@ -133,7 +133,7 @@ function makeKit(textures, glow = []) {
  */
 function addGround(kit, layout) {
   const [w, d] = layout.size;
-  if (layout.land) layout.land.forEach((l) => kit.add(slab(landOutline(l), -2, 0), l.color));
+  if (layout.land) layout.land.forEach((l, i) => kit.add(slab(landOutline(l), -2, -i * 0.002), l.color));  // 2 mm a step: overlapping tops flicker
   else kit.box(0, -0.5, 0, w, 1, d, layout.grass);
   layout.patches.forEach((p, i) => kit.box(p.x, 0.01 + i * 0.002, p.z, p.w, 0.02, p.d, p.color));  // 2 mm a step: ~40 patches stay under paving (0.09 m)
 }

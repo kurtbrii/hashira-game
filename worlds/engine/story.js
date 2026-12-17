@@ -495,10 +495,10 @@ function addBeams(id) {
   });
 }
 
-/** Brii's state from a script value. Args: v: ex: "follow" | "gone" | { tied: [x, z] } | { hung: [x, z] } */
+/** Brii's state from a script value. Args: v: ex: "follow" | "gone" | { tied: [x, z] } | { hung: [x, z] } | { flop: [x, z] } */
 function setBrii(v) {
   briiState = v;
-  if (v === "follow") brii.follow(); else if (v === "gone") brii.gone(); else if (v.hung) brii.hung(v.hung); else brii.tied(v.tied);
+  if (v === "follow") brii.follow(); else if (v === "gone") brii.gone(); else if (v.hung) brii.hung(v.hung); else if (v.flop) brii.flop(v.flop); else brii.tied(v.tied);
 }
 
 /**
