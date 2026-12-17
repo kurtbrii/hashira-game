@@ -473,6 +473,14 @@ Order: Yehliu (day, by the sea) → Shifen and Jiufen (night, final stage). One 
 - J holds the clue photo. J: "Yehliu... he's here."
 - J: "I can sniff Brii... and the sea."
 
+**Heart memories**
+
+| where | text |
+|-------|------|
+| Yehliu: by the Queen's Head | "We never got our picture with the Queen's Head. The line was so long! It's okay, though." |
+| Yehliu: in the open, by the sea | "Sunny, then rainy, then sunny again. Remember that weather?" |
+| Yehliu: on the muddy path | "Sooo much walking, and so much mud! But we got sooo many good pictures." |
+
 **Yehliu: the Rock Queen Demon**
 
 - A twisted version of the Queen's Head rock, with a stone crown and mushroom-rock fists.
@@ -517,6 +525,6 @@ Order: Yehliu (day, by the sea) → Shifen and Jiufen (night, final stage). One 
 
 ## Open
 
-- Yehliu, Shifen and Jiufen: the heart memories.
+- Shifen and Jiufen: the heart memories.
 - Final chapter: which of the photos (about 10) show after the Shutter Demon dies.
 - J's name on screen: "J" or another name. (Him: Brii.)
