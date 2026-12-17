@@ -17,7 +17,7 @@ Story spots (Chapter 4, place 1), for implement-story, in metres [x, z]:
   Side room [-27, 28], full of roots, empty for now.
   Tunnel Demon [38, -14], in the round cave. No solid thing stands within 9.9 m of the cave's middle [37, -14].
   The last passage ends at the cave's mouth, [28, -12.5]. The demon is about 95 m of walking from the spawn.
-  The way on to the Mekong River has no ring yet: that world does not exist.
+  The ring to the Mekong River [44, -14] shows in the cave after the Tunnel Demon.
 
 Called from: browser → /worlds/vn-cu-chi/ (serve the repo root) → engine/world.js runWorld
 -->
@@ -39,7 +39,8 @@ Called from: browser → /worlds/vn-cu-chi/ (serve the repo root) → engine/wor
 import { runWorld } from "../engine/world.js";
 import { addEarth, addSteps, addVault, addBench, addRib } from "./landmarks.js";
 
-runWorld({ builders: { earth: addEarth, steps: addSteps, vault: addVault, bench: addBench, rib: addRib },
+runWorld({ builders: { earth: addEarth, steps: addSteps, vault: addVault, bench: addBench, rib: addRib,
+  way() {} },  // way: only the ring to the Mekong, nothing to draw
   story: "../../story/chapters/04-vietnam/vn-cu-chi.json" });
 </script>
 </body>

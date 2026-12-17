@@ -32,8 +32,10 @@
     { "id": "end", "on": { "win": "tunnel" }, "steps": [
       { "who": "tunnel", "text": "He's... where the water is brown... and the boats are small..." },
       { "who": "j", "text": "The Mekong." },
-      { "unlock": ["fake-rainbow"] },
-      { "next": true }
+      { "unlock": ["fake-rainbow"] }
     ] }
+  ],
+  "circles": [
+    { "door": "mekong", "after": ["vn-cu-chi/end"] }
   ]
 }

@@ -9,11 +9,11 @@ Real: the brown river, narrow canals, water coconut palms, sampans and monkey br
 Made up: the layout. It is five islands on a 140 m map, not a copy of the real island.
 Map data: © OpenStreetMap contributors, ODbL. Looks: reference/.
 
-Story spots (the script comes later), in metres [x, z]. She walks from front right to back left:
+Story spots, in metres [x, z]. She walks from front right to back left:
   J's spawn [46, 60], on the jetty.
   Heart, fruit table [-6, 22]. Heart, lambanog jar [30, -16.5]. Heart, moored boat [-50, 47].
   Catfish Demon [-40, -34], the sand circle; 10 m around it is flat and clear. It is 127 m from the spawn.
-  Brii wiggles on the beached sampan [-55, -30], 15 m left of the fight.
+  After the fight, Brii flops like a fish on the little boat [0, -27.5]; J joins him at [0, -23].
 
 Called from: browser → /worlds/vn-mekong/ (serve the repo root) → engine/world.js runWorld
 -->
@@ -36,7 +36,8 @@ import { runWorld } from "../engine/world.js";
 import { addBoats, addSampan, addHeartBoat, addNipa, addRails, addMonkeyBridge, addSignpost, addFruitStall, addJarStall } from "./landmarks.js";
 
 runWorld({ builders: { boats: addBoats, sampan: addSampan, heartboat: addHeartBoat, nipa: addNipa, rails: addRails,
-  monkeybridge: addMonkeyBridge, signpost: addSignpost, fruit: addFruitStall, jar: addJarStall } });
+  monkeybridge: addMonkeyBridge, signpost: addSignpost, fruit: addFruitStall, jar: addJarStall },
+  story: "../../story/chapters/04-vietnam/vn-mekong.json" });
 </script>
 </body>
 </html>

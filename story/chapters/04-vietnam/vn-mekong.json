@@ -1,0 +1,64 @@
+{
+  "brii": "gone",
+  "foes": [
+    { "id": "catfish", "demon": "catfish", "at": [-40, -34], "rounds": [8, 8], "talk": {
+      "2": [
+        { "who": "catfish", "text": "You're getting wet!" },
+        { "who": "j", "text": "I use Water Breathing." }
+      ],
+      "5": [
+        { "who": "catfish", "text": "My whiskers! I just grew those!" },
+        { "who": "j", "text": "Wait until I cut your head." }
+      ]
+    } },
+    { "id": "shutter", "demon": "shutter", "at": [-5, -30], "hidden": true, "rounds": [2, 2], "flees": true, "arts": ["lunge"] }
+  ],
+  "hearts": [
+    { "at": [-50, 47], "text": "Remember our little boat? We just sat close and watched the river go by." },
+    { "at": [-6, 22], "text": "You loved those fruits so much. You just kept eating!" },
+    { "at": [30, -16.5], "text": "I tried the lambanog with the serpent inside... Yuck." }
+  ],
+  "beats": [
+    { "id": "meet", "on": { "near": [-40, -34], "r": 8 }, "steps": [
+      { "who": "catfish", "text": "No boat crosses my river." },
+      { "who": "j", "text": "I'm not crossing. I'm collecting my boyfriend." },
+      { "who": "catfish", "text": "The noisy one? He scared away my dinner." },
+      { "who": "j", "text": "..." },
+      { "who": "j", "text": "Yeah... That's him." }
+    ] },
+    { "id": "end", "on": { "win": "catfish" }, "steps": [
+      { "who": "j", "text": "Thanks. Stay down." },
+      { "unlock": ["dead-calm", "dragon-sun-halo-head-dance"] },
+      { "brii": { "flop": [0, -27.5] } },
+      { "look": [0, -27], "zoom": 10 },
+      { "sunset": 0.5 },
+      { "wait": 1 }
+    ] },
+    { "id": "find", "guide": true, "on": { "near": [0, -23], "r": 2.5 }, "after": ["vn-mekong/end"], "steps": [
+      { "look": [0, -25.5], "zoom": 8 },
+      { "who": "brii", "text": "J! Something keeps nibbling my shoes!" },
+      { "who": "j", "text": "Then lift your feet." },
+      { "who": "brii", "text": "I've been lifting them for an hour!" },
+      { "look": [0, -25.5], "zoom": 14 },
+      { "sunset": 1 },
+      { "wait": 2 },
+      { "look": [0, -25.5], "zoom": 8 },
+      { "who": "brii", "text": "Three countries, and you still came." },
+      { "who": "j", "text": "I'd come for a hundred." },
+      { "wait": 1.5 },
+      { "look": [-3, -28], "zoom": 14 },
+      { "spawn": "shutter" },
+      { "who": "shutter", "text": "New plan. If you won't forget him, I'll keep him forever." },
+      { "who": "j", "text": "You can't even keep a photo." },
+      { "technique": "dragon-sun-halo-head-dance", "on": "shutter" }
+    ] },
+    { "id": "flash", "on": { "win": "shutter" }, "steps": [
+      { "flash": 2, "from": "shutter" },
+      { "brii": "gone" },
+      { "wait": 2.6 },
+      { "photo": "story/photos/clues/yehliu.jpg", "at": [-2, -30] },
+      { "who": "j", "text": "Taiwan. This ends there." },
+      { "next": true }
+    ] }
+  ]
+}
