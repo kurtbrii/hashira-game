@@ -15,5 +15,7 @@ import naga from "./naga/demon.js";
 import beast from "./beast/demon.js";
 import tunnel from "./tunnel/demon.js";
 import catfish from "./catfish/demon.js";
+import rockQueen from "./rock-queen/demon.js";
+import lantern from "./lantern/demon.js";
 
-export default { leftover, chalk, shutter, supertree, merfang, "light-show": lightShow, naga, beast, tunnel, catfish };
+export default { leftover, chalk, shutter, supertree, merfang, "light-show": lightShow, naga, beast, tunnel, catfish, "rock-queen": rockQueen, lantern };
