@@ -1,6 +1,6 @@
 /**
  * Brii, J's partner: loading his model and making him follow her, step back in fights, vanish, stand tied at a
- * spot, hang from a rope, or flop on a deck like a fish.
+ * spot, walk to a spot by himself, hang from a rope, fall off it when untied, or flop on a deck like a fish.
  *
  * The player controls only her; without this he would stand where he spawned. He never opens doors or starts fights:
  * only her mover does that, and this module never touches doors except to keep off their rings.
@@ -14,6 +14,8 @@
  *   follower.gone();                         // hidden (the flash takes him)
  *   follower.tied([x, z]);                   // stands still at the spot (the model has no arm pivots)
  *   follower.hung([x, z]);                   // hangs there on a rope: he swings, kicks and panics (OUTLINE.md "Hanging Brii")
+ *   follower.untie(done);                  // from hung: the rope snaps, he falls on his face, stands up with his normal face, then done()
+ *   follower.walkTo([x, z], run, done);      // walks (run: runs) there by himself, then stands still and calls done()
  *   follower.flop([x, z]);                   // lies there and flops like a fish, with the panicked face
  *   follower.pos;                           // his position, a Vector3
  *
@@ -43,7 +45,7 @@ export function makeBriiFollower(brii, { grid, findPath, heightAt = () => 0, doo
   const world = { grid, heightAt, doors };
   const pos = new THREE.Vector3(x, heightAt(x, z), z);
   const spray = makeSpray(brii.model.parent);  // the scene loadBrii put him in
-  let mode = "follow", foe = null, route = [], timer = 0, t = 0, phase = "walk", breath = 0;
+  let mode = "follow", foe = null, route = [], timer = 0, t = 0, phase = "walk", breath = 0, untied = null, fast = false, arrive = null;
   const hanging = addHanging(brii.model);
   const show = (on) => {
     brii.model.visible = on; route = []; timer = 0; brii.model.rotation.x = brii.model.rotation.z = 0;
@@ -57,6 +59,8 @@ export function makeBriiFollower(brii, { grid, findPath, heightAt = () => 0, doo
     gone() { mode = "gone"; show(false); },
     tied([tx, tz]) { mode = "tied"; show(true); pos.set(tx, heightAt(tx, tz), tz); },
     hung([hx, hz]) { mode = "hung"; show(true); pos.set(hx, heightAt(hx, hz), hz); brii.model.rotation.y = 0.66; },  // 0.66: he faces the camera
+    untie(done) { mode = "untie"; hanging[0].visible = false; brii.model.rotation.z = 0; untied = { t: 0, done }; },
+    walkTo([wx, wz], run, done) { mode = "walk"; show(true); route = findPath(grid, pos, { x: wx, z: wz }); fast = run; arrive = done; },
     flop([fx, fz]) { mode = "flop"; show(true); pos.set(fx, heightAt(fx, fz), fz); },
     update(dt, herPos, herFacing) {
       t += dt;
@@ -64,22 +68,25 @@ export function makeBriiFollower(brii, { grid, findPath, heightAt = () => 0, doo
       spray.update(dt);
       if (mode === "hung") return swingOnRope(brii, pos, t);
       if (mode === "flop") return flopOnDeck(brii, pos, t);
+      if (mode === "untie") { if (fallOff(brii, pos, untied, dt, hanging[1])) { mode = "tied"; untied.done(); } return; }
       let look = foe;
       if (mode === "follow" || mode === "fight") {
         const goal = mode === "fight" ? fightGoal(pos, herPos, foe) : followGoal(pos, herPos, herFacing, world);
         if (goal && timer <= 0) { route = findPath(grid, pos, goal); timer = REPLAN; }
         if (mode === "follow") look = herPos;
-      } else route = [];
-      if (routeLength(pos, route) <= CATCH_UP) { phase = "walk"; breath = 0; }  // far behind: dash and breathe in turn, as she does
+      } else if (mode !== "walk") route = [];
+      if (mode === "walk" || routeLength(pos, route) <= CATCH_UP) { phase = "walk"; breath = 0; }  // far behind: dash and breathe in turn, as she does
       else if ((breath -= dt) <= 0) { phase = phase === "dash" ? "rest" : "dash"; breath = BREATH[phase]; if (phase === "dash") spray.splash(pos); }
-      const speed = { walk: WALK, dash: DASH, rest: 0 }[phase], moving = route.length > 0 && speed > 0;
+      const runs = mode === "walk" && fast;  // a story run: dash speed, no Water-Breathing spray
+      const speed = runs ? DASH : { walk: WALK, dash: DASH, rest: 0 }[phase], moving = route.length > 0 && speed > 0;
       const dir = moving ? stepAlong(pos, route, speed * dt) : look ? { x: look.x - pos.x, z: look.z - pos.z } : null;
       if (dir && (dir.x || dir.z)) turnToward(brii.model, dir, dt);
       if (moving && phase === "dash") spray.trail(pos);
       pos.y = heightAt(pos.x, pos.z);
-      const swing = moving ? Math.sin(t * (phase === "dash" ? 22 : 12)) * 0.7 : 0;  // her walk and dash swing (hero.js)
+      const swing = moving ? Math.sin(t * (phase === "dash" || runs ? 22 : 12)) * 0.7 : 0;  // her walk and dash swing (hero.js)
       brii.model.position.set(pos.x, pos.y + Math.abs(swing) * 0.08, pos.z);
       if (brii.legs[0]) { brii.legs[0].rotation.x = swing; brii.legs[1].rotation.x = -swing; }
+      if (mode === "walk" && !route.length) { mode = "tied"; arrive(); }
     },
   };
 }
@@ -92,6 +99,20 @@ function swingOnRope({ model, legs }, pos, t) {
   model.rotation.z = Math.sin(t * 1.8) * 0.14;
   model.position.set(0, FEET - ROPE_TOP, -ROPE_Z).applyEuler(model.rotation).add(pos).y += ROPE_TOP;
   legs.forEach((l, i) => { l.rotation.x = Math.sin(t * 11 + i * Math.PI) * 0.8; });
+}
+
+/**
+ * The rope has snapped: he drops 2.2 m, tips onto his face (0.5 s), lies there, then stands up (from 1.6 s) with his
+ * normal face. Args: brii: ex: { model, legs }. pos: the floor under him. u: { t } seconds since the snap. dt: seconds. face: the panicked face.
+ * Returns: true when he stands again (2.2 s). ex: false
+ */
+function fallOff({ model, legs }, pos, u, dt, face) {
+  const t = (u.t += dt), drop = Math.min(1, t / 0.5), up = Math.min(1, Math.max(0, (t - 1.6) / 0.6));
+  model.rotation.x = Math.PI / 2 * drop * (1 - up);  // he turns around his feet: flat on the ground at drop 1
+  model.position.set(pos.x, pos.y + FEET * (1 - drop * drop) + 0.15 * drop * (1 - up), pos.z);
+  legs.forEach((l, i) => { l.rotation.x = drop < 1 ? Math.sin(t * 11 + i * Math.PI) * 0.8 : 0; });
+  face.visible = t < 1.6;
+  return t >= 2.2;
 }
 
 /**

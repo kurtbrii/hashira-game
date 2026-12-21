@@ -1,5 +1,6 @@
 {
   "names": { "j": "J", "brii": "Brii" },
+  "start": "scihigh-canteen",
   "forms": [
     { "id": "water-surface-slash", "el": "water", "form": ["壱ノ型", "First Form"], "name": ["水面斬り", "Water Surface Slash"], "shape": "arc" },
     { "id": "water-wheel", "el": "water", "form": ["弐ノ型", "Second Form"], "name": ["水車", "Water Wheel"], "shape": "wheel", "flip": true },

@@ -31,6 +31,7 @@ Each chapter keeps one list of finished beats in `sessionStorage` under `hashira
 ```json
 {
   "names": { "j": "J", "brii": "Brii" },
+  "start": "scihigh-canteen",
   "forms": [
     { "id": "water-surface-slash", "el": "water", "form": ["壱ノ型", "First Form"], "name": ["水面斬り", "Water Surface Slash"], "shape": "arc" },
     { "id": "dance", "el": "fire", "name": ["円舞", "Dance"], "shape": "arc" }
@@ -40,6 +41,7 @@ Each chapter keeps one list of finished beats in `sessionStorage` under `hashira
 ```
 
 - `names`: speaker key → name shown in the talk box. Demons are named by their own data.
+- `start`: the world the whole game starts in (the opening cutscene). The ending card's "Play again" opens it with `?fresh`.
 - `forms`: copy `CONFIG.techniques` from the POC in the same order and add an `id`. Keep every other key (`el`, `form`, `name`, `shape`, `n`, `flip`, `guard`). The ids:
 
 | water | fire |
@@ -127,7 +129,7 @@ A hidden circle has no ring and does not open its page. Two circles with the sam
 | key | meaning |
 |-----|---------|
 | `id` | unique in this script. Saved as `"<script>/<id>"`. |
-| `on` | when it starts: `"start"` (the page opens), `{ "near": [x, z], "r": 3 }` (she comes within `r` m), or `{ "win": "<foe id>" }` (that fight is won) |
+| `on` | when it starts: `"start"` (the page opens), `{ "near": [x, z], "r": 3 }` (she comes within `r` m), or `{ "win": "<foe id>" }` (that fight is won). `"choice"`: never by itself, only when a choice's `go` plays it |
 | `after` | other beats that must be done first (any script of the chapter) |
 | `foe` | the foe that `{ "attack": true }` fights in this beat |
 | `guide` | true = while this `near` beat waits for her, a red arrow beside her points to its place and a red ring marks it. Use it when the place is off screen. |
@@ -171,6 +173,12 @@ NEW (see `mechanics.md` for how each is built):
 | `{ "lights": "<building id>" }` | coloured beams sweep the sky from that building's roof until she leaves the world |
 | `{ "look": [x, z], "zoom": 85 }` | the camera looks at that spot and shows `zoom` metres from top to bottom, until the next `look` or the end of the beat |
 | `{ "next": true }` | goes to `chapter.json` `next`, and clears this chapter's progress. With `next: null` it shows "To be continued". |
-| `{ "end": "…" }` | the POC ending card with that text and "Play again" |
+| `{ "end": "…" }` | the POC ending card: "Happy anniversary.", that text and "Play again" |
+| `{ "photos": ["story/photos/ending/01.jpg", …] }` | in random order, one at a time: each floats down beside her like a leaf, then shows full size until a tap |
+| `{ "untie": true }` | Brii is hung: the rope snaps, he falls on his face, stands up with his normal face. Follow it with `{ "brii": "follow" }` |
+| `{ "lantern": "9 years. Many more.", "at": [x, z] }` | a paper sky lantern with those words rises from `at` into the sky (7 s); the camera follows it |
+| `{ "sepia": true }`, `{ "sepia": false }` | the whole world stays sepia (a flashback scene) until `sepia: false`. Without it, only `card` steps are sepia. |
+| `{ "walk": "j", "to": [x, z] }`, `{ "walk": "brii", "to": [x, z], "run": true }` | she or Brii walks (or runs, without spray) there by themselves; the step ends when they arrive. Brii then stands still until a `brii` step. |
+| `{ "world": "scihigh" }` | opens another world of the same chapter and keeps the chapter's progress (the opening goes from the canteen to the gate). The beat is saved as done first. |
 
 Every `text` (lines and hearts), `label`, `card`, `shout`, `back` and `end` must be word for word in OUTLINE.md. `check-story.mjs` fails otherwise.

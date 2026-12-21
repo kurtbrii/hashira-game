@@ -34,6 +34,7 @@ const heartMat = new THREE.MeshStandardMaterial({ color: "#e8576a", emissive: "#
 let W, pos, name, script, chapter, game, key, done, learned, foes, hearts, brii, briiState, lights;
 let beams = [], shot = null;  // the bay's light show; the camera shot a `look` step holds
 let dusk = null, sunk = 0;  // what the sunset colours; how far the sun is down, 0 to 1
+let sepia = false;  // a `sepia` step keeps the whole world sepia (the opening's flashback), not only during cards
 let arrow, spot;  // the red guide: an arrow beside her and a ring at the place it points to
 let beat = null, busy = false, pending = null, card = null, line = null, typing = null, white = null, memoT = 0, t = 0;
 
@@ -285,7 +286,7 @@ function playBeat(b) {
 function runSteps(steps, then, i = 0) {
   if (i === steps.length) { document.body.classList.remove("memory"); return then(); }
   const s = steps[i], type = Object.keys(s).find((k) => STEPS[k]);
-  document.body.classList.toggle("memory", type === "card");  // flashback cards turn the world sepia
+  document.body.classList.toggle("memory", type === "card" || sepia);  // flashback cards turn the world sepia
   STEPS[type](s, () => runSteps(steps, then, i + 1));
 }
 
@@ -307,6 +308,12 @@ const STEPS = {
   brii: (s, go) => { setBrii(s.brii); go(); },
   unlock: (s, go) => learn(s.unlock, go),
   photo: (s, go) => s.at ? dropPhoto(s, go) : showPhoto(s, go),
+  photos: (s, go) => floatPhotos([...s.photos].sort(() => Math.random() - 0.5), go),
+  untie: (s, go) => brii.untie(go),
+  lantern: (s, go) => skyLantern(s.lantern, s.at, go),
+  sepia: (s, go) => { sepia = s.sepia; go(); },
+  walk: (s, go) => walkTo(s, go),
+  world: (s, go) => { go(); busy = true; location.href = new URL(`worlds/${s.world}/`, ROOT).href; },  // go() first: the beat is saved as done before the page changes
   flash: (s, go) => flash(s, go),
   dark: (s, go) => dark(s.dark, go),
   sunset: (s, go) => { const from = sunk; run(4, (t) => setDusk(from + (s.sunset - from) * Math.min(1, t / 4)), go); },
@@ -317,10 +324,21 @@ const STEPS = {
   lights: (s, go) => { addBeams(s.lights); go(); },
   look: (s, go) => { const [x, z] = s.look; shot = { focus: new THREE.Vector3(x, W.heightAt(x, z), z), zoom: s.zoom }; go(); },
   next: () => nextChapter(),
-  end: (s) => endCard("You saved him.", s.end),
+  end: (s) => endCard("Happy anniversary.", s.end),
 };
 
 const foe = (id) => foes.find((f) => f.id === id);
+
+/**
+ * J or Brii walks (or runs) to a spot by themselves; the step ends when they arrive. Her mover keeps running during
+ * a beat, so she only needs a route. Args: s: ex: { walk: "brii", to: [-2, 2], run: true }. go: next step.
+ */
+function walkTo({ walk, to: [x, z], run = false }, go) {
+  if (walk === "brii") return brii.walkTo([x, z], run, go);
+  W.mover.goTo(W.findPath(W.grid, pos, { x, z }));
+  const wait = () => (W.mover.target ? requestAnimationFrame(wait) : go());
+  wait();
+}
 const talking = () => !$("talk").classList.contains("hidden");
 
 /**
@@ -399,7 +417,7 @@ function rush(f, d, dt) {
  * Args: f: the foe. first: the opening tap picks her first form. ex: false. then: continues a beat (a choice's attack). ex: () => go()
  */
 function fight(f, first = false, then = null) {
-  busy = true; W.mover.goTo([]); animLegs(f.legs, 0, 0);
+  busy = true; shot = null; W.mover.goTo([]); animLegs(f.legs, 0, 0);  // a fight from a choice must not keep the beat's `look` shot
   if (briiState === "follow") brii.fightStance(f.pos);  // a kidnapped, tied or hanging Brii stays as he is
   startFight(f, () => {
     done.add(`${name}/won:${f.id}`); save(); setBrii(briiState);
@@ -525,8 +543,43 @@ function learn(ids, go) {
 function dropPhoto(s, go) {
   const obj = polaroid(s.photo), [x, z] = s.at, y = W.heightAt(x, z);
   W.stage.scene.add(obj);
-  run(1.4, (t) => { const u = Math.min(1, t / 1.4); obj.position.set(x + Math.sin(t * 4) * 0.4 * (1 - u), y + 3.5 - 2.7 * u, z); obj.rotation.z = Math.sin(t * 6) * 0.5 * (1 - u); },
-    () => { busy = false; pending = { obj, x, z, y, go: () => { W.stage.scene.remove(obj); busy = true; showPhoto(s, go); } }; });
+  run(1.4, (t) => leaf(obj, x, y, z, t), () => { busy = false; pending = { obj, x, z, y, go: () => { W.stage.scene.remove(obj); busy = true; showPhoto(s, go); } }; });
+}
+
+/** One step of a photo falling like a leaf: from 3.5 m to 0.8 m above the ground over 1.4 s. Args: obj: the polaroid. x, y, z: the ground spot. t: seconds. */
+function leaf(obj, x, y, z, t) {
+  const u = Math.min(1, t / 1.4);
+  obj.position.set(x + Math.sin(t * 4) * 0.4 * (1 - u), y + 3.5 - 2.7 * u, z); obj.rotation.z = Math.sin(t * 6) * 0.5 * (1 - u);
+}
+
+/**
+ * The ending's photos: one at a time, each floats down beside her like a leaf, then shows full size until a tap.
+ * Args: paths: already in random order. ex: ["story/photos/ending/07.jpg", ...]. go: after the last one.
+ */
+function floatPhotos(paths, go) {
+  if (!paths.length) return go();
+  const [path, ...rest] = paths, a = Math.random() * Math.PI * 2, x = pos.x + Math.cos(a) * 1.5, z = pos.z + Math.sin(a) * 1.5;
+  const obj = polaroid(path), y = W.heightAt(pos.x, pos.z);
+  W.stage.scene.add(obj);
+  run(1.4, (t) => leaf(obj, x, y, z, t), () => { W.stage.scene.remove(obj); showPhoto({ photo: path }, () => floatPhotos(rest, go)); });
+}
+
+/**
+ * A paper sky lantern with words on both sides rises from `at` into the night (7 s); the camera follows it. It stays in the sky.
+ * Args: text: ex: "9 years. Many more.". at: [x, z]. ex: [-44, -50]. go: next step.
+ */
+function skyLantern(text, [x, z], go) {
+  const c = Object.assign(document.createElement("canvas"), { width: 1024, height: 512 }), g = c.getContext("2d");
+  g.fillStyle = "#f6d28a"; g.fillRect(0, 0, 1024, 512);
+  g.fillStyle = "#a8322a"; g.font = '78px "Yuji Syuku", serif'; g.textAlign = "center";
+  text.split(/(?<=\.) /).forEach((line, i) => [256, 768].forEach((cx) => g.fillText(line, cx, 220 + i * 110)));  // twice: half the way round each, so a side always faces the camera
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const paper = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.45, 1.4, 32, 1, true), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+  const lamp = new THREE.Group().add(paper, new THREE.PointLight("#ffb45a", 6, 8));
+  const y = W.heightAt(x, z) + 1.2;
+  lamp.position.set(x, y, z); W.stage.scene.add(lamp);
+  shot = { focus: lamp.position, zoom: 14 };  // the shot holds the lantern's own position, so the camera follows it up
+  run(7, (t) => { lamp.position.y = y + t * t * 0.35; lamp.position.x = x + Math.sin(t * 0.8) * 0.4; lamp.rotation.y = t * 0.3; }, go);
 }
 
 /** A polaroid in the world, big enough to see from the map view (0.8 × 0.96 m): white frame, the image on its front. Args: path: from the repo root. Returns: ex: Group */
@@ -621,7 +674,7 @@ function nextChapter() {
 /** The ending card (POC #end). Args: title: ex: "To be continued". text: ex: "". "Play again" shows only with text. */
 function endCard(title, text) {
   $("endTitle").textContent = title; $("endmsg").textContent = text;
-  $("again").classList.toggle("hidden", !text); $("again").onclick = () => { sessionStorage.removeItem(key); localStorage.removeItem(FORMS); location.reload(); };
+  $("again").classList.toggle("hidden", !text); $("again").onclick = () => { sessionStorage.removeItem(key); location.href = new URL(`worlds/${game.start}/?fresh`, ROOT).href; };  // the whole game again, from the opening
   $("end").classList.remove("hidden");
 }
 
