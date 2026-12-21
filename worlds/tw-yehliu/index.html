@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--
+Walk around Yehliu Geopark on the north coast of Taiwan, by day, by the sea (1 unit = 1 metre).
+
+Chapter 5, place 1: J looks for the Rock Queen Demon among the sandstone rocks. The heart of the place is the Queen's Head.
+The place itself is layout.json; the shared engine draws it and runs the walking. landmarks.js draws the Queen's Head
+with its fence and queue, the mushroom rocks, honeycomb rock, the green hill and the entrance sign.
+Real: the order of things on the cape, from the satellite view (reference/satellite.png): the entrance shelf, the Sea
+Trench crossed by the shore walk, the Queen's Head shelf with its green hill, then the far tip.
+Changed: the cape is squeezed to about 60 % of its real length, and the cape runs along x. Invented: each rock's exact spot.
+
+Story spots (Chapter 5, place 1), for implement-story, in metres [x, z]:
+  J's spawn [90, 5], at the entrance.
+  Heart, by the Queen's Head [-8, 25], beside its queue.
+  Heart, on the muddy path [12, 13].
+  Heart, in the open by the sea [-36, 27].
+  Rock Queen Demon [-75, -3], the flat rock at the far tip; 8 m around it is clear. It is about 170 m from the spawn.
+  The ring to Shifen [-69, -3] shows beside it after the Rock Queen falls.
+
+Called from: browser → /worlds/tw-yehliu/ (serve the repo root) → engine/world.js runWorld
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yehliu Geopark</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">Yehliu Geopark<small id="hint">Walking to the sea…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addQueen, addMushroom, addHoneycomb, addMound, addSignpost } from "./landmarks.js";
+
+runWorld({ builders: { queen: addQueen, mushroom: addMushroom, honeycomb: addHoneycomb, mound: addMound, signpost: addSignpost,
+  way() {} },  // way: only the ring to Shifen, nothing to draw
+  story: "../../story/chapters/05-taiwan/tw-yehliu.json" });
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--
+Walk through Shifen Old Street and up Jiufen's lantern steps in Taiwan, at night (1 unit = 1 metre).
+
+Chapter 5, place 2, the final stage of the game: J fights the Lantern Demon in Shifen, then the Shutter Demon at the foot
+of the Jiufen steps, and walks up the steps with Brii at the end. The heart of the place is the lantern steps and the lookout.
+The place itself is layout.json; the shared engine draws it and runs the walking. landmarks.js draws the railway, the
+steps and the lookout, its rails, the red lanterns, the sky lanterns and the giant sky lantern.
+Real: Shifen's railway running between two rows of shops (reference/satellite-shifen.png), the red lanterns, the sky
+lanterns, Jiufen's steep steps between teahouses. Changed: Shifen and Jiufen are about 30 minutes apart; here a 22 m road
+joins them. Invented: the plan of both places, the shop sizes and colours, and the lookout.
+
+Story spots (Chapter 5, place 2), for implement-story, in metres [x, z]:
+  J's spawn [90, 25], on the railway at the start of the old street.
+  Lantern Demon [14, 25], the Shifen plaza at the end of the street; 8 m around it is clear. About 76 m from the spawn.
+  Shutter Demon, final fight [-45, 25], the Jiufen plaza at the foot of the steps; 10 m around it is clear.
+  Brii hangs from the giant sky lantern [-45, 40], 15 m in front of the final fight (rope knot 6.6 m up).
+  Heart, on the lantern steps [-45, 1], the first landing (3.2 m up).
+  Heart, at the top by the view [-45, -50], the lookout (9.6 m up). The ending's sky lantern goes up here too.
+
+Called from: browser → /worlds/tw-shifen/ (serve the repo root) → engine/world.js runWorld
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shifen and Jiufen</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../engine/world.css">
+</head>
+<body>
+<div id="hud">Shifen and Jiufen<small id="hint">Lighting the lanterns…</small></div>
+<div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { runWorld } from "../engine/world.js";
+import { addTracks, addSteps, addRail, addLanterns, addSkyLanterns, addGiantLantern } from "./landmarks.js";
+
+runWorld({ builders: { tracks: addTracks, steps: addSteps, rail: addRail, lanterns: addLanterns, skylanterns: addSkyLanterns,
+  giantlantern: addGiantLantern },
+  story: "../../story/chapters/05-taiwan/tw-shifen.json" });
+</script>
+</body>
+</html>

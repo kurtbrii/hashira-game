@@ -6,3 +6,4 @@ story/photos/originals/
 # real photos of us stay local: the repo is public
 story/photos/*.jpg
 story/photos/clues/*.jpg
+story/photos/ending/*.jpg

@@ -1,0 +1,97 @@
+{
+  "brii": "gone",
+  "foes": [
+    { "id": "lantern", "demon": "lantern", "at": [14, 25], "rounds": [9, 9], "talk": {
+      "2": [
+        { "who": "lantern", "text": "You're burning with worry!" },
+        { "who": "j", "text": "I've got water for that." }
+      ],
+      "5": [
+        { "who": "lantern", "text": "My paper! You tore my paper!" },
+        { "who": "j", "text": "Should've used thicker paper." }
+      ]
+    } },
+    { "id": "shutter", "demon": "shutter", "at": [-45, 25], "hidden": true, "rounds": [12, 12], "boss": true, "talk": {
+      "2": [
+        { "who": "shutter", "text": "I have every memory of you!" },
+        { "who": "j", "text": "You have pictures. I have him." }
+      ],
+      "4": [
+        { "who": "shutter", "text": "Nine years? I'll erase every one!" },
+        { "who": "j", "text": "Try." }
+      ],
+      "6": [
+        { "who": "brii", "text": "J! I'm getting dizzy up here!" },
+        { "who": "j", "text": "Almost done!" }
+      ],
+      "8": [
+        { "who": "shutter", "text": "Why won't you give up?!" },
+        { "who": "j", "text": "You watched us. You should know." }
+      ]
+    }, "cutscene": [
+      { "pose": "kneel" },
+      { "who": "shutter", "text": "Water AND fire… and still not enough! Hehehe!" },
+      { "card": "Every morning by the sea, I trained the water." },
+      { "card": "Every night, I learned to hold the fire." },
+      { "card": "Nine years of loving him made me this strong." },
+      { "pose": "stand" },
+      { "who": "j", "text": "I've been training for this…" },
+      { "shout": "NOW I'LL SHOW YOU!" },
+      { "aura": true }
+    ] }
+  ],
+  "hearts": [
+    { "at": [-45, 1], "text": "So many stairs, so many people... but Brii held my hand the whole way." },
+    { "at": [-45, -50], "text": "The view from up here... definitely looked like a movie." }
+  ],
+  "beats": [
+    { "id": "arrival", "on": "start", "steps": [
+      { "who": "j", "text": "Shifen... the last one. I can feel it." }
+    ] },
+    { "id": "meet", "on": { "near": [14, 25], "r": 8 }, "after": ["tw-shifen/arrival"], "steps": [
+      { "who": "lantern", "text": "Make a wish, little swordswoman." },
+      { "who": "j", "text": "I wish you'd move." },
+      { "who": "lantern", "text": "Wishes here go up... and never come back." },
+      { "who": "j", "text": "Then I'll go up and get him." }
+    ] },
+    { "id": "end", "on": { "win": "lantern" }, "steps": [
+      { "who": "j", "text": "Then that's where I'm going." },
+      { "brii": { "hung": [-45, 40] } },
+      { "look": [-45, 40], "zoom": 16 },
+      { "wait": 1.5 }
+    ] },
+    { "id": "final", "guide": true, "foe": "shutter", "on": { "near": [-45, 31], "r": 3 }, "after": ["tw-shifen/end"], "steps": [
+      { "look": [-45, 30], "zoom": 16 },
+      { "spawn": "shutter" },
+      { "who": "shutter", "text": "Hehehe… so the swordswoman finally caught up with me." },
+      { "who": "j", "text": "Put him down. Now." },
+      { "who": "shutter", "text": "This one? He's the most precious thing I've ever stolen. Even a demon can tell." },
+      { "who": "brii", "text": "Mmph! (I knew you'd come!)" },
+      { "who": "shutter", "text": "Why should I give him back to you?" },
+      { "choices": [{ "label": "“Because he's mine, and I'm his.”", "go": "talk" }, { "attack": true }] }
+    ] },
+    { "id": "talk", "on": "choice", "steps": [
+      { "who": "shutter", "text": "Ugh. Love makes you humans so annoyingly strong…" },
+      { "who": "j", "text": "Last chance." },
+      { "who": "shutter", "text": "Never! Come and take him, if you can!" },
+      { "choices": [{ "attack": true }] }
+    ] },
+    { "id": "win", "on": { "win": "shutter" }, "steps": [
+      { "photos": ["story/photos/ending/01.jpg", "story/photos/ending/02.jpg", "story/photos/ending/03.jpg", "story/photos/ending/04.jpg", "story/photos/ending/05.jpg",
+                   "story/photos/ending/06.jpg", "story/photos/ending/07.jpg", "story/photos/ending/08.jpg", "story/photos/ending/09.jpg", "story/photos/ending/10.jpg"] },
+      { "look": [-45, 38], "zoom": 12 },
+      { "choices": [{ "label": "Untie Brii", "go": "untie" }] },
+      { "brii": "follow" }
+    ] },
+    { "id": "untie", "on": "choice", "steps": [
+      { "untie": true },
+      { "who": "brii", "text": "Now that the demons are dead, we can continue our date. Shall we?" },
+      { "who": "j", "text": "Yes! I'm so excited!" }
+    ] },
+    { "id": "top", "guide": true, "on": { "near": [-45, -50], "r": 1.2 }, "after": ["tw-shifen/win"], "steps": [
+      { "lantern": "9 years. Many more.", "at": [-44, -50] },
+      { "wait": 1 },
+      { "end": "You found me at school, you found me again today, and I hope you keep finding me for the rest of our lives." }
+    ] }
+  ]
+}

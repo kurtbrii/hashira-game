@@ -45,6 +45,15 @@
 | Final stage (Shifen and Jiufen) | Final Form: 9 Years of Love (water and fire as one) | | all + final |
 
 - **The final stage** is the last place in Taiwan. J has the POC's conversation with the Shutter Demon (`CONFIG.dialog` and `CONFIG.talk`), then the POC's climax cutscene (`CONFIG.cutscene`). After it, she unleashes the Final Form: 9 Years of Love (`CONFIG.finalForm`).
+  - The conversation, copied word for word from the POC:
+    - Shutter Demon: "Hehehe… so the swordswoman finally caught up with me."
+    - J: "Put him down. Now."
+    - Shutter Demon: "This one? He's the most precious thing I've ever stolen. Even a demon can tell."
+    - Brii: "Mmph! (I knew you'd come!)"
+    - Shutter Demon: "Why should I give him back to you?"
+    - Two buttons: “Because he's mine, and I'm his.” and her first form (the fight starts).
+    - After the first button: Shutter Demon: "Ugh. Love makes you humans so annoyingly strong…" / J: "Last chance." / Shutter Demon: "Never! Come and take him, if you can!" Then only her first form (the fight starts).
+  - The cutscene, copied word for word from the POC: J falls to her knees. Shutter Demon: "Water AND fire… and still not enough! Hehehe!" Three cards: "Every morning by the sea, I trained the water." / "Every night, I learned to hold the fire." / "Nine years of loving him made me this strong." She stands. J: "I've been training for this…" She shouts: "NOW I'LL SHOW YOU!" Water and fire spiral up around her.
 
 ## Fights
 
@@ -200,7 +209,7 @@ The main villain of the whole game. It looks like a demon first; the photos are 
 - Big, but not super tall: about 5 m, about three times J's height.
 - Long, thin arms that reach the ground, like a gorilla's, with claw-tipped fingers.
 - A cloak of thousands of stolen photos that flap in the wind. Some are photos of Brii and J.
-- **Falling photos:** J fights it in a short fight at the end of every country. Each fight leaves exactly one photo, a few metres away; J walks to it and picks it up (see Photos). The final fight in Taiwan takes 12 hits but still drops only one photo. They are real photos of Brii and J, in `story/photos/` (the user adds them later).
+- **Falling photos:** J fights it in a short fight at the end of every country. Each fight leaves exactly one photo, a few metres away; J walks to it and picks it up (see Photos). The final fight in Taiwan takes 12 hits, and 10 photos float down after it (see "Final fight"). They are real photos of Brii and J, in `story/photos/` (the user adds them later).
 - A real demon, not a camera: ash-gray skin, two curved black horns, a wide mouth full of sharp teeth, and long claws.
 - Two red demon eyes, plus a third eye in the middle of its forehead. The third eye glows white before it opens; the demon flash comes from it.
 - An old travel trunk on its back, covered in stickers: Singapore, Thailand, Vietnam, Taiwan.
@@ -498,6 +507,12 @@ Order: Yehliu (day, by the sea) → Shifen and Jiufen (night, final stage). One 
 **Shifen and Jiufen: the Lantern Demon**
 
 - J arrives. J: "Shifen... the last one. I can feel it."
+- Heart memories (the user's words, as J remembers them):
+
+| where | text |
+|-------|------|
+| Jiufen: on the lantern steps | "So many stairs, so many people... but Brii held my hand the whole way." |
+| Jiufen: at the top, by the view | "The view from up here... definitely looked like a movie." |
 - A giant torn sky lantern with a burning mouth and long paper arms.
 - Attacks: Falling Embers, Paper Storm.
 - Before the fight:
@@ -520,11 +535,20 @@ Order: Yehliu (day, by the sea) → Shifen and Jiufen (night, final stage). One 
    - After hit 6: Brii: "J! I'm getting dizzy up here!" / J: "Almost done!"
    - After hit 8: Shutter Demon: "Why won't you give up?!" / J: "You watched us. You should know."
    - After hit 11: J falls to her knees, the POC's cutscene plays, and she uses the Final Form: 9 Years of Love (hit 12).
-4. The Shutter Demon breaks apart, and about 10 photos float down one by one.
+4. The Shutter Demon breaks apart, and 10 photos float down one by one, in random order. The user picks the photos later; until then they are placeholders, `story/photos/ending/01.jpg` to `10.jpg` (kept off git: the repo is public).
 5. The "Untie Brii" button shows (see "Hanging Brii").
+
+**After (the end of the game)**
+
+1. Brii: "Now that the demons are dead, we can continue our date. Shall we?"
+   - J: "Yes! I'm so excited!"
+   - She takes his hand, and Brii follows her again.
+2. They walk together up the lantern steps of Jiufen. The player can still walk; no demons, no fights.
+3. At the top, they let go of a sky lantern together. Words on it: "9 years. Many more."
+4. The ending card (the POC's `CONFIG.ending`): **Happy anniversary.** "You found me at school, you found me again today, and I hope you keep finding me for the rest of our lives."
+5. A "Play again" button.
 
 ## Open
 
-- Shifen and Jiufen: the heart memories.
-- Final chapter: which of the photos (about 10) show after the Shutter Demon dies.
+- Final chapter: the 10 real photos for the end (the user sends them later).
 - J's name on screen: "J" or another name. (Him: Brii.)

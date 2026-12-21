@@ -1,0 +1,39 @@
+{
+  "brii": "gone",
+  "foes": [
+    { "id": "queen", "demon": "rock-queen", "at": [-75, -3], "rounds": [8, 8], "talk": {
+      "2": [
+        { "who": "queen", "text": "Careful, my neck is delicate!" },
+        { "who": "j", "text": "Thanks for telling me." }
+      ],
+      "5": [
+        { "who": "queen", "text": "You're ruining a national treasure!" },
+        { "who": "j", "text": "You started it." }
+      ]
+    } }
+  ],
+  "hearts": [
+    { "at": [-8, 25], "text": "We never got our picture with the Queen's Head. The line was so long! It's okay, though." },
+    { "at": [-36, 27], "text": "Sunny, then rainy, then sunny again. Remember that weather?" },
+    { "at": [12, 13], "text": "Sooo much walking, and so much mud! But we got sooo many good pictures." }
+  ],
+  "beats": [
+    { "id": "arrival", "on": "start", "steps": [
+      { "photo": "story/photos/clues/yehliu.jpg" },
+      { "who": "j", "text": "Yehliu... he's here." },
+      { "who": "j", "text": "I can sniff Brii... and the sea." }
+    ] },
+    { "id": "meet", "on": { "near": [-75, -3], "r": 8 }, "after": ["tw-yehliu/arrival"], "steps": [
+      { "who": "queen", "text": "Bow to the queen." },
+      { "who": "j", "text": "I only came for my boyfriend." },
+      { "who": "queen", "text": "I've waited thousands of years. He can wait too." },
+      { "who": "j", "text": "He really can't. He gets hungry." }
+    ] },
+    { "id": "end", "on": { "win": "queen" }, "steps": [
+      { "who": "j", "text": "Shifen." }
+    ] }
+  ],
+  "circles": [
+    { "door": "shifen", "after": ["tw-yehliu/end"] }
+  ]
+}
