@@ -98,6 +98,19 @@ See `WORLDS.md` for the places in each chapter.
 4. After J finishes both, the last circle appears at **the green building** (Mayor Amben S. Amante Bldg.). They enter it.
 5. Inside, too many demons overwhelm them, and the biggest boss steals Brii.
 
+#### Opening cutscene (about 1 minute, before the gate)
+
+It plays once, when the game starts. It shows how we met: the canteen, nine years ago, in sepia.
+
+1. Card: "Nine years ago."
+2. J stands by a table in the canteen. Brii walks up to her.
+   - Brii: "Survey lang po. Anong favorite mong tinda sa canteen?"
+   - J: "Uhmm, pineapple juice."
+3. J turns to go. Brii: "Hi po." Then he runs off.
+4. Fast forward, three cards: "Kuya Chris' siomai, after class." / "He always found her room." / "High school and college ended. They didn't."
+5. Today, at the school gate, in colour. Card: "Somewhere along the way, they became Hashira." Water and fire spiral up around J. Shout: "HASHIRA"
+6. Then the gate dialogue (Start).
+
 #### Start
 
 - J has only 1 water form and 1 fire form.
@@ -545,8 +558,18 @@ Order: Yehliu (day, by the sea) → Shifen and Jiufen (night, final stage). One 
    - She takes his hand, and Brii follows her again.
 2. They walk together up the lantern steps of Jiufen. The player can still walk; no demons, no fights.
 3. At the top, they let go of a sky lantern together. Words on it: "9 years. Many more."
-4. The ending card (the POC's `CONFIG.ending`): **Happy anniversary.** "You found me at school, you found me again today, and I hope you keep finding me for the rest of our lives."
-5. A "Play again" button.
+4. Ending cutscene (about 1 minute). It mirrors the opening: this time, he stays.
+   - The camera follows the lantern up and pulls back over Jiufen at night.
+   - Fast cards, in sepia: "A canteen survey." / "Singapore." / "Thailand." / "Vietnam." / "Taiwan."
+   - Back to the two of them at the lookout. Brii turns to her, nervous like nine years ago.
+   - Brii: "Survey lang po."
+   - J: "Again?"
+   - Brii: "Anong favorite mong tinda sa canteen?"
+   - J: "Pineapple juice. Still."
+   - Brii: "Hi, my love."
+   - He doesn't run this time. Card: "This time, he stayed."
+5. The ending card (the POC's `CONFIG.ending`): **Happy anniversary.** "You found me at school, you found me again today, and I hope you keep finding me for the rest of our lives."
+6. A "Play again" button. It starts the whole game again, from the opening cutscene.
 
 ## Open
 

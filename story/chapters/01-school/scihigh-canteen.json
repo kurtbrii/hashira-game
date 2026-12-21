@@ -7,7 +7,28 @@
     { "at": [4.5, -2.1], "text": "You used to buy me macaroons here at the canteen." }
   ],
   "beats": [
-    { "id": "memory", "on": "start", "steps": [
+    { "id": "intro", "on": "start", "steps": [
+      { "sepia": true },
+      { "look": [-2, 1.5], "zoom": 6 },
+      { "walk": "j", "to": [-3, 2.2] },
+      { "card": "Nine years ago." },
+      { "brii": { "tied": [0, 3.8] } },
+      { "walk": "brii", "to": [-1.8, 2.2] },
+      { "who": "brii", "text": "Survey lang po. Anong favorite mong tinda sa canteen?" },
+      { "who": "j", "text": "Uhmm, pineapple juice." },
+      { "walk": "j", "to": [-2.6, -0.8] },
+      { "who": "brii", "text": "Hi po." },
+      { "walk": "brii", "to": [0, 4], "run": true },
+      { "brii": "gone" },
+      { "wait": 1 },
+      { "card": "Kuya Chris' siomai, after class." },
+      { "card": "He always found her room." },
+      { "card": "High school and college ended. They didn't." },
+      { "sepia": false },
+      { "brii": "follow" },
+      { "world": "scihigh" }
+    ] },
+    { "id": "memory", "on": "start", "after": ["scihigh/gate"], "steps": [
       { "who": "j", "text": "Do you remember my favorite tinda?" },
       { "who": "brii", "text": "Yes, I know, it's pineapple juice! I asked you before what your favorite tinda in the canteen was... and I'm glad I did, because I met you." },
       { "who": "j", "text": "Aww, so sweet." },

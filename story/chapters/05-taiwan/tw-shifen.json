@@ -90,6 +90,21 @@
     ] },
     { "id": "top", "guide": true, "on": { "near": [-45, -50], "r": 1.2 }, "after": ["tw-shifen/win"], "steps": [
       { "lantern": "9 years. Many more.", "at": [-44, -50] },
+      { "look": [-45, -25], "zoom": 45 },
+      { "wait": 2.5 },
+      { "card": "A canteen survey." },
+      { "card": "Singapore." },
+      { "card": "Thailand." },
+      { "card": "Vietnam." },
+      { "card": "Taiwan." },
+      { "look": [-45, -50], "zoom": 6 },
+      { "wait": 1 },
+      { "who": "brii", "text": "Survey lang po." },
+      { "who": "j", "text": "Again?" },
+      { "who": "brii", "text": "Anong favorite mong tinda sa canteen?" },
+      { "who": "j", "text": "Pineapple juice. Still." },
+      { "who": "brii", "text": "Hi, my love." },
+      { "card": "This time, he stayed." },
       { "wait": 1 },
       { "end": "You found me at school, you found me again today, and I hope you keep finding me for the rest of our lives." }
     ] }
