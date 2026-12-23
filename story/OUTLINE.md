@@ -22,7 +22,7 @@
 
 - J starts the game with 1 water form and 1 fire form.
 - J gets new forms at the end of each stage (each place, not each chapter), from the Canteen to the Mekong River.
-- At the end of Vietnam, J knows all 15 forms: 8 water and 7 fire. She has all of them in Taiwan. Her only new move there is the Final Form, in the final stage.
+- At the end of Vietnam, J knows all 23 forms: the 11 Water Breathing forms and the 12 Hinokami Kagura forms. She has all of them in Taiwan. Her only new move there is the Final Form, in the final stage.
 - The game saves J's new forms when she finishes a stage, so she keeps them in every later stage.
 - The form names are the POC's (`CONFIG.techniques` in `school/game/index.html`). Weaker forms come first. The two dragons come last.
 
@@ -31,17 +31,17 @@
 | stage | new water form | new fire form | water / fire after |
 |-------|----------------|---------------|--------------------|
 | Start (school gate) | First Form: Water Surface Slash | Dance | 1 / 1 |
-| Canteen | Second Form: Water Wheel, Third Form: Flowing Dance | none (water only) | 3 / 1 |
-| Classroom Wing | Fourth Form: Striking Tide | Clear Blue Sky | 4 / 2 |
-| Green building | none (no fight) | none | 4 / 2 |
-| Gardens by the Bay | none | Raging Sun | 4 / 3 |
-| Merlion | Sixth Form: Whirlpool | none | 5 / 3 |
-| Marina Bay | none | Fire Wheel | 5 / 4 |
-| Cruise | Seventh Form: Drop Ripple Thrust | none | 6 / 4 |
-| Zoo | Tenth Form: Constant Flux | Sunflower Thrust | 7 / 5 |
-| Cu Chi Tunnels | none | Fake Rainbow | 7 / 6 |
-| Mekong River | Eleventh Form: Dead Calm | Dragon Sun Halo Head Dance | 8 / 7 |
-| Yehliu | none (she knows all) | none | 8 / 7 |
+| Canteen | Second Form: Water Wheel, Third Form: Flowing Dance | Flame Dance | 3 / 2 |
+| Classroom Wing | Fourth Form: Striking Tide | Clear Blue Sky | 4 / 3 |
+| Green building | none (no fight) | none | 4 / 3 |
+| Gardens by the Bay | Fifth Form: Blessed Rain After the Drought | Raging Sun | 5 / 4 |
+| Merlion | Sixth Form: Whirlpool | Burning Bones, Summer Sun | 6 / 5 |
+| Marina Bay | none | Fire Wheel | 6 / 6 |
+| Cruise | Seventh Form: Drop Ripple Thrust, Eighth Form: Waterfall Basin | Setting Sun Transformation | 8 / 7 |
+| Zoo | Ninth Form: Splashing Water Flow, Turbulent, Tenth Form: Constant Flux | Sunflower Thrust | 10 / 8 |
+| Cu Chi Tunnels | none | Fake Rainbow, Solar Heat Haze | 10 / 10 |
+| Mekong River | Eleventh Form: Dead Calm | Beneficent Radiance, Dragon Sun Halo Head Dance | 11 / 12 |
+| Yehliu | none (she knows all) | none | 11 / 12 |
 | Final stage (Shifen and Jiufen) | Final Form: 9 Years of Love (water and fire as one) | | all + final |
 
 - **The final stage** is the last place in Taiwan. J has the POC's conversation with the Shutter Demon (`CONFIG.dialog` and `CONFIG.talk`), then the POC's climax cutscene (`CONFIG.cutscene`). After it, she unleashes the Final Form: 9 Years of Love (`CONFIG.finalForm`).
@@ -98,18 +98,21 @@ See `WORLDS.md` for the places in each chapter.
 4. After J finishes both, the last circle appears at **the green building** (Mayor Amben S. Amante Bldg.). They enter it.
 5. Inside, too many demons overwhelm them, and the biggest boss steals Brii.
 
-#### Opening cutscene (about 1 minute, before the gate)
+#### Opening cutscene (about 2 minutes, before the gate)
 
-It plays once, when the game starts. It shows how we met: the canteen, nine years ago, in sepia.
+It plays once, when the game starts, like a movie: black bars, no buttons, and the lines go on by themselves (no taps). It shows how we met: the canteen, nine years ago, in sepia. We are students, not Hashira yet: J wears the SciHigh blouse and apple-green skirt, Brii the SciHigh polo and black pants.
 
 1. Card: "Nine years ago."
-2. J stands by a table in the canteen. Brii walks up to her.
+2. J stands by a table in the canteen. Brii walks up to her, and they turn to each other.
    - Brii: "Survey lang po. Anong favorite mong tinda sa canteen?"
    - J: "Uhmm, pineapple juice."
-3. J turns to go. Brii: "Hi po." Then he runs off.
+3. J turns to go. Brii: "Hi po." She looks back at him. Then he runs off.
 4. Fast forward, three cards: "Kuya Chris' siomai, after class." / "He always found her room." / "High school and college ended. They didn't."
-5. Today, at the school gate, in colour. Card: "Somewhere along the way, they became Hashira." Water and fire spiral up around J. Shout: "HASHIRA"
-6. Then the gate dialogue (Start).
+5. Montage: three film shots, made for the camera (not the game's worlds), each with a card.
+   - "Then they became Hashira." Water and fire spiral up around the two students, a flash, and they stand in their Hashira uniforms. Shout: "HASHIRA"
+   - "They hunted demons together." A crowd of demons closes in at night. J cuts through them with water, Brii with fire, and they land back to back.
+   - "They bonded so hard, they became inseparable." They walk side by side into a sunset.
+6. Today, at the school gate, in colour. Then the gate dialogue (Start).
 
 #### Start
 
@@ -222,7 +225,7 @@ The main villain of the whole game. It looks like a demon first; the photos are 
 - Big, but not super tall: about 5 m, about three times J's height.
 - Long, thin arms that reach the ground, like a gorilla's, with claw-tipped fingers.
 - A cloak of thousands of stolen photos that flap in the wind. Some are photos of Brii and J.
-- **Falling photos:** J fights it in a short fight at the end of every country. Each fight leaves exactly one photo, a few metres away; J walks to it and picks it up (see Photos). The final fight in Taiwan takes 12 hits, and 10 photos float down after it (see "Final fight"). They are real photos of Brii and J, in `story/photos/` (the user adds them later).
+- **Falling photos:** J fights it in a short fight at the end of every country. Each fight leaves exactly one photo, a few metres away; J walks to it and picks it up (see Photos). In the final fight in Taiwan (12 hits), each of the first 10 hits knocks one photo off its cloak (see "Final fight"). They are real photos of Brii and J, in `story/photos/` (the user adds them later).
 - A real demon, not a camera: ash-gray skin, two curved black horns, a wide mouth full of sharp teeth, and long claws.
 - Two red demon eyes, plus a third eye in the middle of its forehead. The third eye glows white before it opens; the demon flash comes from it.
 - An old travel trunk on its back, covered in stickers: Singapore, Thailand, Vietnam, Taiwan.
@@ -453,7 +456,20 @@ Order: Cu Chi Tunnels → Mekong River. One demon for each place. Each demon is 
    - J: "You can't even keep a photo."
    - **Cutscene:** before it can take the photo, J performs her latest Hinokami Kagura form (here: Dragon Sun Halo Head Dance, which she just learned at the Mekong). It plays by itself, as in Singapore.
 4. Short fight (2 hits).
-5. FLASH. Brii and the Shutter Demon are gone. One photo falls: the clue photo, a real photo of Brii and J at Yehliu, Taiwan.
+   - After hit 1:
+     - Shutter Demon: "My photos! Three countries, and you still remember him?!"
+     - J: "Nine years don't fit in your camera."
+     - Brii (still tied, flopping on the deck): "Go, J! ...And then untie me, please!"
+   - Hit 2: the Shutter Demon does not fall.
+     - Shutter Demon: "Hehehe... You won't let go of him, will you?"
+     - J: "Not in this life."
+     - Shutter Demon: "Then I'll take him where it all ends. Smile!"
+5. FLASH.
+   - Brii (during the flash): "Find me, J—!"
+   - Brii and the Shutter Demon are gone.
+   - J: "Not again..."
+   - Shutter Demon (only its voice): "Last stop, Hashira. Come say goodbye to him."
+   - One photo falls: the clue photo, a real photo of Brii and J at Yehliu, Taiwan.
    - J: "Taiwan. This ends there."
 
 **Cu Chi Tunnels: the Tunnel Demon**
@@ -547,21 +563,24 @@ Order: Yehliu (day, by the sea) → Shifen and Jiufen (night, final stage). One 
    - After hit 4: Shutter Demon: "Nine years? I'll erase every one!" / J: "Try."
    - After hit 6: Brii: "J! I'm getting dizzy up here!" / J: "Almost done!"
    - After hit 8: Shutter Demon: "Why won't you give up?!" / J: "You watched us. You should know."
+   - Hits 1 to 10: each hit breaks a piece of its armor. One photo flies off its cloak and lands on the ground near it, and the cloak gets smaller. The photos stay on the ground, in order: `story/photos/ending/01.jpg` to `10.jpg`, square copies of the user's photos in `story/photos/10-images/` (both kept off git: the repo is public).
    - After hit 11: J falls to her knees, the POC's cutscene plays, and she uses the Final Form: 9 Years of Love (hit 12).
-4. The Shutter Demon breaks apart, and 10 photos float down one by one, in random order. The user picks the photos later; until then they are placeholders, `story/photos/ending/01.jpg` to `10.jpg` (kept off git: the repo is public).
+4. The Shutter Demon breaks apart. A button shows: **"Collect All Images"**. The player taps it: the 10 photos fly to J, then all of them show together, until a tap.
 5. The "Untie Brii" button shows (see "Hanging Brii").
 
 **After (the end of the game)**
 
-1. Brii: "Now that the demons are dead, we can continue our date. Shall we?"
+From "Untie Brii" on, it plays like a movie, as the opening does; only walking up the steps is playable.
+
+1. She walks up and unties him. Brii: "Now that the demons are dead, we can continue our date. Shall we?"
    - J: "Yes! I'm so excited!"
    - She takes his hand, and Brii follows her again.
 2. They walk together up the lantern steps of Jiufen. The player can still walk; no demons, no fights.
 3. At the top, they let go of a sky lantern together. Words on it: "9 years. Many more."
 4. Ending cutscene (about 1 minute). It mirrors the opening: this time, he stays.
    - The camera follows the lantern up and pulls back over Jiufen at night.
-   - Fast cards, in sepia: "A canteen survey." / "Singapore." / "Thailand." / "Vietnam." / "Taiwan."
-   - Back to the two of them at the lookout. Brii turns to her, nervous like nine years ago.
+   - One film shot per card, made for the camera (not the game's worlds): "A canteen survey." (the two students by a canteen table, in sepia) / "Singapore." (the Merlion and Marina Bay Sands at night) / "Thailand." (a long-tail boat, Wat Arun at sunset) / "Vietnam." (a small boat on the misty Mekong, under conical hats) / "Taiwan." (sky lanterns rise over the Shifen railway)
+   - Back to the two of them at the lookout. Brii walks up and turns to her, nervous like nine years ago.
    - Brii: "Survey lang po."
    - J: "Again?"
    - Brii: "Anong favorite mong tinda sa canteen?"

@@ -10,6 +10,10 @@
  */
 import * as THREE from "three";
 import demons from "../../characters/demons/index.js";
+import { fightMusic, technique, callOut, sfx } from "./sound.js";
+
+// her swing's sound for each slash shape (sound.js SFX); the rest cut with "slash"
+const SWING = { wheel: "spin", weave: "weave", spiral: "swirl", thrust: "stab", dragon: "roar", twin: "roar", ring: "calm", afterimage: "ghost" };
 
 const $ = (id) => document.getElementById(id);
 const CAM_DIR = new THREE.Vector3(0.522, 0.53, 0.668).normalize();  // play.js camera angle
@@ -87,6 +91,7 @@ function stopAct() {
  *       first: the opening tap already picks her first form (a choice's attack button, as the POC boss fight did). ex: false
  */
 export function startFight(foe, done, first = false) {
+  fightMusic(foe.boss ? "boss" : "fight"); sfx("growl"); sfx("unsheathe", 0.5);
   Object.assign(F, { foe, done, round: 0, rounds: foe.rounds[1], guard: false, mist: false, busy: true, final: false });
   W.hero.model.rotation.y = Math.atan2(foe.pos.x - W.pos.x, foe.pos.z - W.pos.z);
   foe.obj.rotation.y = Math.atan2(W.pos.x - foe.pos.x, W.pos.z - foe.pos.z);
@@ -129,6 +134,7 @@ function pick(tech) {
  */
 function afterHit(miss, el) {
   if (!miss) F.round++;
+  if (!miss && F.foe.drops?.[F.round - 1]) W.shed(F.foe, F.round);  // each hit breaks a piece of its armor: a photo falls
   hits();
   if (F.round >= F.rounds) return winFight();
   if (F.foe.boss && F.round === F.rounds - 1) return climax();
@@ -139,6 +145,7 @@ function afterHit(miss, el) {
 /** The demon is dead (or fled): close the fight, then its last words, then the story goes on. */
 function winFight() {
   const { foe, done } = F;
+  fightMusic(null); sfx("win");
   if (!foe.flees) { foe.alive = false; W.scene.remove(foe.obj, ...foe.views.map((v) => v.head)); }
   stopAct(); ["fight", "moves"].forEach((id) => $(id).classList.add("hidden")); ["hud", "tools"].forEach((id) => $(id).classList.remove("hidden"));
   document.body.classList.remove("scene", "memory"); S.kneel = false; S.cam = null;
@@ -149,7 +156,7 @@ function winFight() {
 /** One hit left on the boss: it knocks her down, its cutscene plays, then only the final form can be picked. */
 function climax() {
   F.busy = true; $("moves").classList.add("hidden");
-  bloodArt("thorns", F.foe, () => { document.body.classList.add("scene"); W.runSteps(F.foe.cutscene ?? [], () => { F.final = true; menu(); }); });
+  bloodArt("thorns", F.foe, () => { document.body.classList.add("scene"); W.runSteps(F.foe.cutscene ?? [], () => { document.body.classList.remove("scene"); F.final = true; fightMusic("final"); menu(); }); });  // the bars go, or they hide the final form's button
 }
 
 function demonTurn(done) {
@@ -165,6 +172,7 @@ function bloodArt(id, foe, done) {
   const dir = W.pos.clone().sub(foe.pos).setY(0).normalize();
   const k = { foe, dir, reach: Math.max(0, W.pos.distanceTo(foe.pos) - foe.radius), hit: false, made: false };
   foe.obj.rotation.y = Math.atan2(dir.x, dir.z); W.hero.model.rotation.y = Math.atan2(-dir.x, -dir.z);
+  callOut(BLOOD[id][0][0] === "血鬼術" ? "demon-art" : "demon-attack");  // "Blood Demon Art!" or, for a plain blow, "Take this!"
   run(ARTS[id].dur, (t) => { bannerAt(t, BLOOD[id], 0.35, "blood"); ARTS[id].tick(t, k); }, () => { foe.off.set(0, 0, 0); F.guard = false; done(); });
 }
 
@@ -173,9 +181,10 @@ function hurt(k) {
   if (F.guard) {
     step(W.pos, new THREE.Vector3(-k.dir.z, 0, k.dir.x), 0.9);
     for (let i = 0; i < 10; i++) spawn(at, "#bff0ff", 0.5, 1.5, rnd(2));
+    sfx("dodge");
     return bubble("Dodged!", W.hero.model);
   }
-  step(W.pos, k.dir, 0.7); S.shake = 0.3;
+  step(W.pos, k.dir, 0.7); S.shake = 0.3; sfx("hurt");
   for (let i = 0; i < 12; i++) spawn(at, i % 2 ? "#e0213a" : "#ffffff", 0.6, 1.5, rnd(3));
 }
 
@@ -270,7 +279,7 @@ function bannerAt(t, list, span, cls) {
   if (shown < 0) { $("banner").innerHTML = ""; $("banner").className = en.className = cls + " on"; }
   if (i === shown) return;
   while (shown < i) { const col = document.createElement("div"); col.textContent = list[++shown][0]; $("banner").append(col); }
-  en.textContent = list[i][1] + (i === list.length - 1 ? "!" : "");
+  en.textContent = list[i][1] + (i === list.length - 1 ? "!" : ""); sfx("brush");
   en.classList.remove("pop"); void en.offsetWidth; en.classList.add("pop");  // reflow restarts the ink-in
 }
 function bannerOff() { shown = -1; $("banner").classList.remove("on"); $("bannerEn").classList.remove("on"); }
@@ -304,13 +313,15 @@ export function playTechnique(tech, foe, { final = false, miss = false }, done) 
   const say = [...st.pre, ...(tech.form ? [tech.form] : []), tech.name];  // the full title, phrase by phrase
   const B = say.length * (final ? 1.1 : 0.85);  // 0.85 s a phrase (1.1 s on the final blow) so each can be read
   Object.assign(C, { on: true, t: 0, B, say, tech, st, foe, final, miss, p0, d, e: end, curves, together: !!shape.together, face: Math.atan2(face.x, face.z), dir, hit: false, ash: false, heads: [] });
-  document.body.classList.add("cine");
+  document.body.classList.add("cine"); sfx("breath");
+  callOut(tech.id); technique(tech.el, B);  // she calls the title aloud while its music plays
+  curves.forEach((_, i) => sfx(SWING[tech.shape] ?? "slash", B + 0.35 * i / curves.length));  // the strike draws its paths in turn over 0.35 s
   run(B + (final ? 3.5 : 1.4), tickTech, done);
 }
 
 function impact() {
   const { foe, st, curves } = C; S.lift = 0; W.hero.model.rotation.x = 0;
-  flash();
+  flash(); sfx(C.miss ? "miss" : C.tech.el); sfx(C.final ? "boom" : "grunt");
   if (C.miss) { S.ts = 0.4; return bubble("Missed! The mist hid it…", W.hero.model); }
   S.ts = C.final ? 0.06 : 0.15;
   for (let i = 0; i < 14; i++) spawn(curves[i % curves.length].getPoint(Math.random()), i % 3 ? st.fx[0] : "#ffffff", 1.4, 3, rnd(3));
@@ -329,11 +340,11 @@ function tickFinal(t, rdt) {
     for (const { h, v } of C.heads) {
       const fl = (ground(h.position.x, h.position.z) ?? C.d.y) + foe.headR;
       v.y -= 9.8 * dt; h.position.addScaledVector(v, dt); h.rotation.x += 6 * dt; h.rotation.z += 3 * dt;
-      if (h.position.y < fl) { h.position.y = fl; v.y *= -0.35; v.x *= 0.6; v.z *= 0.6; }
+      if (h.position.y < fl) { if (v.y < -1) sfx("bonk"); h.position.y = fl; v.y *= -0.35; v.x *= 0.6; v.z *= 0.6; }
     }
   }
   if (t > 1.8 && !C.ash) {
-    C.ash = true;
+    C.ash = true; sfx("ash");
     [foe.obj, ...heads].forEach((o) => o.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; } }));
   }
   if (C.ash) {

@@ -102,7 +102,7 @@ Each chapter keeps one list of finished beats in `sessionStorage` under `hashira
 | `arts` | from demon | the attacks it may use in this fight. The Shutter Demon's country fights use `["lunge"]`: its Demon Flash attack right before the story's flash looks like the flash plays twice. |
 | `talk` | — | NEW. The fight's static talk: `{ "<hit number>": [steps] }`, the steps that run right after that hit (the demon's line, then J's answer). Hits not listed have no talk. The runtime never picks a random `banter` line. Every hit number is below the hit count, so every line is said before the demon dies. ex: `{ "2": [{ "who": "chalk", "text": "Detention!" }, { "who": "j", "text": "I never got detention. I won't start now." }] }`. When the lines depend on J's form for that hit, give one list per element, always both: `{ "2": { "water": [steps], "fire": [steps] } }` (the Merfang Demon). |
 | `flees` | false | NEW. The last hit does not kill: no head off, no ash. The `on.win` beat still runs. |
-| `drops` | — | NEW. A photo path. On the last hit, the photo falls and shows (see the `photo` step). |
+| `drops` | — | NEW. Photo paths, one per hit: hit 1 knocks the first off the foe's cloak, like armor breaking (the cloak shrinks a step). Each photo lands near the foe and stays there until a `collect` step. |
 | `boss` | false | POC boss: at one hit left, `cutscene` plays, then only `finalForm` can be picked |
 | `cutscene` | — | the boss's steps (same step shapes as beats) |
 
@@ -174,10 +174,16 @@ NEW (see `mechanics.md` for how each is built):
 | `{ "look": [x, z], "zoom": 85 }` | the camera looks at that spot and shows `zoom` metres from top to bottom, until the next `look` or the end of the beat |
 | `{ "next": true }` | goes to `chapter.json` `next`, and clears this chapter's progress. With `next: null` it shows "To be continued". |
 | `{ "end": "…" }` | the POC ending card: "Happy anniversary.", that text and "Play again" |
-| `{ "photos": ["story/photos/ending/01.jpg", …] }` | in random order, one at a time: each floats down beside her like a leaf, then shows full size until a tap |
+| `{ "collect": "<foe id>" }` | the photos that foe's hits knocked off (`drops`) fly into her one after another, then all of them show at once as an album until a tap |
 | `{ "untie": true }` | Brii is hung: the rope snaps, he falls on his face, stands up with his normal face. Follow it with `{ "brii": "follow" }` |
 | `{ "lantern": "9 years. Many more.", "at": [x, z] }` | a paper sky lantern with those words rises from `at` into the sky (7 s); the camera follows it |
 | `{ "sepia": true }`, `{ "sepia": false }` | the whole world stays sepia (a flashback scene) until `sepia: false`. Without it, only `card` steps are sepia. |
+| `{ "movie": true }`, `{ "movie": false }` | a movie cutscene: black bars, no HUD, buttons or "Tap to continue"; taps and Space do nothing; each line types slower and goes on by itself (1.4 s + 30 ms a letter after it is typed); cards stay 4.5 s with slow fades. The end of the beat turns it off. Keep `choices` and walking outside it: a movie eats taps. |
+| `{ "music": "sad" }` | crossfades the music to that mood's song (made in code: `worlds/engine/music.js` SONGS) until the next `music` step or the next page. Moods: `memory`, `montage`, `explore` (every page starts with it; each country has its own), `fight` and `boss` (fights play these by themselves: `boss` for a `boss: true` foe, then back), `sad`, `ending`. |
+| `{ "begin": true }` | a black screen with one Begin button; the story waits for the click. Chrome plays no sound before a tap on the page, so the game's first beat starts with it. |
+| `{ "outfit": "school" }`, `{ "outfit": "hashira" }` | J and Brii in their SciHigh uniforms (her off-white blouse and apple-green skirt, his off-white polo and black pants, no swords) or back in their Hashira gear (`characters/outfit.js`) |
+| `{ "face": "j" }`, `{ "face": "brii" }` | that one turns slowly (0.8 s) to face the other. Brii keeps it while he stands (tied, or after a `walk`); in `follow` he faces her anyway. |
+| `{ "reel": "hunt" }`, `{ "reel": false }` | cuts to a film shot over the world (`worlds/engine/reel.js`): a small set made only for the camera, with its own slow camera move. The first cut fades in; later cuts dip to black. Put the `card` after it: the words show over the shot. `false` fades back to the world. Shots: `hashira` (the two students become Hashira; the flash at 4.2 s), `hunt` (a crowd of demons, both slashing), `together` (walking into a sunset), `canteen` (sepia), `singapore`, `thailand`, `vietnam`, `taiwan`. |
 | `{ "walk": "j", "to": [x, z] }`, `{ "walk": "brii", "to": [x, z], "run": true }` | she or Brii walks (or runs, without spray) there by themselves; the step ends when they arrive. Brii then stands still until a `brii` step. |
 | `{ "world": "scihigh" }` | opens another world of the same chapter and keeps the chapter's progress (the opening goes from the canteen to the gate). The beat is saved as done first. |
 

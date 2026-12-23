@@ -16,7 +16,7 @@
  *   follower.hung([x, z]);                   // hangs there on a rope: he swings, kicks and panics (OUTLINE.md "Hanging Brii")
  *   follower.untie(done);                  // from hung: the rope snaps, he falls on his face, stands up with his normal face, then done()
  *   follower.walkTo([x, z], run, done);      // walks (run: runs) there by himself, then stands still and calls done()
- *   follower.flop([x, z]);                   // lies there and flops like a fish, with the panicked face
+ *   follower.flop([x, z]);                   // lies there tied up and flops like a fish, with the panicked face
  *   follower.pos;                           // his position, a Vector3
  *
  * Called from: worlds/engine (engine-core task, not wired yet) → loadBrii, makeBriiFollower; frame loop → follower.update
@@ -50,10 +50,12 @@ export function makeBriiFollower(brii, { grid, findPath, heightAt = () => 0, doo
   const show = (on) => {
     brii.model.visible = on; route = []; timer = 0; brii.model.rotation.x = brii.model.rotation.z = 0;
     const [rope, face] = hanging;
-    rope.visible = mode === "hung"; face.visible = mode === "hung" || mode === "flop";
+    rope.visible = face.visible = mode === "hung" || mode === "flop";
+    rope.getObjectByName("line").visible = mode === "hung";  // flopping, he is tied up but hangs from nothing
   };
   return {
     pos,
+    model: brii.model,  // for the story's `face` and `outfit` steps
     follow() { mode = "follow"; show(true); },
     fightStance(foePos) { mode = "fight"; foe = { x: foePos.x, z: foePos.z }; show(true); },
     gone() { mode = "gone"; show(false); },
@@ -127,7 +129,8 @@ function flopOnDeck({ model, legs }, pos, t) {
 }
 
 /**
- * Build what shows only while he hangs: the rope around his chest and arms (never his neck), and the panicked face:
+ * Build what shows only while he hangs or flops: the rope around his chest and arms (never his neck), its line up to
+ * the knot (only while he hangs), and the panicked face:
  * big round eyes with tiny pupils, a small open mouth and sweat drops. The user found the outline's red veins and teeth
  * ugly, so they are left out. The big shapes cover his normal face.
  * Args: model: his Group, whose `head` turns at the neck (1.02 m up).
@@ -138,12 +141,13 @@ function addHanging(model) {
   const add = (group, geo, color, at) => {
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.6 }));
     m.position.set(...at); group.add(m);
+    return m;
   };
   const ball = (color, at, size) => add(face, new THREE.SphereGeometry(1, 24, 16).scale(...size), color, at);
 
   const long = ROPE_TOP - FEET - 0.8;  // from his chest (0.8 m up the model) to the knot
   for (const y of [0.72, 0.775, 0.83]) add(rope, new THREE.TorusGeometry(0.33, 0.028, 8, 28).rotateX(Math.PI / 2).scale(1, 1, 0.74), "#c9a36a", [0, y, 0]);
-  add(rope, new THREE.CylinderGeometry(0.03, 0.03, long, 8), "#c9a36a", [0, 0.8 + long / 2, ROPE_Z]);
+  add(rope, new THREE.CylinderGeometry(0.03, 0.03, long, 8), "#c9a36a", [0, 0.8 + long / 2, ROPE_Z]).name = "line";
 
   for (const side of [-1, 1]) {
     ball("#2a1e2a", [side * 0.1, 0.265, 0.247], [0.08, 0.09, 0.03]);  // the dark rim of the eye

@@ -11,7 +11,13 @@
         { "who": "j", "text": "Wait until I cut your head." }
       ]
     } },
-    { "id": "shutter", "demon": "shutter", "at": [-5, -30], "hidden": true, "rounds": [2, 2], "flees": true, "arts": ["lunge"] }
+    { "id": "shutter", "demon": "shutter", "at": [-5, -30], "hidden": true, "rounds": [2, 2], "flees": true, "arts": ["lunge"], "talk": {
+      "1": [
+        { "who": "shutter", "text": "My photos! Three countries, and you still remember him?!" },
+        { "who": "j", "text": "Nine years don't fit in your camera." },
+        { "who": "brii", "text": "Go, J! ...And then untie me, please!" }
+      ]
+    } }
   ],
   "hearts": [
     { "at": [-50, 47], "text": "Remember our little boat? We just sat close and watched the river go by." },
@@ -28,7 +34,7 @@
     ] },
     { "id": "end", "on": { "win": "catfish" }, "steps": [
       { "who": "j", "text": "Thanks. Stay down." },
-      { "unlock": ["dead-calm", "dragon-sun-halo-head-dance"] },
+      { "unlock": ["dead-calm", "beneficent-radiance", "dragon-sun-halo-head-dance"] },
       { "brii": { "flop": [0, -27.5] } },
       { "look": [0, -27], "zoom": 10 },
       { "sunset": 0.5 },
@@ -53,9 +59,16 @@
       { "technique": "dragon-sun-halo-head-dance", "on": "shutter" }
     ] },
     { "id": "flash", "on": { "win": "shutter" }, "steps": [
+      { "who": "shutter", "text": "Hehehe... You won't let go of him, will you?" },
+      { "who": "j", "text": "Not in this life." },
+      { "who": "shutter", "text": "Then I'll take him where it all ends. Smile!" },
       { "flash": 2, "from": "shutter" },
+      { "music": "sad" },
+      { "who": "brii", "text": "Find me, J—!" },
       { "brii": "gone" },
       { "wait": 2.6 },
+      { "who": "j", "text": "Not again..." },
+      { "who": "shutter", "text": "Last stop, Hashira. Come say goodbye to him." },
       { "photo": "story/photos/clues/yehliu.jpg", "at": [-2, -30] },
       { "who": "j", "text": "Taiwan. This ends there." },
       { "next": true }

@@ -12,10 +12,16 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import demons from "../../characters/demons/index.js";
 import { loadBrii, makeBriiFollower } from "../../characters/brii.js";
+import { WALK } from "../../characters/hero.js";
+import { dress } from "../../characters/outfit.js";
+import { preloadReel, cutReel, closeReel } from "./reel.js";
+import { music, sfx, callOut } from "./sound.js";
 import { initFight, startFight, tickFight, playTechnique, run, spawn, rnd, animLegs, S, F, C } from "./fight.js";
 
 const $ = (id) => document.getElementById(id);
 const ROOT = new URL("../../", import.meta.url);  // story paths are from the repo root
+const START = Date.now();
+const photoUrl = (path) => `${new URL(path, ROOT).href}?${START}`;  // a fresh copy once a page: a real photo that replaced a placeholder shows at once
 const COLORS = { j: "#8a5a3b", brii: "#3d6fa8" };  // the POC's hero and me name tags
 // learned forms live outside the chapter's progress: nextChapter clears that, and sessionStorage ends with the tab
 const FORMS = "hashira:forms";
@@ -36,6 +42,8 @@ let beams = [], shot = null;  // the bay's light show; the camera shot a `look` 
 let dusk = null, sunk = 0;  // what the sunset colours; how far the sun is down, 0 to 1
 let sepia = false;  // a `sepia` step keeps the whole world sepia (the opening's flashback), not only during cards
 let arrow, spot;  // the red guide: an arrow beside her and a ring at the place it points to
+const was = new THREE.Vector3();  // where she stood last frame, for her footsteps
+let walked = 0, twinkle = 0;  // metres since her last footstep; seconds to a near heart's next twinkle
 let beat = null, busy = false, pending = null, card = null, line = null, typing = null, white = null, memoT = 0, t = 0;
 
 /**
@@ -46,6 +54,7 @@ let beat = null, busy = false, pending = null, card = null, line = null, typing 
  */
 export async function startStory(url, world) {
   W = world; pos = world.mover.pos; name = url.pathname.split("/").pop().replace(".json", "");
+  music("explore");  // every world walks to this until a `music` step changes it
   await addPage();
   [script, chapter, game] = await Promise.all([url, new URL("chapter.json", url), new URL("story/game.json", ROOT)].map(getJson));
   loadProgress(url);
@@ -65,11 +74,13 @@ export async function startStory(url, world) {
   const low = past.findLast((s) => s.sunset);
   if (low) setDusk(low.sunset);
   initFight({ scene: W.stage.scene, camera: W.stage.camera, hero: W.hero, pos, heightAt: W.heightAt, walkable: W.walkable, foes,
-    say, runSteps, blind, forms, finalForm: game.finalForm });
-  $("talk").onclick = advance;
+    say, runSteps, blind, forms, finalForm: game.finalForm, shed });
+  $("talk").onclick = () => tap();  // through tap(), so a movie eats it too
   $("photo").onclick = photoTap;
   addEventListener("keydown", spaceTap);
   refreshDoors();
+  const reels = script.beats.filter((b) => !has(`${name}/${b.id}`)).flatMap((b) => b.steps).flatMap((s) => (s.reel ? [s.reel] : []));
+  if (reels.length) preloadReel(reels);
   const story = { get timeScale() { return S.ts; }, get shake() { return S.shake; }, tap, update, camera };
   if (location.search.includes("test")) {
     window.__story = { ready: true, get state() { return state(); }, get busy() { return busy; }, progress: done,
@@ -81,7 +92,8 @@ export async function startStory(url, world) {
 /** Add the story's fonts, style and DOM (talk box, banners, cards, the fight bar) to the page; waits for the style. */
 async function addPage() {
   document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shojumaru&family=Yuji+Syuku&display=swap">');
-  const css = Object.assign(document.createElement("link"), { rel: "stylesheet", href: new URL("./story.css", import.meta.url).href });
+  // ?<time>: always the current file, even from a server that lets the browser keep old copies (python3 -m http.server)
+  const css = Object.assign(document.createElement("link"), { rel: "stylesheet", href: new URL(`./story.css?${Date.now()}`, import.meta.url).href });
   document.head.append(css);
   document.body.insertAdjacentHTML("beforeend", `<div id="story">
 <div id="bubble" class="hidden"></div>
@@ -91,7 +103,9 @@ async function addPage() {
 <div id="memcard"></div><div id="shout"></div>
 <div id="fight" class="hidden"><div id="fbar"><b id="fname"></b><span id="fround"></span></div><div id="moves" class="hidden"></div></div>
 <div id="flash"></div><div id="blind"></div>
+<div id="begin" class="hidden"><button id="beginGo">Begin</button><p>Sound on</p></div>
 <div class="card hidden" id="learn"><h2>You learned new skills!</h2><div id="learnForms"></div><p id="learnInfo"></p><button id="learnClose">Close</button></div>
+<div id="album" class="hidden"></div>
 <div id="photo" class="hidden"><div id="polaroid"><div class="front"><img id="photoImg" alt="A photo"></div><div class="back"><p id="photoBack"></p></div></div></div>
 <div class="card hidden" id="end"><h2 id="endTitle"></h2><p id="endmsg"></p><button id="again">Play again</button></div>
 </div>`);
@@ -192,6 +206,7 @@ function refreshDoors() {
  * Returns: true when the story took the tap, so the world does not pick a target. ex: false
  */
 function tap(ray) {
+  if (movie()) return true;  // a movie plays by itself
   if (talking()) { advance(); return true; }
   if (card) { photoTap(); return true; }
   if (busy) return true;
@@ -224,7 +239,9 @@ function update(rdt, dt) {
   brii.update(dt, pos, W.hero.model.rotation.y);
   foes.forEach((f, i) => tickFoe(f, i, dt));
   tickHearts(dt);
+  tickLoose(dt);
   tickPhoto(dt);
+  footsteps(rdt);
   beams.forEach((m, i) => { m.rotation.z = Math.sin(t * 0.7 + i * 1.3) * 0.5; });
   if (!beat && !busy && !pending) nextBeat();
   tickGuide();
@@ -233,6 +250,13 @@ function update(rdt, dt) {
   const m = W.hero.model;  // the fight moves her by pos; lift and kneel come on top of the mover's height
   m.position.x = pos.x; m.position.z = pos.z; m.position.y += S.lift - (S.kneel ? 0.22 : 0);
   if (S.kneel) m.rotation.x = 0.3;
+}
+
+/** Her footsteps while she walks a route: one every 0.6 m, or a dash's rush and splash every 2 m. Args: rdt: real seconds. ex: 0.016 */
+function footsteps(rdt) {
+  const moved = Math.hypot(pos.x - was.x, pos.z - was.z), dash = moved > WALK * 1.5 * rdt;
+  was.copy(pos);
+  if (W.mover.target && (walked += moved) > (dash ? 2 : 0.6)) { walked = 0; sfx(dash ? "dash" : "step"); }
 }
 
 /** Where the camera looks: the strike close-up, a `look` step's shot, her close-up, the fight, or null for the player's view. ex: { focus: Vector3, zoom: 7.5 } */
@@ -259,6 +283,7 @@ function nextBeat() {
 /** While she is free and a `guide` beat waits for her, a red arrow beside her points to its place, where a red ring pulses. */
 function tickGuide() {
   const b = !busy && !pending && script.beats.find((b) => b.guide && !has(`${name}/${b.id}`) && (b.after ?? []).every(has));
+  if (b && !arrow.visible) sfx("twinkle");  // the red guide appears
   arrow.visible = spot.visible = !!b;
   if (!b) return;
   const [x, z] = b.on.near, a = Math.atan2(x - pos.x, z - pos.z), out = 2 + Math.sin(t * 5) * 0.25;
@@ -276,7 +301,7 @@ function triggered(on) {
 /** Play one beat: she stops, its steps run, then it is saved as done and the circles update. Args: b: ex: { id: "gate", steps: [...] } */
 function playBeat(b) {
   beat = b; busy = true; W.mover.goTo([]);
-  runSteps(b.steps, () => { done.add(`${name}/${b.id}`); save(); beat = null; busy = false; shot = null; refreshDoors(); });
+  runSteps(b.steps, () => { done.add(`${name}/${b.id}`); save(); beat = null; busy = false; shot = null; document.body.classList.remove("movie"); refreshDoors(); });
 }
 
 /**
@@ -295,23 +320,32 @@ const STEPS = {
   who: (s, go) => say(s.who, s.text, go),
   choices: (s, go) => choose(s.choices, go),
   pose: (s, go) => { S.kneel = s.pose === "kneel"; S.cam = s.pose === "stand" ? "hero" : null; W.hero.model.rotation.x = 0; go(); },
-  card: (s, go) => { $("memcard").textContent = s.card; $("memcard").classList.add("on"); run(2.6, (t) => { if (t > 2.0) $("memcard").classList.remove("on"); }, go); },
-  shout: (s, go) => { const el = $("shout"); el.textContent = s.shout; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); S.shake = 0.5; run(1.6, () => {}, go); },
-  aura: (s, go) => run(2.2, (t) => {  // water and fire spirals twist up around her
+  card: (s, go) => {  // a movie holds its cards longer, with slower fades (story.css)
+    const [dur, off] = movie() ? [4.5, 3.4] : [2.6, 2.0];
+    $("memcard").textContent = s.card; $("memcard").classList.add("on"); sfx("bell"); run(dur, (t) => { if (t > off) $("memcard").classList.remove("on"); }, go);
+  },
+  shout: (s, go) => { const el = $("shout"); el.textContent = s.shout; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); S.shake = 0.5; sfx("boom"); callOut(s.shout); run(1.6, () => {}, go); },
+  aura: (s, go) => { sfx("breath"); run(2.2, (t) => {  // water and fire spirals twist up around her
     for (const [ph, col] of [[0, ["#7fd3f5", "#e9fbff"]], [Math.PI, ["#ff8a3c", "#ffd27a"]]]) {
       const a = t * 9 + ph, r = 0.8 - t * 0.2;
       spawn(pos.clone().add(new THREE.Vector3(Math.cos(a) * r, 0.2 + (t * 1.4) % 2, Math.sin(a) * r)), col[Math.random() < .5 ? 0 : 1], 0.7, 0.8, new THREE.Vector3(0, 1.6, 0));
     }
-  }, go),
+  }, go); },
   spawn: (s, go) => emerge(foe(s.spawn), go),
   jump: (s, go) => jump(foe(s.jump), s.to, go),
   brii: (s, go) => { setBrii(s.brii); go(); },
   unlock: (s, go) => learn(s.unlock, go),
   photo: (s, go) => s.at ? dropPhoto(s, go) : showPhoto(s, go),
-  photos: (s, go) => floatPhotos([...s.photos].sort(() => Math.random() - 0.5), go),
-  untie: (s, go) => brii.untie(go),
+  collect: (s, go) => collect(s.collect, go),
+  untie: (s, go) => { sfx("rope"); sfx("thud", 0.7); brii.untie(go); },  // he lands about 0.7 s after the snap
   lantern: (s, go) => skyLantern(s.lantern, s.at, go),
-  sepia: (s, go) => { sepia = s.sepia; go(); },
+  sepia: (s, go) => { sepia = s.sepia; if (sepia) sfx("rewind"); go(); },
+  movie: (s, go) => { document.body.classList.toggle("movie", s.movie); go(); },
+  music: (s, go) => { music(s.music); go(); },
+  begin: (s, go) => { $("begin").classList.remove("hidden"); $("beginGo").onclick = () => { $("begin").classList.add("hidden"); go(); }; },  // its click is the tap Chrome needs before any sound
+  outfit: (s, go) => { dress(W.hero.model, "j", s.outfit); dress(brii.model, "brii", s.outfit); go(); },
+  face: (s, go) => face(s.face, go),
+  reel: (s, go) => (s.reel ? cutReel(s.reel) : closeReel()).then(go, (e) => { console.error("reel", e); go(); }),  // a shot that fails to load is skipped, never a stuck story
   walk: (s, go) => walkTo(s, go),
   world: (s, go) => { go(); busy = true; location.href = new URL(`worlds/${s.world}/`, ROOT).href; },  // go() first: the beat is saved as done before the page changes
   flash: (s, go) => flash(s, go),
@@ -340,9 +374,21 @@ function walkTo({ walk, to: [x, z], run = false }, go) {
   wait();
 }
 const talking = () => !$("talk").classList.contains("hidden");
+const movie = () => document.body.classList.contains("movie");  // a `movie` step is on: no taps, lines go on by themselves
 
 /**
- * One line in the talk box, typed out; the next tap shows it all, the one after goes on.
+ * J or Brii turns slowly, over 0.8 s, to face the other. Brii keeps the turn while he stands still (tied or after a walk);
+ * she keeps it until she moves. Args: who: ex: "j" | "brii". go: next step.
+ */
+function face(who, go) {
+  const [m, from, to] = who === "j" ? [W.hero.model, pos, brii.pos] : [brii.model, brii.pos, pos];
+  const a = m.rotation.y, d = Math.atan2(to.x - from.x, to.z - from.z) - a, turn = Math.atan2(Math.sin(d), Math.cos(d));
+  run(0.8, (t) => { const k = Math.min(1, t / 0.8); m.rotation.y = a + turn * k * k * (3 - 2 * k); }, go);
+}
+
+/**
+ * One line in the talk box, typed out; the next tap shows it all, the one after goes on. In a movie it types slower
+ * and goes on by itself after a hold that grows with the line (1.4 s + 30 ms a letter: about 3 s for a long line).
  * Args: who: a names key or a foe id. ex: "brii". text: ex: "IKR!". then: after the line. ex: () => go()
  */
 function say(who, text, then) {
@@ -351,7 +397,14 @@ function say(who, text, then) {
   $("choices").innerHTML = ""; $("next").classList.remove("hidden"); $("talk").classList.remove("hidden");
   line = { text, then };
   let n = 0; clearInterval(typing);
-  typing = setInterval(() => { $("line").textContent = text.slice(0, ++n); if (n >= text.length) { clearInterval(typing); typing = null; } }, 22);
+  const film = movie();
+  typing = setInterval(() => {
+    $("line").textContent = text.slice(0, ++n);
+    if (n % 2) sfx(f ? "blipDemon" : who === "brii" ? "blipBrii" : "blipJ");
+    if (n < text.length) return;
+    clearInterval(typing); typing = null;
+    if (film) setTimeout(advance, 1400 + text.length * 30);
+  }, film ? 45 : 22);
 }
 
 function advance() {
@@ -410,10 +463,11 @@ function rush(f, d, dt) {
   if (len > 1e-6) { f.pos.x += dx / len * go; f.pos.z += dz / len * go; }
   if (len <= f.speed * dt) f.route.shift();
   animLegs(f.legs, t * 10, 0.6);
+  if ((f.stomp = (f.stomp ?? 0) - dt) <= 0) { f.stomp = 0.35; sfx("thump"); }
 }
 
 /**
- * Fight one foe: she stops, Brii steps back, the fight plays; after the win (and a dropped photo) the story goes on.
+ * Fight one foe: she stops, Brii steps back, the fight plays; after the win the story goes on.
  * Args: f: the foe. first: the opening tap picks her first form. ex: false. then: continues a beat (a choice's attack). ex: () => go()
  */
 function fight(f, first = false, then = null) {
@@ -421,15 +475,8 @@ function fight(f, first = false, then = null) {
   if (briiState === "follow") brii.fightStance(f.pos);  // a kidnapped, tied or hanging Brii stays as he is
   startFight(f, () => {
     done.add(`${name}/won:${f.id}`); save(); setBrii(briiState);
-    const after = () => { if (then) then(); else busy = false; };
-    if (f.drops) dropPhoto({ photo: f.drops, at: dropSpot(f) }, after); else after();
+    if (then) then(); else busy = false;
   }, first);
-}
-
-/** A walkable spot 3 m to her side, away from the demon's line, for a dropped photo. Args: f: the foe. Returns: ex: [2.6, -0.6] */
-function dropSpot(f) {
-  const d = pos.clone().sub(f.pos).setY(0).normalize();
-  return [[pos.x - d.z * 3, pos.z + d.x * 3], [pos.x + d.z * 3, pos.z - d.x * 3]].find((p) => W.walkable(...p)) ?? [pos.x, pos.z];
 }
 
 /** A puff of particles, as when a demon lands from a jump. Args: p: ex: Vector3. color: ex: "#3a3040" */
@@ -441,7 +488,7 @@ function puff(p, color) { for (let i = 0; i < 16; i++) spawn(p.clone().add(rnd(1
  */
 function emerge(f, go) {
   const to = f.pos.clone(), back = to.clone().sub(pos).setY(0).normalize().multiplyScalar(1.2);
-  f.obj.rotation.y = Math.atan2(pos.x - to.x, pos.z - to.z); S.shake = 2.4;
+  f.obj.rotation.y = Math.atan2(pos.x - to.x, pos.z - to.z); S.shake = 2.4; sfx("rumble");
   const size = new THREE.Box3().setFromObject(f.obj).getSize(new THREE.Vector3());  // all bodies of a group
   run(2.4, (t) => {
     if (t < 1.9) for (let i = 0; i < 4; i++) {  // a puff lives 1.4 s, so the smoke is thickest when the foe shows at 1.6 s
@@ -460,7 +507,7 @@ function emerge(f, go) {
  */
 function jump(f, [x, z], go) {
   const a = f.pos.clone(), b = new THREE.Vector3(x, W.heightAt(x, z), z);
-  f.jumping = true; f.obj.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
+  f.jumping = true; f.obj.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); sfx("whoosh");
   run(0.8, (t) => { const u = Math.min(1, t / 0.8); f.pos.lerpVectors(a, b, u).y += Math.sin(Math.PI * u) * 2.5; },
     () => { f.pos.copy(b); f.jumping = false; S.shake = 0.6; puff(b, "#d9d4c7"); go(); });
 }
@@ -470,7 +517,7 @@ function jump(f, [x, z], go) {
  * Args: f: the foe. prefix: ex: "bulb" → bulb1, bulb2, … go: next step.
  */
 function fall(f, prefix, go) {
-  const parts = [];
+  const parts = []; sfx("thud");
   f.obj.traverse((o) => { if (o.name.startsWith(prefix)) parts.push({ o, v: rnd(3) }); });
   parts.forEach(({ o }) => W.stage.scene.attach(o));
   run(1.4, (_, rdt) => parts.forEach(({ o, v }) => {
@@ -489,7 +536,7 @@ function fall(f, prefix, go) {
  */
 function sink(f, [x, z], go) {
   const a = f.pos.clone(), sea = -1.1;  // details.js addSky puts the water at -1.1
-  f.jumping = true; f.obj.rotation.y = Math.atan2(x - a.x, z - a.z);
+  f.jumping = true; f.obj.rotation.y = Math.atan2(x - a.x, z - a.z); sfx("splash");
   run(1.6, (t) => {
     const u = Math.min(1, t / 1.6);
     f.lean = 1.2 * u;  // the demon's animate bends its neck by this
@@ -524,7 +571,7 @@ function setBrii(v) {
  * does; Close goes on. Args: ids: ex: ["water-wheel", "flowing-dance"]. go: next step.
  */
 function learn(ids, go) {
-  learned.push(...ids.filter((id) => !learned.includes(id))); save();
+  learned.push(...ids.filter((id) => !learned.includes(id))); save(); sfx("chime");
   $("learnForms").innerHTML = ""; $("learnInfo").textContent = "Tap a skill to see it.";
   for (const id of ids) {
     const f = game.forms.find((x) => x.id === id), b = document.createElement("button");
@@ -552,16 +599,49 @@ function leaf(obj, x, y, z, t) {
   obj.position.set(x + Math.sin(t * 4) * 0.4 * (1 - u), y + 3.5 - 2.7 * u, z); obj.rotation.z = Math.sin(t * 6) * 0.5 * (1 - u);
 }
 
+let loose = [];  // the photos the fight knocked off the Shutter Demon's cloak: { obj, a, b, t, dur, arc, collect }
+const CARDS = ["#fffdf6", "#c0392b", "#2e86c1", "#d4a017", "#5d8a3a"];  // the cloak's paper and card colours
+
 /**
- * The ending's photos: one at a time, each floats down beside her like a leaf, then shows full size until a tap.
- * Args: paths: already in random order. ex: ["story/photos/ending/07.jpg", ...]. go: after the last one.
+ * A hit breaks a piece of the Shutter Demon's armor: paper cards burst from its cloak, the cloak shrinks a step, and
+ * one real photo flies out and lands near it, where it stays until the `collect` step.
+ * Args: f: the foe, with `drops`. n: the hit, 1 for the first photo. ex: 3
  */
-function floatPhotos(paths, go) {
-  if (!paths.length) return go();
-  const [path, ...rest] = paths, a = Math.random() * Math.PI * 2, x = pos.x + Math.cos(a) * 1.5, z = pos.z + Math.sin(a) * 1.5;
-  const obj = polaroid(path), y = W.heightAt(pos.x, pos.z);
+function shed(f, n) {
+  const from = f.pos.clone().setY(f.pos.y + 3), obj = polaroid(f.drops[n - 1]);
+  const spots = [...Array(8)].map(() => { const a = Math.random() * Math.PI * 2, r = 2.5 + Math.random() * 2; return [f.pos.x + Math.cos(a) * r, f.pos.z + Math.sin(a) * r]; });
+  const [x, z] = spots.find((p) => W.walkable(...p)) ?? [f.pos.x, f.pos.z];
+  obj.rotation.order = "YXZ"; obj.rotation.y = Math.PI / 4;  // its photo side to the camera
   W.stage.scene.add(obj);
-  run(1.4, (t) => leaf(obj, x, y, z, t), () => { W.stage.scene.remove(obj); showPhoto({ photo: path }, () => floatPhotos(rest, go)); });
+  loose.push({ obj, a: from, b: new THREE.Vector3(x, W.heightAt(x, z) + 0.25, z), t: 0, dur: 1.2, arc: 1.5 });
+  f.obj.getObjectByName("cloak")?.scale.setScalar(1 - 0.5 * n / f.drops.length);  // half its size once all are off
+  for (let i = 0; i < 16; i++) spawn(from.clone().add(rnd(0.8)), CARDS[i % CARDS.length], 0.9, 1, rnd(4));
+  sfx("paper"); sfx("shutter");
+}
+
+/** Fly each loose photo from a to b in an arc (waiting while t < 0): flying out it tips back onto the ground; flying to her it shrinks away. Args: dt: seconds. */
+function tickLoose(dt) {
+  for (const p of loose) {
+    p.t += dt;
+    const u = Math.min(1, Math.max(0, p.t / p.dur));
+    p.obj.position.lerpVectors(p.a, p.b, u).y += Math.sin(Math.PI * u) * p.arc;
+    if (p.collect) p.obj.scale.setScalar(1 - u); else p.obj.rotation.x = -1.1 * u;
+  }
+}
+
+/**
+ * She collects the photos the fight knocked off: they fly into her one after another, then all of them show at once,
+ * as an album, until a tap. Args: id: the foe that dropped them. ex: "shutter". go: next step.
+ */
+function collect(id, go) {
+  loose.forEach((p, i) => Object.assign(p, { a: p.obj.position.clone(), b: pos.clone().setY(pos.y + 1), t: -i * 0.12, dur: 0.6, arc: 0.6, collect: true }));
+  sfx("whoosh");
+  setTimeout(() => {
+    loose.forEach((p) => W.stage.scene.remove(p.obj)); loose = [];
+    $("album").innerHTML = foe(id).drops.map((path, i) => `<div style="--r:${(Math.random() * 8 - 4).toFixed(1)}deg;animation-delay:${i * 0.12}s"><img src="${photoUrl(path)}" alt="A photo"></div>`).join("");
+    $("album").classList.remove("hidden"); sfx("chime");
+    $("album").onclick = () => { $("album").classList.add("hidden"); go(); };
+  }, (loose.length * 0.12 + 0.7) * 1000);
 }
 
 /**
@@ -569,6 +649,7 @@ function floatPhotos(paths, go) {
  * Args: text: ex: "9 years. Many more.". at: [x, z]. ex: [-44, -50]. go: next step.
  */
 function skyLantern(text, [x, z], go) {
+  sfx("whoosh");
   const c = Object.assign(document.createElement("canvas"), { width: 1024, height: 512 }), g = c.getContext("2d");
   g.fillStyle = "#f6d28a"; g.fillRect(0, 0, 1024, 512);
   g.fillStyle = "#a8322a"; g.font = '78px "Yuji Syuku", serif'; g.textAlign = "center";
@@ -584,7 +665,7 @@ function skyLantern(text, [x, z], go) {
 
 /** A polaroid in the world, big enough to see from the map view (0.8 × 0.96 m): white frame, the image on its front. Args: path: from the repo root. Returns: ex: Group */
 function polaroid(path) {
-  const tex = new THREE.TextureLoader().load(new URL(path, ROOT).href);
+  const tex = new THREE.TextureLoader().load(photoUrl(path));
   tex.colorSpace = THREE.SRGBColorSpace;
   const frame = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.96), new THREE.MeshBasicMaterial({ color: "#fffdf6", side: THREE.DoubleSide }));
   const img = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.68), new THREE.MeshBasicMaterial({ map: tex }));
@@ -603,14 +684,14 @@ function tickPhoto(dt) {
 
 /** Show a photo full size in its polaroid frame; a tap turns it to its back (when it has one), the next tap closes it. */
 function showPhoto(s, go) {
-  $("photoImg").src = new URL(s.photo, ROOT).href; $("photoBack").textContent = s.back ?? "";
+  $("photoImg").src = photoUrl(s.photo); $("photoBack").textContent = s.back ?? ""; sfx("shutter");
   $("polaroid").classList.remove("flip"); $("photo").classList.remove("hidden");
   card = { back: !!s.back, go };
 }
 
 function photoTap() {
   if (!card) return;
-  if (card.back && !$("polaroid").classList.contains("flip")) return $("polaroid").classList.add("flip");
+  if (card.back && !$("polaroid").classList.contains("flip")) { sfx("paper"); return $("polaroid").classList.add("flip"); }
   const { go } = card; card = null; $("photo").classList.add("hidden"); go();
 }
 
@@ -620,10 +701,10 @@ function photoTap() {
  * Args: s: ex: { flash: 2, from: "shutter" }. go: next step.
  */
 function flash(s, go) {
-  const whiteOut = () => { blind(s.flash); foes.forEach((f) => { f.alive = f.obj.visible = false; }); go(); };
+  const whiteOut = () => { blind(s.flash); sfx("flash"); foes.forEach((f) => { f.alive = f.obj.visible = false; }); go(); };
   const eye = s.from && foe(s.from).obj.getObjectByName("eye3");
   if (!eye) return whiteOut();
-  const lit = new THREE.MeshBasicMaterial({ color: "#ffffff" }), own = [];
+  const lit = new THREE.MeshBasicMaterial({ color: "#ffffff" }), own = []; sfx("charge");
   eye.traverse((m) => { if (m.isMesh) { own.push([m, m.material]); m.material = lit; } });
   run(0.5, (t) => eye.scale.setScalar(1 + 0.8 * Math.min(1, t / 0.5)), () => { own.forEach(([m, mat]) => { m.material = mat; }); eye.scale.setScalar(1); whiteOut(); });
 }
@@ -673,7 +754,7 @@ function nextChapter() {
 
 /** The ending card (POC #end). Args: title: ex: "To be continued". text: ex: "". "Play again" shows only with text. */
 function endCard(title, text) {
-  $("endTitle").textContent = title; $("endmsg").textContent = text;
+  $("endTitle").textContent = title; $("endmsg").textContent = text; sfx("chime");
   $("again").classList.toggle("hidden", !text); $("again").onclick = () => { sessionStorage.removeItem(key); location.href = new URL(`worlds/${game.start}/?fresh`, ROOT).href; };  // the whole game again, from the opening
   $("end").classList.remove("hidden");
 }
@@ -681,10 +762,11 @@ function endCard(title, text) {
 /** Hearts spin and bob; walking into one saves it as picked up and shows its photo until a tap, or the "A memory" card with its text for 5 s. */
 function tickHearts(dt) {
   hearts.forEach((h, i) => { h.m.rotation.y += dt * 1.6; h.m.position.y = h.y + 1 + Math.sin(t * 2 + i) * 0.15; });
+  if ((twinkle -= dt) <= 0 && hearts.some((h) => Math.hypot(h.at[0] - pos.x, h.at[1] - pos.z) < 8)) { twinkle = 1.8; sfx("twinkle"); }  // a heart close by calls her
   if (busy) return;
   const h = hearts.find((h) => Math.hypot(h.at[0] - pos.x, h.at[1] - pos.z) < 1.3);
   if (!h) return;
-  hearts.splice(hearts.indexOf(h), 1); W.stage.scene.remove(h.m); done.add(h.id); save();
+  hearts.splice(hearts.indexOf(h), 1); W.stage.scene.remove(h.m); done.add(h.id); save(); sfx("chime");
   for (let i = 0; i < 10; i++) spawn(h.m.position.clone(), "#ff9fb0", 0.8, 2, new THREE.Vector3(0, 1.5, 0));
   if (h.photo) { busy = true; W.mover.goTo([]); return showPhoto(h, () => { busy = false; }); }
   $("memotext").textContent = h.text; $("memo").classList.remove("hidden"); memoT = 5;

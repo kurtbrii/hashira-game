@@ -36,7 +36,7 @@
     { "id": "end", "on": { "win": "beast" }, "steps": [
       { "who": "beast", "text": "He's... by the pond... with the capybaras..." },
       { "who": "j", "text": "Good boy." },
-      { "unlock": ["constant-flux", "sunflower-thrust"] },
+      { "unlock": ["splashing-water-flow-turbulent", "constant-flux", "sunflower-thrust"] },
       { "brii": { "hung": [-60.5, 10.5] } },
       { "look": [-60.5, 10], "zoom": 14 },
       { "sunset": 0.5 },
@@ -65,6 +65,7 @@
     { "id": "flash", "on": { "win": "shutter" }, "steps": [
       { "who": "shutter", "text": "Take it! It's blurry anyway!" },
       { "flash": 2, "from": "shutter" },
+      { "music": "sad" },
       { "brii": "gone" },
       { "wait": 2.6 },
       { "photo": "story/photos/clues/cu_chi_tunnels.jpg", "at": [-50, 12] },

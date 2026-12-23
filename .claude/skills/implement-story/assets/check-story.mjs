@@ -10,9 +10,10 @@ if (!chapter) throw new Error("Usage: node check-story.mjs <NN-slug>, e.g. 01-sc
 const dir = `story/chapters/${chapter}`;
 const read = (p) => JSON.parse(readFileSync(p, "utf8"));
 const outline = readFileSync("story/OUTLINE.md", "utf8");
+const reelJs = readFileSync("worlds/engine/reel.js", "utf8");  // its SHOTS keys are the film shots a `reel` step may cut to
 const game = read("story/game.json");
 const meta = read(`${dir}/chapter.json`);
-const ACTIONS = ["who", "choices", "pose", "card", "shout", "aura", "spawn", "jump", "brii", "unlock", "photo", "photos", "untie", "lantern", "sepia", "walk", "world", "flash", "dark", "sunset", "wait", "fall", "sink", "technique", "lights", "look", "next", "end"];
+const ACTIONS = ["who", "choices", "pose", "card", "shout", "aura", "spawn", "jump", "brii", "unlock", "photo", "collect", "untie", "lantern", "sepia", "movie", "outfit", "face", "reel", "music", "begin", "walk", "world", "flash", "dark", "sunset", "wait", "fall", "sink", "technique", "lights", "look", "next", "end"];
 const out = [];
 const fail = (msg) => out.push("FAIL " + msg);
 const warn = (msg) => out.push("warn " + msg);
@@ -44,7 +45,7 @@ for (const [name, s] of Object.entries(scripts)) {
   }
   for (const f of s.foes ?? []) {
     if (!f.demon || !Array.isArray(f.at)) fail(`${name} foe '${f.id}': needs 'demon' and 'at'`);
-    if (f.drops && !existsSync(f.drops)) warn(`${name} foe '${f.id}': photo ${f.drops} is not there yet`);
+    (f.drops ?? []).forEach((p) => existsSync(p) || warn(`${name} foe '${f.id}': photo ${p} is not there yet`));
     (f.cutscene ?? []).forEach((st, i) => checkStep(st, `${name} foe '${f.id}' cutscene step ${i + 1}`));
     for (const [hit, steps] of Object.entries(f.talk ?? {})) {  // static fight talk: every line said before the last hit
       if (f.rounds && !(Number(hit) >= 1 && Number(hit) < f.rounds[1])) fail(`${name} foe '${f.id}' talk: hit ${hit} is not before the last hit (${f.rounds[1]})`);
@@ -79,10 +80,13 @@ for (const [name, s] of Object.entries(scripts)) {
     if (key === "choices") st.choices.forEach((c) => c.attack || (inOutline(c.label, at), c.next || beats.has(c.go) || fail(`${at}: choice goes to unknown beat '${c.go}'`)));
     if (["card", "shout", "end", "lantern"].includes(key)) inOutline(st[key], at);
     if (key === "lantern" && !Array.isArray(st.at)) fail(`${at}: lantern needs 'at' [x, z]`);
+    if (key === "music" && !["memory", "montage", "explore", "fight", "boss", "sad", "ending"].includes(st.music)) fail(`${at}: music '${st.music}' is not a mood in script-schema.md`);
+    if (key === "reel" && st.reel !== false && !reelJs.includes(`\n  ${st.reel}(s) {`)) fail(`${at}: no film shot '${st.reel}' in worlds/engine/reel.js`);
+    if ((key === "face" && !["j", "brii"].includes(st.face)) || (key === "outfit" && !["school", "hashira"].includes(st.outfit))) fail(`${at}: ${key} must be one of the values in script-schema.md; has '${st[key]}'`);
     if (key === "sepia" && typeof st.sepia !== "boolean") fail(`${at}: sepia must be true or false`);
     if (key === "walk" && !(["j", "brii"].includes(st.walk) && Array.isArray(st.to))) fail(`${at}: walk needs "j" or "brii" and 'to' [x, z]`);
     if (key === "world" && !existsSync(`worlds/${st.world}/index.html`)) fail(`${at}: world ${st.world} does not exist`);
-    if (key === "photos") st.photos.forEach((p) => existsSync(p) || warn(`${at}: photo ${p} is not there yet`));
+    if (key === "collect" && !foes.has(st.collect)) fail(`${at}: collect names unknown foe '${st.collect}'`);
     if (key === "spawn" && !foes.has(st.spawn)) fail(`${at}: spawn names unknown foe '${st.spawn}'`);
     if (key === "jump" && (!foes.has(st.jump) || !Array.isArray(st.to))) fail(`${at}: jump needs a known foe and 'to'`);
     if (key === "fall" && !foes.has(st.from)) fail(`${at}: fall names unknown foe '${st.from}'`);

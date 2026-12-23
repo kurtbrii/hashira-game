@@ -34,7 +34,7 @@
     { "id": "end", "on": { "win": "supertree" }, "steps": [
       { "who": "supertree", "text": "He's... with the lion... the one that spits water..." },
       { "who": "j", "text": "The Merlion. Got it." },
-      { "unlock": ["raging-sun"] }
+      { "unlock": ["blessed-rain-after-the-drought", "raging-sun"] }
     ] }
   ]
 }

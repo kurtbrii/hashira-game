@@ -13,9 +13,6 @@
   "beats": [
     { "id": "gate", "on": "start", "steps": [
       { "look": [-40, 49], "zoom": 7 },
-      { "card": "Somewhere along the way, they became Hashira." },
-      { "aura": true },
-      { "shout": "HASHIRA" },
       { "who": "j", "text": "Wow, it brings back memories!" },
       { "who": "brii", "text": "IKR!" },
       { "who": "j", "text": "Remember Kuya Chris' siomai?" },

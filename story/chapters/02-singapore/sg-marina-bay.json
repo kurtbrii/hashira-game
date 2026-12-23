@@ -64,6 +64,7 @@
     { "id": "flash", "on": { "win": "shutter" }, "steps": [
       { "who": "shutter", "text": "Ha ha ha! Nice try!" },
       { "flash": 2, "from": "shutter" },
+      { "music": "sad" },
       { "brii": "gone" },
       { "wait": 2.6 },
       { "who": "j", "text": "I failed to save him again..." },

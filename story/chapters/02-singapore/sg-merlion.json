@@ -30,7 +30,7 @@
     { "id": "end", "on": { "win": "merfang" }, "steps": [
       { "who": "merfang", "text": "He... went to the lights..." },
       { "who": "j", "text": "Thanks for the tip." },
-      { "unlock": ["whirlpool"] }
+      { "unlock": ["whirlpool", "burning-bones-summer-sun"] }
     ] }
   ]
 }

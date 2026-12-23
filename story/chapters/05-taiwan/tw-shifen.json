@@ -11,7 +11,9 @@
         { "who": "j", "text": "Should've used thicker paper." }
       ]
     } },
-    { "id": "shutter", "demon": "shutter", "at": [-45, 25], "hidden": true, "rounds": [12, 12], "boss": true, "talk": {
+    { "id": "shutter", "demon": "shutter", "at": [-45, 25], "hidden": true, "rounds": [12, 12], "boss": true,
+      "drops": ["story/photos/ending/01.jpg", "story/photos/ending/02.jpg", "story/photos/ending/03.jpg", "story/photos/ending/04.jpg", "story/photos/ending/05.jpg",
+                "story/photos/ending/06.jpg", "story/photos/ending/07.jpg", "story/photos/ending/08.jpg", "story/photos/ending/09.jpg", "story/photos/ending/10.jpg"], "talk": {
       "2": [
         { "who": "shutter", "text": "I have every memory of you!" },
         { "who": "j", "text": "You have pictures. I have him." }
@@ -77,29 +79,47 @@
       { "choices": [{ "attack": true }] }
     ] },
     { "id": "win", "on": { "win": "shutter" }, "steps": [
-      { "photos": ["story/photos/ending/01.jpg", "story/photos/ending/02.jpg", "story/photos/ending/03.jpg", "story/photos/ending/04.jpg", "story/photos/ending/05.jpg",
-                   "story/photos/ending/06.jpg", "story/photos/ending/07.jpg", "story/photos/ending/08.jpg", "story/photos/ending/09.jpg", "story/photos/ending/10.jpg"] },
+      { "music": "ending" },
+      { "choices": [{ "label": "Collect All Images", "go": "collect" }] }
+    ] },
+    { "id": "collect", "on": "choice", "steps": [
+      { "collect": "shutter" },
       { "look": [-45, 38], "zoom": 12 },
       { "choices": [{ "label": "Untie Brii", "go": "untie" }] },
       { "brii": "follow" }
     ] },
     { "id": "untie", "on": "choice", "steps": [
+      { "movie": true },
+      { "walk": "j", "to": [-46, 41] },
       { "untie": true },
+      { "face": "brii" },
+      { "face": "j" },
+      { "wait": 0.6 },
       { "who": "brii", "text": "Now that the demons are dead, we can continue our date. Shall we?" },
       { "who": "j", "text": "Yes! I'm so excited!" }
     ] },
     { "id": "top", "guide": true, "on": { "near": [-45, -50], "r": 1.2 }, "after": ["tw-shifen/win"], "steps": [
+      { "movie": true },
       { "lantern": "9 years. Many more.", "at": [-44, -50] },
       { "look": [-45, -25], "zoom": 45 },
       { "wait": 2.5 },
+      { "reel": "canteen" },
       { "card": "A canteen survey." },
+      { "reel": "singapore" },
       { "card": "Singapore." },
+      { "reel": "thailand" },
       { "card": "Thailand." },
+      { "reel": "vietnam" },
       { "card": "Vietnam." },
+      { "reel": "taiwan" },
       { "card": "Taiwan." },
       { "look": [-45, -50], "zoom": 6 },
+      { "reel": false },
+      { "walk": "brii", "to": [-43.8, -50] },
+      { "face": "brii" },
       { "wait": 1 },
       { "who": "brii", "text": "Survey lang po." },
+      { "face": "j" },
       { "who": "j", "text": "Again?" },
       { "who": "brii", "text": "Anong favorite mong tinda sa canteen?" },
       { "who": "j", "text": "Pineapple juice. Still." },

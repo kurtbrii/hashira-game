@@ -37,7 +37,7 @@
       { "sink": "naga", "to": [18.5, 14] },
       { "who": "naga", "text": "He's... with the animalsss... behind the barsss..." },
       { "who": "j", "text": "The zoo. Enjoy your swim." },
-      { "unlock": ["drop-ripple-thrust"] }
+      { "unlock": ["drop-ripple-thrust", "waterfall-basin", "setting-sun-transformation"] }
     ] }
   ]
 }

@@ -8,22 +8,43 @@
   ],
   "beats": [
     { "id": "intro", "on": "start", "steps": [
+      { "music": "memory" },
+      { "begin": true },
+      { "movie": true },
       { "sepia": true },
+      { "outfit": "school" },
       { "look": [-2, 1.5], "zoom": 6 },
       { "walk": "j", "to": [-3, 2.2] },
       { "card": "Nine years ago." },
       { "brii": { "tied": [0, 3.8] } },
       { "walk": "brii", "to": [-1.8, 2.2] },
+      { "face": "brii" },
+      { "face": "j" },
+      { "wait": 1 },
       { "who": "brii", "text": "Survey lang po. Anong favorite mong tinda sa canteen?" },
+      { "wait": 0.8 },
       { "who": "j", "text": "Uhmm, pineapple juice." },
+      { "wait": 1 },
       { "walk": "j", "to": [-2.6, -0.8] },
       { "who": "brii", "text": "Hi po." },
+      { "face": "j" },
+      { "wait": 0.8 },
       { "walk": "brii", "to": [0, 4], "run": true },
       { "brii": "gone" },
-      { "wait": 1 },
+      { "wait": 1.5 },
       { "card": "Kuya Chris' siomai, after class." },
       { "card": "He always found her room." },
       { "card": "High school and college ended. They didn't." },
+      { "music": "montage" },
+      { "reel": "hashira" },
+      { "card": "Then they became Hashira." },
+      { "shout": "HASHIRA" },
+      { "reel": "hunt" },
+      { "card": "They hunted demons together." },
+      { "wait": 1 },
+      { "reel": "together" },
+      { "card": "They bonded so hard, they became inseparable." },
+      { "wait": 1.5 },
       { "sepia": false },
       { "brii": "follow" },
       { "world": "scihigh" }
@@ -43,7 +64,7 @@
     ] },
     { "id": "end", "on": { "win": "leftovers" }, "steps": [
       { "who": "j", "text": "We're done here!" },
-      { "unlock": ["water-wheel", "flowing-dance"] }
+      { "unlock": ["water-wheel", "flowing-dance", "flame-dance"] }
     ] }
   ]
 }

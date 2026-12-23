@@ -44,6 +44,19 @@
 #bannerEn.blood{color:#ffe3e6;text-shadow:0 0 14px #e0213a,2px 2px 0 #3a0610}
 #banner.dual div{text-shadow:0 0 18px #ff5a8a,0 0 10px #3fb4ea,3px 3px 0 #3a0a1a}
 #bannerEn.dual{color:#fff3e0;text-shadow:0 0 14px #ff7a5a,0 0 8px #3fb4ea,2px 2px 0 #3a0a1a}
+/* a movie cutscene (the `movie` step): black bars, no HUD, buttons or "Tap to continue", slower card fades */
+.movie .lb{height:12vh}
+.movie #hud,.movie #tools,.movie #next{display:none}
+.movie #talk{cursor:default}
+.movie #memcard{transition:opacity 1.2s}
+/* the Begin screen before the opening: its click is the tap the browser needs before any sound (sound.js) */
+#begin{position:fixed;inset:0;z-index:12;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#cdbca1}
+#begin p{margin:0;font-size:14px}
+/* the film shots (reel.js): over the world, under the bars and the words; black shows between two cuts */
+#reel{position:fixed;inset:0;z-index:5;background:#000;opacity:0;transition:opacity .7s;pointer-events:none}
+#reel canvas{transition:opacity .35s}
+#reel .white{position:absolute;inset:0;background:#fff;opacity:0}
+#reel .white.go{animation:flash .9s ease-out}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;z-index:9;pointer-events:none}
 #flash.go{animation:flash .7s ease-out}
 @keyframes flash{0%{opacity:0}8%{opacity:.95}100%{opacity:0}}
@@ -75,4 +88,9 @@ body.memory canvas{filter:sepia(.85) saturate(.7) brightness(.85)}
 #polaroid .front{padding:6% 6% 24%}
 #polaroid img{display:block;width:100%;height:100%;object-fit:cover;background:#2e211b}
 #polaroid .back{transform:rotateY(180deg);display:grid;place-items:center;padding:12%;background:#f4ecdd}
+/* the ending's album (`collect` step): all the collected photos at once, each dropped onto the pile in turn */
+#album{position:fixed;inset:0;z-index:6;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2vmin;padding:4vmin;background:rgba(30,20,10,.55);cursor:pointer}
+#album>div{width:min(17vw,26vh);padding:4% 4% 14%;background:#fffdf6;border-radius:3px;box-shadow:0 10px 30px rgba(40,30,20,.45);transform:rotate(var(--r));animation:drop .4s ease-out backwards}
+#album img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#2e211b}
+@keyframes drop{from{opacity:0;transform:translateY(-30px) rotate(var(--r)) scale(1.15)}}
 #photoBack{margin:0;font-family:var(--brush);font-size:clamp(24px,6vw,34px);color:var(--red);text-align:center;line-height:1.2}

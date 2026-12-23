@@ -70,7 +70,7 @@ The POC style is: data in a table, one small function per job, and timed things 
 ## Gaps the outline leaves (ask, do not guess)
 
 - Which water form and which fire form J starts with. A safe proposal is the first of each list (`water-surface-slash`, `dance`); the user confirms.
-- How many forms each unlock gives, and which ones. "More water forms" has no count. There are 15 forms for every fight of the game.
+- How many forms each unlock gives, and which ones. "More water forms" has no count. There are 23 forms (11 water, 12 fire) for every fight of the game.
 - Chapter 1 step 2 says "Demons come. J fights them" — are there demons in the school yard, or only in the Canteen and the Classroom Wing?
 - The green building has no inside world yet (`amante` has a `door` but no `enter`). `world-create` must build `scihigh-amante` first.
 - The chalkboard screech: the POC has no sound. Show it how?
