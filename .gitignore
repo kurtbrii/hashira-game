@@ -8,3 +8,4 @@ story/photos/10-images/
 story/photos/*.jpg
 story/photos/clues/*.jpg
 story/photos/ending/*.jpg
+.vercel
