@@ -52,6 +52,11 @@
 /* the Begin screen before the opening: its click is the tap the browser needs before any sound (sound.js) */
 #begin{position:fixed;inset:0;z-index:12;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#cdbca1}
 #begin p{margin:0;font-size:14px}
+/* the password screen before the story: it unlocks the real photos (lock.js) */
+#lock{position:fixed;inset:0;z-index:13;background:#000;display:grid;place-items:center;color:#cdbca1}
+#lockForm{display:flex;flex-direction:column;align-items:center;gap:12px}
+#lockForm p{margin:0;font-size:14px}
+#lockPass{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #6b5a48;background:#1a1410;color:#f3e7d3;text-align:center}
 /* the film shots (reel.js): over the world, under the bars and the words; black shows between two cuts */
 #reel{position:fixed;inset:0;z-index:5;background:#000;opacity:0;transition:opacity .7s;pointer-events:none}
 #reel canvas{transition:opacity .35s}

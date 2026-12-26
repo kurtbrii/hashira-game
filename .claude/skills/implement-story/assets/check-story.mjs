@@ -13,6 +13,7 @@ const outline = readFileSync("story/OUTLINE.md", "utf8");
 const reelJs = readFileSync("worlds/engine/reel.js", "utf8");  // its SHOTS keys are the film shots a `reel` step may cut to
 const game = read("story/game.json");
 const meta = read(`${dir}/chapter.json`);
+const hasPhoto = (p) => existsSync(p) || existsSync(`${p}.enc`);  // a real photo, or its locked copy (lock.mjs)
 const ACTIONS = ["who", "choices", "pose", "card", "shout", "aura", "spawn", "jump", "brii", "unlock", "photo", "collect", "untie", "lantern", "sepia", "movie", "outfit", "face", "reel", "music", "begin", "walk", "world", "flash", "dark", "sunset", "wait", "fall", "sink", "technique", "lights", "look", "next", "end"];
 const out = [];
 const fail = (msg) => out.push("FAIL " + msg);
@@ -45,7 +46,7 @@ for (const [name, s] of Object.entries(scripts)) {
   }
   for (const f of s.foes ?? []) {
     if (!f.demon || !Array.isArray(f.at)) fail(`${name} foe '${f.id}': needs 'demon' and 'at'`);
-    (f.drops ?? []).forEach((p) => existsSync(p) || warn(`${name} foe '${f.id}': photo ${p} is not there yet`));
+    (f.drops ?? []).forEach((p) => hasPhoto(p) || warn(`${name} foe '${f.id}': photo ${p} is not there yet`));
     (f.cutscene ?? []).forEach((st, i) => checkStep(st, `${name} foe '${f.id}' cutscene step ${i + 1}`));
     for (const [hit, steps] of Object.entries(f.talk ?? {})) {  // static fight talk: every line said before the last hit
       if (f.rounds && !(Number(hit) >= 1 && Number(hit) < f.rounds[1])) fail(`${name} foe '${f.id}' talk: hit ${hit} is not before the last hit (${f.rounds[1]})`);
@@ -61,7 +62,7 @@ for (const [name, s] of Object.entries(scripts)) {
   for (const h of s.hearts ?? []) {
     if (!Array.isArray(h.at)) fail(`${name} heart: needs 'at'`);
     if (!h.photo) inOutline(h.text, `${name} heart`);
-    else if (!existsSync(h.photo)) warn(`${name} heart: photo ${h.photo} is not there yet`);
+    else if (!hasPhoto(h.photo)) warn(`${name} heart: photo ${h.photo} is not there yet`);
   }
   for (const b of s.beats) {
     const at = `${name}/${b.id}`;
@@ -97,7 +98,7 @@ for (const [name, s] of Object.entries(scripts)) {
     if (key === "look" && !(Array.isArray(st.look) && st.zoom > 0)) fail(`${at}: look needs [x, z] and 'zoom'`);
     if (key === "photo" && "at" in st && !Array.isArray(st.at)) fail(`${at}: photo 'at' must be [x, z] (leave it out when she already holds the photo)`);
     if (key === "unlock") st.unlock.forEach((id) => formIds.has(id) ? forms.add(id) : fail(`${at}: unknown form '${id}'`));
-    if (key === "photo") { if (!existsSync(st.photo)) warn(`${at}: photo ${st.photo} is not there yet`); if (st.back) inOutline(st.back, at); }
+    if (key === "photo") { if (!hasPhoto(st.photo)) warn(`${at}: photo ${st.photo} is not there yet`); if (st.back) inOutline(st.back, at); }
     if (key === "next" && !meta.next) warn(`${at}: 'next' with chapter.json next: null shows "To be continued"`);
   }
 }

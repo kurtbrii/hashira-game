@@ -16,12 +16,43 @@ import { WALK } from "../../characters/hero.js";
 import { dress } from "../../characters/outfit.js";
 import { preloadReel, cutReel, closeReel } from "./reel.js";
 import { music, sfx, callOut } from "./sound.js";
+import { deriveKey, open as unseal, b64 } from "./lock.js";
 import { initFight, startFight, tickFight, playTechnique, run, spawn, rnd, animLegs, S, F, C } from "./fight.js";
 
 const $ = (id) => document.getElementById(id);
 const ROOT = new URL("../../", import.meta.url);  // story paths are from the repo root
 const START = Date.now();
-const photoUrl = (path) => `${new URL(path, ROOT).href}?${START}`;  // a fresh copy once a page: a real photo that replaced a placeholder shows at once
+let key = null;  // opens the locked photos; set by unlock before the story starts
+const shots = new Map();  // a photo's path → the promise of its unlocked image URL
+
+/**
+ * A real photo, unlocked: fetch its scrambled .enc file (fresh once a page), open it with the key, and hand back a URL
+ * the page can show. Args: path: ex: "story/photos/ending/03.jpg". Returns: ex: Promise<"blob:…">
+ */
+function photo(path) {
+  if (!shots.has(path)) shots.set(path, fetch(`${new URL(path, ROOT).href}.enc?${START}`).then((r) => r.arrayBuffer())
+    .then((b) => unseal(key, new Uint8Array(b))).then((jpg) => URL.createObjectURL(new Blob([jpg], { type: "image/jpeg" }))));
+  return shots.get(path);
+}
+
+/**
+ * Before the story starts, ask for the password once per device: the key it makes opens the photos. A remembered key
+ * is tested first, so a new password asks again. Returns: the AES-GCM key.
+ */
+async function unlock() {
+  const lock = await getJson(new URL("story/photos/lock.json", ROOT)), salt = b64.from(lock.salt), check = b64.from(lock.check);
+  const works = (k) => unseal(k, check).then(() => true, () => false);
+  const saved = localStorage.getItem("hashira-key");
+  if (saved) { const k = await crypto.subtle.importKey("raw", b64.from(saved), "AES-GCM", true, ["decrypt"]); if (await works(k)) return k; }
+  $("lock").classList.remove("hidden"); $("lockPass").focus();
+  return new Promise((done) => { $("lockForm").onsubmit = async (e) => {
+    e.preventDefault(); $("lockWrong").classList.add("hidden");
+    const k = await deriveKey($("lockPass").value, salt);
+    if (!(await works(k))) return $("lockWrong").classList.remove("hidden");
+    localStorage.setItem("hashira-key", b64.to(new Uint8Array(await crypto.subtle.exportKey("raw", k))));  // this device only: no more asking
+    $("lock").classList.add("hidden"); done(k);
+  }; });
+}
 const COLORS = { j: "#8a5a3b", brii: "#3d6fa8" };  // the POC's hero and me name tags
 // learned forms live outside the chapter's progress: nextChapter clears that, and sessionStorage ends with the tab
 const FORMS = "hashira:forms";
@@ -56,6 +87,7 @@ export async function startStory(url, world) {
   W = world; pos = world.mover.pos; name = url.pathname.split("/").pop().replace(".json", "");
   music("explore");  // every world walks to this until a `music` step changes it
   await addPage();
+  key = await unlock();
   [script, chapter, game] = await Promise.all([url, new URL("chapter.json", url), new URL("story/game.json", ROOT)].map(getJson));
   loadProgress(url);
   foes = await Promise.all((script.foes ?? []).map(makeFoe));
@@ -103,6 +135,7 @@ async function addPage() {
 <div id="memcard"></div><div id="shout"></div>
 <div id="fight" class="hidden"><div id="fbar"><b id="fname"></b><span id="fround"></span></div><div id="moves" class="hidden"></div></div>
 <div id="flash"></div><div id="blind"></div>
+<div id="lock" class="hidden"><form id="lockForm"><p>Enter password</p><input id="lockPass" type="password" autocomplete="current-password"><button>Unlock</button><p id="lockWrong" class="hidden">Wrong password</p></form></div>
 <div id="begin" class="hidden"><button id="beginGo">Begin</button><p>Sound on</p></div>
 <div class="card hidden" id="learn"><h2>You learned new skills!</h2><div id="learnForms"></div><p id="learnInfo"></p><button id="learnClose">Close</button></div>
 <div id="album" class="hidden"></div>
@@ -638,7 +671,8 @@ function collect(id, go) {
   sfx("whoosh");
   setTimeout(() => {
     loose.forEach((p) => W.stage.scene.remove(p.obj)); loose = [];
-    $("album").innerHTML = foe(id).drops.map((path, i) => `<div style="--r:${(Math.random() * 8 - 4).toFixed(1)}deg;animation-delay:${i * 0.12}s"><img src="${photoUrl(path)}" alt="A photo"></div>`).join("");
+    $("album").innerHTML = foe(id).drops.map((path, i) => `<div style="--r:${(Math.random() * 8 - 4).toFixed(1)}deg;animation-delay:${i * 0.12}s"><img data-photo="${path}" alt="A photo"></div>`).join("");
+    $("album").querySelectorAll("img").forEach((img) => photo(img.dataset.photo).then((u) => { img.src = u; }));
     $("album").classList.remove("hidden"); sfx("chime");
     $("album").onclick = () => { $("album").classList.add("hidden"); go(); };
   }, (loose.length * 0.12 + 0.7) * 1000);
@@ -665,10 +699,12 @@ function skyLantern(text, [x, z], go) {
 
 /** A polaroid in the world, big enough to see from the map view (0.8 × 0.96 m): white frame, the image on its front. Args: path: from the repo root. Returns: ex: Group */
 function polaroid(path) {
-  const tex = new THREE.TextureLoader().load(photoUrl(path));
-  tex.colorSpace = THREE.SRGBColorSpace;
   const frame = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.96), new THREE.MeshBasicMaterial({ color: "#fffdf6", side: THREE.DoubleSide }));
-  const img = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.68), new THREE.MeshBasicMaterial({ map: tex }));
+  const img = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.68), new THREE.MeshBasicMaterial({ color: "#2e211b" }));  // dark until the photo is unlocked
+  photo(path).then((url) => new THREE.TextureLoader().load(url, (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    Object.assign(img.material, { map: tex, needsUpdate: true }).color.set("#ffffff");
+  }));
   img.position.set(0, 0.08, 0.003);
   return new THREE.Group().add(frame, img);
 }
@@ -684,7 +720,7 @@ function tickPhoto(dt) {
 
 /** Show a photo full size in its polaroid frame; a tap turns it to its back (when it has one), the next tap closes it. */
 function showPhoto(s, go) {
-  $("photoImg").src = photoUrl(s.photo); $("photoBack").textContent = s.back ?? ""; sfx("shutter");
+  $("photoImg").removeAttribute("src"); photo(s.photo).then((u) => { $("photoImg").src = u; }); $("photoBack").textContent = s.back ?? ""; sfx("shutter");
   $("polaroid").classList.remove("flip"); $("photo").classList.remove("hidden");
   card = { back: !!s.back, go };
 }

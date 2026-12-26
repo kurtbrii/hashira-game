@@ -1,0 +1,6 @@
+# The Vercel CLI uploads this folder from the Mac: never the real, unlocked photos (only their .enc copies go up)
+story/photos/originals/
+story/photos/10-images/
+story/photos/*.jpg
+story/photos/clues/*.jpg
+story/photos/ending/*.jpg
