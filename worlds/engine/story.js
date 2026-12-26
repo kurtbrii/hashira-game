@@ -22,7 +22,7 @@ import { initFight, startFight, tickFight, playTechnique, run, spawn, rnd, animL
 const $ = (id) => document.getElementById(id);
 const ROOT = new URL("../../", import.meta.url);  // story paths are from the repo root
 const START = Date.now();
-let key = null;  // opens the locked photos; set by unlock before the story starts
+let photoKey = null;  // opens the locked photos; set by unlock before the story starts
 const shots = new Map();  // a photo's path → the promise of its unlocked image URL
 
 /**
@@ -31,7 +31,7 @@ const shots = new Map();  // a photo's path → the promise of its unlocked imag
  */
 function photo(path) {
   if (!shots.has(path)) shots.set(path, fetch(`${new URL(path, ROOT).href}.enc?${START}`).then((r) => r.arrayBuffer())
-    .then((b) => unseal(key, new Uint8Array(b))).then((jpg) => URL.createObjectURL(new Blob([jpg], { type: "image/jpeg" }))));
+    .then((b) => unseal(photoKey, new Uint8Array(b))).then((jpg) => URL.createObjectURL(new Blob([jpg], { type: "image/jpeg" }))));
   return shots.get(path);
 }
 
@@ -87,7 +87,7 @@ export async function startStory(url, world) {
   W = world; pos = world.mover.pos; name = url.pathname.split("/").pop().replace(".json", "");
   music("explore");  // every world walks to this until a `music` step changes it
   await addPage();
-  key = await unlock();
+  photoKey = await unlock();
   [script, chapter, game] = await Promise.all([url, new URL("chapter.json", url), new URL("story/game.json", ROOT)].map(getJson));
   loadProgress(url);
   foes = await Promise.all((script.foes ?? []).map(makeFoe));
