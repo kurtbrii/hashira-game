@@ -174,7 +174,7 @@ NEW (see `mechanics.md` for how each is built):
 | `{ "look": [x, z], "zoom": 85 }` | the camera looks at that spot and shows `zoom` metres from top to bottom, until the next `look` or the end of the beat |
 | `{ "next": true }` | goes to `chapter.json` `next`, and clears this chapter's progress. With `next: null` it shows "To be continued". |
 | `{ "end": "…" }` | the POC ending card: "Happy anniversary.", that text and "Play again" |
-| `{ "collect": "<foe id>" }` | the photos that foe's hits knocked off (`drops`) fly into her one after another, then all of them show at once as an album until a tap |
+| `{ "collect": "<foe id>" }` | the photos that foe's hits knocked off (`drops`) fly into her one after another, then an album shows them one polaroid at a time ("3 / 10"): ◀ ▶, the arrow keys or a swipe turn them (round from the last to the first), and only its "Finished Looking" button closes it and goes on |
 | `{ "untie": true }` | Brii is hung: the rope snaps, he falls on his face, stands up with his normal face. Follow it with `{ "brii": "follow" }` |
 | `{ "lantern": "9 years. Many more.", "at": [x, z] }` | a paper sky lantern with those words rises from `at` into the sky (7 s); the camera follows it |
 | `{ "sepia": true }`, `{ "sepia": false }` | the whole world stays sepia (a flashback scene) until `sepia: false`. Without it, only `card` steps are sepia. |

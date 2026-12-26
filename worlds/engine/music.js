@@ -119,7 +119,8 @@ export function playSting(ctx, out, el, key, seconds) {
     PLAY.flute(ctx, out, key + 24, t0, seconds);
   }
   if (el !== "water") {
-    for (let s = t0, gap = 0.4; s < end; s += gap, gap = Math.max(0.07, gap * 0.85)) PLAY.taiko(ctx, out, s);
+    const faster = el === "dual" ? 1 - 0.33 / seconds : 0.85;  // the final form's drums speed up all the way to its later blow
+    for (let s = t0, gap = 0.4; s < end; s += gap, gap = Math.max(0.07, gap * faster)) PLAY.taiko(ctx, out, s);
     for (let s = t0; s < end; s += 0.4) PLAY.suzu(ctx, out, s);
     IN.forEach((n, i) => PLAY.flute(ctx, out, key + 24 + n, t0 + i * seconds / 5, seconds / 5));
   }

@@ -53,6 +53,15 @@ const ringGeo = new THREE.RingGeometry(0.85, 1, 48).rotateX(-Math.PI / 2), arcGe
 const headGeo = new THREE.ConeGeometry(0.32, 0.9, 6).rotateX(Math.PI / 2);  // a dragon's head, its nose on +z
 let glow = null;  // the technique's light: on her while she breathes, on the blade, then on the demon
 
+// the Final Form's avatar state: seconds she gathers after the title, the slow strike, the time after the blow; her hover in m
+const AVATAR = { gather: 3.2, strike: 2.6, after: 4, lift: 1.2 };
+const AURA = ["#7fd3f5", "#ff8a3c", "#ff6a9a", "#ffd27a"];  // its colours: water, fire, love, gold
+const haloGeo = new THREE.TorusGeometry(1, 0.03, 6, 72), spot = new THREE.Object3D();  // spot places one instanced mote
+// the avatar sphere: a see-through ball of light, brightest at its rim (rim = how side-on the surface is to the camera)
+const sphereMat = new THREE.ShaderMaterial({ uniforms: { tint: { value: new THREE.Color("#ff9ec4") }, power: { value: 0 } }, ...ADD,
+  vertexShader: "varying float rim; void main() { rim = 1.0 - abs(normalize(normalMatrix * normal).z); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: "uniform vec3 tint; uniform float power; varying float rim; void main() { gl_FragColor = vec4(tint * (0.08 + 2.0 * rim * rim * rim) * power, 1.0); }" });
+
 /**
  * Give the fight its world and register every demon's new blood arts.
  * Args: world: what the fight reads and calls. ex: { scene, camera, hero, pos, heightAt, walkable, foes, say, runSteps, blind,
@@ -88,6 +97,7 @@ export function run(dur, tick, done) { act = { t: 0, dur, tick, done }; }
 function stopAct() {
   act = null; C.on = false; if (glow) glow.intensity = 0; temp.forEach((m) => W.scene.remove(m)); temp.length = 0;
   document.body.classList.remove("cine"); S.ts = 1; S.lift = 0; W.hero.model.rotation.x = 0; bannerOff();
+  if (C.av) { shine(0); C.av = null; }  // the Final Form's glow off, the world's light back
 }
 
 /**
@@ -260,14 +270,14 @@ const SHAPES = {
     [at(k.p0, k.gy + 0.9), at(k.d, k.neck), at(k.d.clone().addScaledVector(toward(k), 0.6), k.neck + 0.2)],
   ] }),
   dragon: (k) => ({ curves: [coil(k, 0)] }),
-  twin: (k) => ({ curves: [coil(k, 0), coil(k, Math.PI)], together: true }),  // water and fire dragons, half a turn apart
+  twin: (k) => ({ curves: [coil(k, 0, 2.2), coil(k, Math.PI, 2.2)], together: true }),  // the Final Form: huge water and fire dragons, half a turn apart
 };
 
-// a dragon: from her, two turns up around the demon (starting at angle ph), down through the neck, out to the landing
-function coil(k, ph) {
-  const pts = [at(k.p0, k.gy + 0.9)];
-  for (let i = 0; i <= 16; i++) { const a = ph + i / 16 * Math.PI * 4, r = 1.3 - i * 0.04; pts.push(at(k.d.clone().add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)), k.gy + 0.3 + i * 0.1)); }
-  return [...pts, at(k.d, k.neck), at(k.e, k.gy + 1.0)];
+// a dragon: from her, two turns up around the demon (starting at angle ph), down through the neck, out to the landing; s: its size
+function coil(k, ph, s = 1) {
+  const pts = [at(k.p0, k.gy + 0.9 * s)];
+  for (let i = 0; i <= 16; i++) { const a = ph + i / 16 * Math.PI * 4, r = (1.3 - i * 0.04) * s; pts.push(at(k.d.clone().add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)), k.gy + (0.3 + i * 0.1) * s)); }
+  return [...pts, at(k.d, k.neck), at(k.e, k.gy + 1.0 * s)];
 }
 
 // 41 points along the arc's path, each one moved by fn(u, point)
@@ -309,7 +319,7 @@ export function playTechnique(tech, foe, { final = false, miss = false }, done) 
   const shape = SHAPES[tech.shape](k);
   const end = shape.end && ground(shape.end.x, shape.end.z) !== null ? shape.end : shape.end ? p0 : e;
   const face = end.distanceTo(p0) > 0.3 ? end.clone().sub(p0) : d.clone().sub(p0);
-  const st = STYLE[tech.el], fat = { dragon: 1.8, twin: 1.5 }[tech.shape] ?? 1;
+  const st = STYLE[tech.el], fat = { dragon: 1.8, twin: 2.2 }[tech.shape] ?? 1;
   const curves = shape.curves.map((pts) => new THREE.CatmullRomCurve3(pts));
   const cols = (i) => st.tubes ? st.tubes[i % 2] : st.tube;
   C.tubes = curves.flatMap((curve, i) => [[0.5, 0.22, 0], [0.22, 0.6, 0], [0.1, 0.85, 1], [0.035, 1, 2]].map(([r, op, j], l) => {
@@ -325,12 +335,43 @@ export function playTechnique(tech, foe, { final = false, miss = false }, done) 
   const aura = [0, Math.PI].map(() => { const m = new THREE.Mesh(arcGeo, new THREE.MeshBasicMaterial({ color: st.light, opacity: 0, ...ADD })); W.scene.add(m); temp.push(m); return m; });
   glow.color.set(st.light);
   const say = [...st.pre, ...(tech.form ? [tech.form] : []), tech.name];  // the full title, phrase by phrase
-  const B = say.length * (final ? 1.1 : 0.85);  // 0.85 s a phrase (1.1 s on the final blow) so each can be read
-  Object.assign(C, { on: true, t: 0, B, say, tech, st, foe, final, miss, p0, d, e: end, curves, together: !!shape.together, face: Math.atan2(face.x, face.z), dir, hit: false, ash: false, heads: [], dragons: heads, aura });
+  const avatar = tech === W.finalForm, span = final ? 1.1 : 0.85;  // 0.85 s a phrase (1.1 s on the final blow) so each can be read
+  const B = say.length * span + (avatar ? AVATAR.gather : 0), L = avatar ? AVATAR.strike : 0.35;  // the strike starts at B and lasts L
+  Object.assign(C, { on: true, t: 0, B, L, span, say, tech, st, foe, final, miss, p0, d, e: end, curves, together: !!shape.together, face: Math.atan2(face.x, face.z), dir, hit: false, ash: false, heads: [], dragons: heads, aura,
+    av: avatar ? makeAvatar() : null });
   document.body.classList.add("cine"); sfx("breath");
-  callOut(tech.id); technique(tech.el, B);  // she calls the title aloud while its music plays
-  curves.forEach((_, i) => sfx(SWING[tech.shape] ?? "slash", B + 0.35 * i / curves.length));  // the strike draws its paths in turn over 0.35 s
-  run(B + (final ? 3.5 : 1.4), tickTech, done);
+  if (avatar) { sfx("rumble"); sfx("charge", B - 0.6); }  // the ground shakes as she rises; her light peaks just before the strike
+  callOut(tech.id); technique(tech.el, avatar ? B + L : B);  // she calls the title aloud while its music plays (the Final Form's hits with the blow)
+  curves.forEach((_, i) => sfx(SWING[tech.shape] ?? "slash", B + L * i / curves.length));  // the strike draws its paths in turn over L s
+  run(avatar ? B + L + AVATAR.after : B + (final ? 3.5 : 1.4), tickTech, done);
+}
+
+/**
+ * The Final Form's avatar state, made once at its start (every mesh in temp): three rings of light, the sphere, the
+ * motes that spiral in, two ground pulses; and what shine() lights up and dims.
+ * Returns: ex: { rings: [Mesh], orb: Mesh, motes: InstancedMesh, pulses: [Mesh], skin: [Material], lamps: [[HemisphereLight, 1.9]] }
+ */
+function makeAvatar() {
+  const add = (m) => { W.scene.add(m); temp.push(m); return m; };
+  const rings = AURA.slice(0, 3).map((color) => {
+    const m = add(new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({ color, ...ADD }))), bead = new THREE.Mesh(GEO.ball, m.material);
+    bead.position.x = 1; bead.scale.setScalar(0.07); m.add(bead);  // an orb of her element rides each ring
+    return m;
+  });
+  const motes = add(new THREE.InstancedMesh(fxGeo, new THREE.MeshBasicMaterial(ADD), 160));
+  for (let i = 0; i < 160; i++) motes.setColorAt(i, new THREE.Color(i % 5 ? AURA[i % 2] : "#ffffff"));
+  motes.frustumCulled = false;  // its bounds were measured before the motes moved
+  const skin = new Set();
+  W.hero.model.traverse((o) => { if (o.isMesh && o.material.emissive?.getHex() === 0) skin.add(o.material); });  // her blade's glow keeps its own; a material without emissive cannot glow
+  return { rings, motes, orb: add(new THREE.Mesh(GEO.ball, sphereMat)), skin: [...skin],
+    pulses: [0, 1].map(() => add(new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: AURA[2], ...ADD })))),
+    lamps: W.scene.children.filter((o) => o.isLight && o !== glow).map((l) => [l, l.intensity]) };
+}
+
+/** Her white-hot glow and the world's dark at strength p; 0 puts both back as they were. Args: p: 0 to 1. ex: 0.7 */
+function shine(p) {
+  C.av.skin.forEach((m) => m.emissive.setRGB(1, 0.85, 0.9).multiplyScalar(0.7 * p));
+  C.av.lamps.forEach(([l, i]) => { l.intensity = i * (1 - 0.8 * p); });
 }
 
 function impact() {
@@ -338,7 +379,11 @@ function impact() {
   flash(C.tech.el); sfx(C.miss ? "miss" : C.tech.el); sfx(C.final ? "boom" : "grunt");
   if (C.miss) { S.ts = 0.4; return bubble("Missed! The mist hid it…", W.hero.model); }
   S.ts = C.final ? 0.06 : 0.15; S.shake = 0.4;
-  burst(C.d.clone().setY(foe.head.getWorldPosition(new THREE.Vector3()).y), st, C.final ? 2 : 1);
+  burst(C.d.clone().setY(foe.head.getWorldPosition(new THREE.Vector3()).y), st, C.av ? 3 : C.final ? 2 : 1);
+  if (C.av) {  // the Final Form: a long shake, the ground rumbles, six wide shock rings in its four colours
+    S.shake = 1.8; sfx("rumble");
+    for (let i = 0; i < 6; i++) fxMesh(ringGeo, AURA[i % 4], C.d.clone().setY((ground(C.d.x, C.d.z) ?? C.d.y) + 0.08 + i * 0.01), 0.7 + i * 0.2, 8 + i * 3, 0.5);
+  }
   for (let i = 0; i < 14; i++) spawn(curves[i % curves.length].getPoint(Math.random()), i % 3 ? st.fx[0] : "#ffffff", 1.4, 3, rnd(3));
   if (C.final) C.heads = foe.views.map(({ head }) => {  // every body of a group: one splash beheads them all
     W.scene.attach(head);
@@ -370,7 +415,7 @@ function fxMesh(geo, color, p, life, grow, size) {
 /** One particle of her element: a water drop that falls or a fire ember that rises (a fifth are white sparks). Args: st. p. vel. life: s. */
 function mote(st, p, vel, life = 0.8) { const i = Math.random() < 0.5 ? 0 : 1; spawn(p, Math.random() < 0.2 ? "#ffffff" : st.fx[i], life, 0.3, vel).g = st.g[i]; }
 
-// the final blow, t from the start of the strike: each head arcs and bounces, the body (every body of a group) turns to ash
+// the final blow, t from the blow: each head arcs and bounces, the body (every body of a group) turns to ash
 function tickFinal(t, rdt) {
   const { foe } = C, heads = C.heads.map(({ h }) => h);
   if (C.hit && !C.miss) {
@@ -381,12 +426,12 @@ function tickFinal(t, rdt) {
       if (h.position.y < fl) { if (v.y < -1) sfx("bonk"); h.position.y = fl; v.y *= -0.35; v.x *= 0.6; v.z *= 0.6; }
     }
   }
-  if (t > 1.8 && !C.ash) {
+  if (t > 1.45 && !C.ash) {
     C.ash = true; sfx("ash");
     [foe.obj, ...heads].forEach((o) => o.traverse((m) => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; } }));
   }
   if (C.ash) {
-    const k = Math.min(1, (t - 1.8) / 1.5);
+    const k = Math.min(1, (t - 1.45) / 1.5);
     [foe.obj, ...heads].forEach((o) => o.traverse((m) => { if (m.isMesh) m.material.opacity = 1 - k; }));
     if (k < 1 && Math.random() < 0.5) {
       const src = Math.random() < 0.7 ? foe.obj.position : heads[Math.floor(Math.random() * heads.length)].position;
@@ -403,9 +448,9 @@ function ghost(tint) {
 }
 
 function tickTech(t, rdt) {
-  const { B, tech, st, curves } = C, n = curves.length; C.t = t;
-  C.focus.copy(C.d).lerp(C.e, t > B + 0.2 ? 0.5 : 0);
-  if (t < B + 0.9) bannerAt(t, C.say, B / C.say.length, tech.el); else bannerOff();
+  const { B, L, tech, st, curves } = C, n = curves.length; C.t = t;
+  C.focus.copy(C.d).lerp(C.e, t > B + L - 0.15 ? 0.5 : 0);
+  if (t < B + L + 0.55) bannerAt(t, C.say, C.span, tech.el); else bannerOff();
   if (t < B) {  // breathing: time slows, her element gathers around her, two arcs of light turn at her feet, the light grows
     S.ts = 0.2;
     const a = t * 9, grow = Math.min(1, t / B);
@@ -414,16 +459,16 @@ function tickTech(t, rdt) {
     glow.position.copy(W.pos).setY(W.pos.y + 1.2); glow.intensity = 30 * grow * (0.85 + 0.15 * Math.sin(t * 20));
     if (Math.random() < 0.22) { const a = Math.random() * 6.28; spawn(W.pos.clone().add(new THREE.Vector3(Math.cos(a) * 0.9, 0.3 + Math.random(), Math.sin(a) * 0.9)), st.fx[Math.random() < .5 ? 0 : 1], 0.5, 0.6, new THREE.Vector3(-Math.sin(a) * 2, 1.2, Math.cos(a) * 2)); }
     animLegs(W.hero.legs, 0, 0.5);
-  } else if (t < B + 0.35) {  // the strike: she moves, each path draws in turn
-    const k = (t - B) / 0.35, e = k * k * (3 - 2 * k);
+  } else if (t < B + L) {  // the strike: she moves, each path draws in turn
+    const k = (t - B) / L, e = k * k * (3 - 2 * k);
     W.pos.lerpVectors(C.p0, C.e, e); W.hero.model.rotation.y = C.face;
     if (tech.shape === "wheel") { S.lift = Math.sin(Math.PI * e) * 1.2; if (tech.flip) W.hero.model.rotation.x = e * Math.PI * 2; }
     C.tubes.forEach(({ m, i }) => { const q = C.together ? e : Math.min(1, Math.max(0, e * n - i)); m.geometry.setDrawRange(0, Math.floor(m.geometry.index.count * q / 6) * 6); });
     const ci = Math.min(n - 1, Math.floor(e * n)), tip = curves[ci].getPoint(Math.min(1, e * n - ci));
-    spawn(tip, st.fx[1], 0.4, 1.5, rnd(2)); for (let i = 0; i < 3; i++) mote(st, tip.clone(), rnd(4).setY(1 + Math.random() * 2), 0.7);
-    C.dragons.forEach((h, i) => {  // each dragon's head rides the front of its path
+    if (Math.random() < 0.35 / L) { spawn(tip, st.fx[1], 0.4, 1.5, rnd(2)); for (let i = 0; i < 3; i++) mote(st, tip.clone(), rnd(4).setY(1 + Math.random() * 2), 0.7); }  // as many sparks however long the strike
+    C.dragons.forEach((h, i) => {  // each dragon's head rides the front of its path (the tube is drawn by length, so ...At)
       const q = C.together ? e : Math.min(1, Math.max(0.001, e * n - i));
-      h.visible = q < 1; h.position.copy(curves[i].getPoint(q)); h.lookAt(h.position.clone().add(curves[i].getTangent(q)));
+      h.visible = q < 1; h.position.copy(curves[i].getPointAt(q)); h.lookAt(h.position.clone().add(curves[i].getTangentAt(q)));
     });
     glow.position.copy(tip); glow.intensity = 45; C.aura.forEach((m) => { m.material.opacity = 0; });
     const rainbow = tech.shape === "afterimage";  // Fake Rainbow and Solar Heat Haze leave more copies, in every colour
@@ -431,9 +476,56 @@ function tickTech(t, rdt) {
     animLegs(W.hero.legs, 0, 1.0);
   } else if (!C.hit) { C.hit = true; impact(); C.dragons.forEach((h) => { h.visible = false; }); glow.position.copy(C.d).setY(C.d.y + 1.5); glow.intensity = C.miss ? 10 : 70; }
   if (C.hit) glow.intensity = Math.max(0, glow.intensity - rdt * 70);
-  if (t > B + 0.7) S.ts = Math.min(1, S.ts + rdt * 2.2);
-  if (C.final) tickFinal(t - B, rdt);
-  if (t > B + 0.9) C.tubes.forEach(({ m }) => { m.material.opacity = Math.max(0, m.material.opacity - rdt * 0.6); });
+  if (t > B + L + 0.35) S.ts = Math.min(1, S.ts + rdt * 2.2);
+  if (C.final) tickFinal(t - B - L, rdt);
+  if (t > B + L + 0.55) C.tubes.forEach(({ m }) => { m.material.opacity = Math.max(0, m.material.opacity - rdt * 0.6); });
+  if (C.av) avatar(t, rdt);
+}
+
+/**
+ * The Final Form's avatar state, on top of tickTech: she rises white-hot as the world goes dark, rings of water, fire
+ * and love turn around her, motes spiral in and a sphere of light grows; at the strike it all bursts, she climbs while
+ * the dragons coil, then dives through; after the blow time holds, petals fall, she floats down and the light comes back.
+ * Args: t: seconds since she began. ex: 5.2. rdt: real seconds. ex: 0.016
+ */
+function avatar(t, rdt) {
+  const { B, L, av } = C, H = B + L, sm = THREE.MathUtils.smoothstep;
+  const p = Math.min(sm(t, 0, 3), 1 - sm(t, H + 1, H + 3.4));  // her power: up as she rises, down after the blow
+  const charge = sm(t, 1.5, B), out = sm(t, B, B + 0.6);  // the gathering, then its burst as the strike starts
+  shine(p);
+  S.lift = AVATAR.lift * p + Math.sin(t * 2) * 0.05 * p;  // she hovers, bobbing
+  if (t < B) C.focus.lerpVectors(C.d, W.pos, 0.5);  // both of them in the shot while she rises
+  else if (!C.hit) {  // the strike: she climbs while the dragons coil, then dives past the demon with them
+    const dive = sm(t, H - 0.5, H);
+    W.pos.lerpVectors(C.p0, C.e, dive); S.lift += 1.8 * (sm(t, B, H - 0.5) - dive);
+    if (t - rdt < B) S.shake = 0.5;
+    if (Math.random() < 0.15) ghost(new THREE.Color(AURA[Math.floor(Math.random() * 4)]).multiplyScalar(0.6));  // more afterimages, pink and gold too
+    C.dragons.forEach((h) => { if (Math.random() < 0.3) mote(C.st, h.position.clone(), rnd(3), 0.7); });
+  } else {  // after the blow: time holds, then comes back; the light fades; petals and sparks drift down
+    S.ts = 0.06 + 0.94 * sm(t, H + 0.9, H + 2.2);
+    glow.intensity = 150 * (1 - sm(t, H, H + 1.6));
+    if (t > H + 1 && t < H + 3.2 && Math.random() < 0.3) spawn(C.d.clone().add(new THREE.Vector3((Math.random() - .5) * 8, 3 + Math.random() * 3, (Math.random() - .5) * 8)), AURA[2 + Math.floor(Math.random() * 2)], 3, 0.3, new THREE.Vector3(0.4, -0.7, 0.2));
+  }
+  const chest = W.pos.clone().setY(W.pos.y + S.lift + 0.9);
+  if (!C.hit) { glow.position.copy(chest); glow.intensity = (25 + 60 * charge) * (0.85 + 0.15 * Math.sin(t * 20)); }  // she is the light
+  av.rings.forEach((m, i) => {  // gyroscope rings, tilted apart, faster as she gathers; they fly out at the strike
+    m.position.copy(chest); m.scale.setScalar((1.1 + 0.35 * i) * (0.4 + 0.6 * p) * (1 + 3 * out));
+    m.rotation.set(0.9 + i * 0.7, i * 2.1, t * (1.5 + 2.5 * charge) * (i % 2 ? -1 : 1)); m.material.opacity = 0.9 * p * (1 - out);
+  });
+  av.orb.position.copy(chest); av.orb.scale.setScalar((0.4 + 1.4 * charge) * (1 + 0.04 * Math.sin(t * 9)) * (1 + 3 * out));
+  sphereMat.uniforms.power.value = charge * (1 - out);
+  av.pulses.forEach((m, i) => {  // rings of light run out over the ground under her
+    const u = (t * 0.7 + i / 2) % 1;
+    m.position.copy(W.pos).setY(W.pos.y + 0.07); m.scale.setScalar(0.5 + 3.5 * u); m.material.opacity = (1 - u) * p * (1 - out);
+  });
+  if (out < 1) {  // motes spiral in from 3.4 m, water one way and fire the other, and vanish into her
+    for (let i = 0; i < 160; i++) {
+      const u = (t * 0.35 + i * 0.618) % 1, a = i * 2.4 + u * 8 * (i % 2 ? 1 : -1), r = 0.2 + 3.2 * (1 - u) ** 2;
+      spot.position.set(chest.x + Math.cos(a) * r, chest.y + ((i % 9) - 4) * 0.3 * (1 - u), chest.z + Math.sin(a) * r);
+      spot.scale.setScalar(0.8 * charge * (1 - out) * Math.sin(Math.PI * u)); spot.updateMatrix(); av.motes.setMatrixAt(i, spot.matrix);
+    }
+    av.motes.instanceMatrix.needsUpdate = true;
+  } else av.motes.visible = false;
 }
 
 /** The short flash of a hit (POC #flash): white, or her element's colour. Args: el: ex: "water" */

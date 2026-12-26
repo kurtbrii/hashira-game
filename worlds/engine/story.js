@@ -138,7 +138,7 @@ async function addPage() {
 <div id="lock" class="hidden"><form id="lockForm"><p>Enter password</p><input id="lockPass" type="password" autocomplete="current-password"><button>Unlock</button><p id="lockWrong" class="hidden">Wrong password</p></form></div>
 <div id="begin" class="hidden"><button id="beginGo">Begin</button><p>Sound on</p></div>
 <div class="card hidden" id="learn"><h2>You learned new skills!</h2><div id="learnForms"></div><p id="learnInfo"></p><button id="learnClose">Close</button></div>
-<div id="album" class="hidden"></div>
+<div id="album" class="hidden"><button id="albumPrev" aria-label="Previous photo">◀</button><div id="albumCard"><img id="albumImg" alt="A photo"><p id="albumN"></p></div><button id="albumNext" aria-label="Next photo">▶</button><button id="albumDone">Finished Looking</button></div>
 <div id="photo" class="hidden"><div id="polaroid"><div class="front"><img id="photoImg" alt="A photo"></div><div class="back"><p id="photoBack"></p></div></div></div>
 <div class="card hidden" id="end"><h2 id="endTitle"></h2><p id="endmsg"></p><button id="again">Play again</button></div>
 </div>`);
@@ -457,7 +457,7 @@ function choose(choices, go) {
     const b = document.createElement("button");
     if (c.attack) { b.className = "atk"; b.textContent = forms()[0].name[1]; b.onclick = () => { $("talk").classList.add("hidden"); fight(foe(beat.foe), true, go); }; }
     else if (c.next) { b.textContent = c.label; b.onclick = () => { $("talk").classList.add("hidden"); nextChapter(); }; }
-    else { b.textContent = c.label; b.onclick = () =>runSteps(script.beats.find((x) => x.id === c.go).steps, go); }
+    else { b.textContent = c.label; b.onclick = () => { $("talk").classList.add("hidden"); runSteps(script.beats.find((x) => x.id === c.go).steps, go); }; }  // hidden: a beat that does not start with a line (collect, untie) must not leave the choice up to click again
     $("choices").append(b);
   }
   $("talk").classList.remove("hidden");
@@ -663,19 +663,36 @@ function tickLoose(dt) {
 }
 
 /**
- * She collects the photos the fight knocked off: they fly into her one after another, then all of them show at once,
- * as an album, until a tap. Args: id: the foe that dropped them. ex: "shutter". go: next step.
+ * She collects the photos the fight knocked off: they fly into her one after another, then the album shows them.
+ * Args: id: the foe that dropped them. ex: "shutter". go: next step.
  */
 function collect(id, go) {
   loose.forEach((p, i) => Object.assign(p, { a: p.obj.position.clone(), b: pos.clone().setY(pos.y + 1), t: -i * 0.12, dur: 0.6, arc: 0.6, collect: true }));
   sfx("whoosh");
-  setTimeout(() => {
-    loose.forEach((p) => W.stage.scene.remove(p.obj)); loose = [];
-    $("album").innerHTML = foe(id).drops.map((path, i) => `<div style="--r:${(Math.random() * 8 - 4).toFixed(1)}deg;animation-delay:${i * 0.12}s"><img data-photo="${path}" alt="A photo"></div>`).join("");
-    $("album").querySelectorAll("img").forEach((img) => photo(img.dataset.photo).then((u) => { img.src = u; }));
-    $("album").classList.remove("hidden"); sfx("chime");
-    $("album").onclick = () => { $("album").classList.add("hidden"); go(); };
-  }, (loose.length * 0.12 + 0.7) * 1000);
+  setTimeout(() => { loose.forEach((p) => W.stage.scene.remove(p.obj)); loose = []; album(foe(id).drops, go); }, (loose.length * 0.12 + 0.7) * 1000);
+}
+
+/**
+ * The album: one polaroid at a time with "3 / 10" on its strip. ◀ ▶, the arrow keys or a swipe turn it, round from the
+ * last photo to the first; only "Finished Looking" closes it. It covers the world, and the beat keeps the story busy, so
+ * other taps do nothing. Args: paths: ex: ["story/photos/ending/01.jpg", …]. go: next step.
+ */
+function album(paths, go) {
+  let i = 0, x0 = NaN;  // NaN: a press that started before the album opened is no swipe
+  const turn = (d) => {
+    const at = i = (i + d + paths.length) % paths.length;
+    $("albumN").textContent = `${i + 1} / ${paths.length}`; $("albumImg").removeAttribute("src");
+    photo(paths[i]).then((u) => { if (i === at) $("albumImg").src = u; });  // a fast turn must not show an older, slower photo
+    $("albumCard").animate({ opacity: [0, 1], translate: [`${d * 40}px`, "0"] }, { duration: 300, easing: "ease-out" });
+    if (d) sfx("paper");
+  };
+  const keys = (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && !e.repeat) turn(d); };
+  $("albumPrev").onclick = () => turn(-1); $("albumNext").onclick = () => turn(1);
+  $("album").onpointerdown = (e) => { x0 = e.clientX; };
+  $("album").onpointerup = (e) => { if (Math.abs(e.clientX - x0) > 50) turn(e.clientX < x0 ? 1 : -1); };  // swipe left: the next photo
+  $("albumDone").onclick = () => { $("album").classList.add("hidden"); removeEventListener("keydown", keys); go(); };
+  addEventListener("keydown", keys);
+  $("album").classList.remove("hidden"); turn(0); sfx("chime");
 }
 
 /**

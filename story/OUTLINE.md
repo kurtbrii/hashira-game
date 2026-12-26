@@ -565,7 +565,7 @@ Order: Yehliu (day, by the sea) → Shifen and Jiufen (night, final stage). One 
    - After hit 8: Shutter Demon: "Why won't you give up?!" / J: "You watched us. You should know."
    - Hits 1 to 10: each hit breaks a piece of its armor. One photo flies off its cloak and lands on the ground near it, and the cloak gets smaller. The photos stay on the ground, in order: `story/photos/ending/01.jpg` to `10.jpg`, square copies of the user's photos in `story/photos/10-images/` (both kept off git: the repo is public).
    - After hit 11: J falls to her knees, the POC's cutscene plays, and she uses the Final Form: 9 Years of Love (hit 12).
-4. The Shutter Demon breaks apart. A button shows: **"Collect All Images"**. The player taps it: the 10 photos fly to J, then all of them show together, until a tap.
+4. The Shutter Demon breaks apart. A button shows: **"Collect All Images"**. The player taps it: the 10 photos fly to J, then an album shows them one polaroid at a time, with a counter ("3 / 10"). The player turns them with the ◀ ▶ buttons (or the arrow keys, or a swipe); after the last photo comes the first again. Only the **"Finished Looking"** button closes the album.
 5. The "Untie Brii" button shows (see "Hanging Brii").
 
 **After (the end of the game)**
