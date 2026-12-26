@@ -64,6 +64,9 @@
 #reel .white.go{animation:flash .9s ease-out}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;z-index:9;pointer-events:none}
 #flash.go{animation:flash .7s ease-out}
+#flash.water{background:radial-gradient(circle,#ffffff 10%,#8fdcff 55%,#2f9fd8)}
+#flash.fire{background:radial-gradient(circle,#fff1c2 10%,#ffa53a 55%,#e8431c)}
+#flash.dual{background:radial-gradient(circle,#ffffff 10%,#ff8ab0 45%,#2f9fd8)}
 @keyframes flash{0%{opacity:0}8%{opacity:.95}100%{opacity:0}}
 #blind{position:fixed;inset:0;background:#fff;opacity:0;z-index:9;pointer-events:none}
 
